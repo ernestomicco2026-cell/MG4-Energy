@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Detener carga</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
+    <string name="p_need_on" formatted="false">Activa primero la carga programada: las horas solo valen cuando está activa</string>
     <string name="p_title" formatted="false">Carga programada</string>
     <string name="p_sub" formatted="false">Carga cada día en esta franja horaria</string>
     <string name="p_start" formatted="false">Inicio</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">solo lectura</string>
     <string name="dg_d_manual" formatted="false">no se prueba sola</string>
     <string name="dg_d_plugged" formatted="false">cable conectado</string>
+    <string name="dg_d_sched_on" formatted="false">activo la programación para la prueba</string>
+    <string name="dg_d_sched_failed" formatted="false">la programación no se activó</string>
     <string name="dg_d_restored" formatted="false">responde, se ha dejado como estaba</string>
     <string name="dg_d_no_answer" formatted="false">el coche no cambió el valor</string>
     <string name="dg_d_not_restored" formatted="false">valor no restablecido: revísalo</string>

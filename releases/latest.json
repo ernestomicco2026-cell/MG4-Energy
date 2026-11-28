@@ -1,7 +1,7 @@
 {
-  "version": "0.1.3",
-  "apk": "releases/MG4Energia-0.1.3.apk",
-  "size": 218271,
-  "sha256": "c639ddcefa19a88a197d9c5ed0c5abc9fca7e074e2c117479da03262ed3c40e8",
-  "notes": "Aggiornamenti automatici come le altre app MG4; grafica armonizzata con il launcher (icone, caratteri, menu, colori); riquadro dell'animazione senza stacco di colore."
+  "version": "0.1.4",
+  "apk": "releases/MG4Energia-0.1.4.apk",
+  "size": 222367,
+  "sha256": "59a3516cb11eb23c7e3226401a63b4e37a6092a736641166d99bd5780404a582",
+  "notes": "Orari della ricarica programmata corretti su SWI68/SWI133 (come l'app originale); prova dei comandi con gli orari a programmazione accesa."
 }

@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Zakończ ładowanie</string>
     <string name="dur_hm">%1$d godz. %2$d min</string>
     <string name="dur_m">%1$d min</string>
+    <string name="p_need_on" formatted="false">Najpierw włącz ładowanie według harmonogramu: godziny działają tylko, gdy jest włączone</string>
     <string name="p_title" formatted="false">Ładowanie zaplanowane</string>
     <string name="p_sub" formatted="false">Ładuje codziennie w tym przedziale godzin</string>
     <string name="p_start" formatted="false">Początek</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">tylko odczyt</string>
     <string name="dg_d_manual" formatted="false">nie jest testowane automatycznie</string>
     <string name="dg_d_plugged" formatted="false">kabel podłączony</string>
+    <string name="dg_d_sched_on" formatted="false">włączam harmonogram na czas testu</string>
+    <string name="dg_d_sched_failed" formatted="false">harmonogram się nie włączył</string>
     <string name="dg_d_restored" formatted="false">działa, przywrócone</string>
     <string name="dg_d_no_answer" formatted="false">auto nie zmieniło wartości</string>
     <string name="dg_d_not_restored" formatted="false">wartość nie przywrócona: sprawdź ją</string>

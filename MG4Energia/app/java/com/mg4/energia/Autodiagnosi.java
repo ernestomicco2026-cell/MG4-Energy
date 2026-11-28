@@ -420,17 +420,48 @@ final class Autodiagnosi {
                     int o = s.currentCode;
                     probe(ctx, auto, current, prof, Cmd.CURRENT, o < 4 ? o + 1 : o - 1, 0, o, 0);
                 }
-                // orari della programmazione: 5 minuti più avanti (o indietro) e poi com'erano
+                // orari della programmazione: 5 minuti più avanti (o indietro) e poi com'erano. Come nell'app originale
+                // gli orari valgono solo con la programmazione accesa: se è spenta si accende per la prova (solo senza
+                // cavo, perché con il cavo potrebbe fermare la ricarica) e alla fine si rispegne.
                 s = fresh(auto);
-                if (s.resStH < 0 || s.resStM < 0 || s.resSpH < 0 || s.resSpM < 0) {
+                boolean schedOn = s.resCtrl == 1 || s.resCtrl == 3;
+                if (s.resStH < 0 || s.resStM < 0 || s.resSpH < 0 || s.resSpM < 0 || s.resCtrl < 0 || s.resCtrl > 3) {
                     set(start, SKIPPED, L.s(R.string.s_no));
                     set(stop, SKIPPED, L.s(R.string.s_no));
+                } else if (!schedOn && (s.plugged() || s.discharging())) {
+                    set(start, SKIPPED, L.s(R.string.dg_d_plugged));
+                    set(stop, SKIPPED, L.s(R.string.dg_d_plugged));
                 } else {
-                    int[] ns = shift(s.resStH, s.resStM, s.resSpH, s.resSpM);
-                    probe(ctx, auto, start, prof, Cmd.SCHEDULE_START, ns[0], ns[1], s.resStH, s.resStM);
-                    s = fresh(auto);
-                    int[] ne = shift(s.resSpH, s.resSpM, s.resStH, s.resStM);
-                    probe(ctx, auto, stop, prof, Cmd.SCHEDULE_STOP, ne[0], ne[1], s.resSpH, s.resSpM);
+                    int before = s.resCtrl == 0 ? 2 : s.resCtrl;
+                    boolean turnedOn = false;
+                    if (!schedOn) {
+                        set(start, WAIT, L.s(R.string.dg_d_sched_on));
+                        turnedOn = sendAndCheck(ctx, auto, Cmd.SCHEDULE, 1, 0);
+                    }
+                    if (!schedOn && !turnedOn) {
+                        set(start, FAILED, L.s(R.string.dg_d_sched_failed));
+                        set(stop, FAILED, L.s(R.string.dg_d_sched_failed));
+                        prof.put(Profilo.cmdKey(Cmd.SCHEDULE_START), Profilo.NO);
+                        prof.put(Profilo.cmdKey(Cmd.SCHEDULE_STOP), Profilo.NO);
+                    } else {
+                        try {
+                            s = fresh(auto);
+                            int[] ns = shift(s.resStH, s.resStM, s.resSpH, s.resSpM);
+                            probe(ctx, auto, start, prof, Cmd.SCHEDULE_START, ns[0], ns[1], s.resStH, s.resStM);
+                            s = fresh(auto);
+                            int[] ne = shift(s.resSpH, s.resSpM, s.resStH, s.resStM);
+                            probe(ctx, auto, stop, prof, Cmd.SCHEDULE_STOP, ne[0], ne[1], s.resSpH, s.resSpM);
+                        } finally {
+                            // programmazione rimessa com'era (anche se la prova si è fermata, ma mai in movimento)
+                            boolean back = !turnedOn;
+                            for (int k = 0; k < 3 && !back; k++) {
+                                if (Comandi.expected(auto.readNow(), Cmd.SCHEDULE, before, 0)) back = true;
+                                else if (!auto.readNow().moving()) back = sendAndCheck(ctx, auto, Cmd.SCHEDULE, before, 0);
+                            }
+                            if (!back) Store.event(ctx, "ATTENZIONE prova orari: programmazione NON rispenta, "
+                                    + Comandi.value(auto.readNow(), Cmd.SCHEDULE));
+                        }
+                    }
                 }
                 // programmazione accesa/spenta: solo senza cavo (con il cavo potrebbe fermare o far partire la ricarica)
                 s = fresh(auto);
@@ -479,7 +510,7 @@ final class Autodiagnosi {
             testing = false;
             auto.refresh();
             changed();
-            LogSend.send(ctx, "prova-comandi", null);
+            LogSend.send(ctx, "prova-comandi", res -> Store.event(ctx, "prova dei comandi · log " + res));   // l'esito nel log successivo
         });
     }
 

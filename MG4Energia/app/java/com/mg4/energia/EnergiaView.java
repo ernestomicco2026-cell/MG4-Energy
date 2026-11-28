@@ -894,7 +894,10 @@ final class EnergiaView extends FrameLayout {
                 break;
             case Z_START_T:
             case Z_STOP_T:
-                if (!(st.resCtrl == 1 || st.resCtrl == 3)) break;
+                if (!(st.resCtrl == 1 || st.resCtrl == 3)) {   // come l'app originale: gli orari valgono a programmazione accesa
+                    showBanner(L.s(R.string.p_need_on));
+                    break;
+                }
                 if (z.id == Z_STOP_T && st.resCtrl == 3) break;
                 int why = Comandi.check(ctx, st, Cmd.SCHEDULE_START, 0, 0);
                 if (why != 0) {

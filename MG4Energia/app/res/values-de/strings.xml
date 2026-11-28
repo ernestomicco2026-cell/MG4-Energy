@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Laden beenden</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
+    <string name="p_need_on" formatted="false">Schalte zuerst das geplante Laden ein: die Zeiten gelten nur, wenn es an ist</string>
     <string name="p_title" formatted="false">Geplantes Laden</string>
     <string name="p_sub" formatted="false">Lädt jeden Tag in diesem Zeitfenster</string>
     <string name="p_start" formatted="false">Beginn</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">nur lesen</string>
     <string name="dg_d_manual" formatted="false">wird nicht automatisch getestet</string>
     <string name="dg_d_plugged" formatted="false">Kabel angeschlossen</string>
+    <string name="dg_d_sched_on" formatted="false">Zeitplan für den Test eingeschaltet</string>
+    <string name="dg_d_sched_failed" formatted="false">der Zeitplan hat sich nicht eingeschaltet</string>
     <string name="dg_d_restored" formatted="false">funktioniert, zurückgesetzt</string>
     <string name="dg_d_no_answer" formatted="false">das Auto hat den Wert nicht geändert</string>
     <string name="dg_d_not_restored" formatted="false">Wert nicht zurückgesetzt: bitte prüfen</string>

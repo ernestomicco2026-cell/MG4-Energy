@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Arrêter la recharge</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
+    <string name="p_need_on" formatted="false">Active d\'abord la recharge programmée : les heures ne comptent que lorsqu\'elle est active</string>
     <string name="p_title" formatted="false">Recharge programmée</string>
     <string name="p_sub" formatted="false">Recharge chaque jour dans cette plage horaire</string>
     <string name="p_start" formatted="false">Début</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">lecture seule</string>
     <string name="dg_d_manual" formatted="false">pas testé automatiquement</string>
     <string name="dg_d_plugged" formatted="false">câble branché</string>
+    <string name="dg_d_sched_on" formatted="false">j\'active la programmation pour le test</string>
+    <string name="dg_d_sched_failed" formatted="false">la programmation ne s\'est pas activée</string>
     <string name="dg_d_restored" formatted="false">répond, remis comme avant</string>
     <string name="dg_d_no_answer" formatted="false">la voiture n\'a pas changé la valeur</string>
     <string name="dg_d_not_restored" formatted="false">valeur non remise : vérifie-la</string>

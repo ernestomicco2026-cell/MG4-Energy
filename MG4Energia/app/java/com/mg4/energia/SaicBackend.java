@@ -237,10 +237,12 @@ final class SaicBackend implements Backend {
                 case SCHEDULE_START:
                     setInt(c, SET_RES_ST_H, a);
                     setInt(c, SET_RES_ST_M, b);
+                    reapplySchedule(c);
                     break;
                 case SCHEDULE_STOP:
                     setInt(c, SET_RES_SP_H, a);
                     setInt(c, SET_RES_SP_M, b);
+                    reapplySchedule(c);
                     break;
                 case HEAT:
                     setInt(c, SET_HEAT, a);
@@ -259,6 +261,17 @@ final class SaicBackend implements Backend {
             forget();
             return e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " " + e.getMessage());
         }
+    }
+
+    /**
+     * Come l'app Energia originale della SWI68 (ChargePointManagementViewModel.updateTime): dopo ore e minuti, 50 ms dopo
+     * si rimanda lo stato della programmazione accesa (1, o 3 con «continua fino al limite»). Senza questo passo, e
+     * con la programmazione spenta, l'auto tiene gli orari di prima (prova dei comandi del 28/11, SWI68 R69).
+     */
+    private static void reapplySchedule(IBinder c) throws RemoteException {
+        android.os.SystemClock.sleep(50);
+        int cur = Rpc.callInt(c, CHG, RES);
+        if (cur == 1 || cur == 3) setInt(c, SET_RES, cur);
     }
 
     private static void setInt(IBinder c, int code, int v) throws RemoteException {

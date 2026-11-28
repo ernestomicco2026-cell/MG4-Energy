@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.3.apk"><img alt="Scarica / Download 0.1.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.4.apk"><img alt="Scarica / Download 0.1.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.3, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.3, first test**:
+> Versione **0.1.4, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.4, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -139,7 +139,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.3.apk
+adb install -r -f MG4Energia-0.1.4.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -177,6 +177,10 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.4
+- Orari della ricarica programmata sulle SWI68 e SWI133: dopo ore e minuti si rimanda lo stato della programmazione, come fa l'app originale (prima l'auto teneva gli orari vecchi). Gli orari si cambiano solo a programmazione accesa.
+- Prova dei comandi: gli orari si provano con la programmazione accesa (accesa per la prova e poi rispenta, solo senza cavo).
 
 #### 0.1.3
 - Aggiornamenti automatici come le altre app MG4: controllo dopo l'accensione e ogni 6 ore, avviso con «Aggiorna» quando c'è una versione nuova.
@@ -259,7 +263,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.3.apk
+adb install -r -f MG4Energia-0.1.4.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -297,6 +301,10 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.4
+- Scheduled charging times on SWI68 and SWI133: after hours and minutes the schedule state is sent again, as the original app does (before, the car kept the old times). Times can only be changed with the schedule on.
+- Command test: times are tested with the schedule on (turned on for the test and then off again, only without the cable).
 
 #### 0.1.3
 - Automatic updates like the other MG4 apps: check after start-up and every 6 hours, notice with «Update» when a new version is out.

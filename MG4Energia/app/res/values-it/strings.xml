@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Termina ricarica</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
+    <string name="p_need_on" formatted="false">Accendi prima la ricarica programmata: gli orari valgono solo quando è accesa</string>
     <string name="p_title" formatted="false">Ricarica programmata</string>
     <string name="p_sub" formatted="false">Carica ogni giorno in questa fascia oraria</string>
     <string name="p_start" formatted="false">Inizio</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">solo lettura</string>
     <string name="dg_d_manual" formatted="false">non si prova da sola</string>
     <string name="dg_d_plugged" formatted="false">cavo collegato</string>
+    <string name="dg_d_sched_on" formatted="false">accendo la programmazione per la prova</string>
+    <string name="dg_d_sched_failed" formatted="false">la programmazione non si è accesa</string>
     <string name="dg_d_restored" formatted="false">risponde, rimesso com\'era</string>
     <string name="dg_d_no_answer" formatted="false">l\'auto non ha cambiato il valore</string>
     <string name="dg_d_not_restored" formatted="false">valore non rimesso: controllalo</string>

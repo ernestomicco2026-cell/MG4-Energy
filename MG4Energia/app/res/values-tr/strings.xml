@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Şarjı durdur</string>
     <string name="dur_hm">%1$d sa %2$d dk</string>
     <string name="dur_m">%1$d dk</string>
+    <string name="p_need_on" formatted="false">Önce programlı şarjı aç: saatler yalnızca açıkken geçerli</string>
     <string name="p_title" formatted="false">Planlı şarj</string>
     <string name="p_sub" formatted="false">Her gün bu saat aralığında şarj eder</string>
     <string name="p_start" formatted="false">Başlangıç</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">yalnızca okuma</string>
     <string name="dg_d_manual" formatted="false">otomatik denenmez</string>
     <string name="dg_d_plugged" formatted="false">kablo takılı</string>
+    <string name="dg_d_sched_on" formatted="false">test için program açılıyor</string>
+    <string name="dg_d_sched_failed" formatted="false">program açılmadı</string>
     <string name="dg_d_restored" formatted="false">yanıt veriyor, eski haline getirildi</string>
     <string name="dg_d_no_answer" formatted="false">araç değeri değiştirmedi</string>
     <string name="dg_d_not_restored" formatted="false">değer geri alınamadı: kontrol et</string>

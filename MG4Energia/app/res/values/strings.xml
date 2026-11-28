@@ -47,6 +47,7 @@
     <string name="r_stop" formatted="false">Stop charging</string>
     <string name="dur_hm">%1$d h %2$d min</string>
     <string name="dur_m">%1$d min</string>
+    <string name="p_need_on" formatted="false">Turn scheduled charging on first: the times only apply when it is on</string>
     <string name="p_title" formatted="false">Scheduled charging</string>
     <string name="p_sub" formatted="false">Charges every day in this time window</string>
     <string name="p_start" formatted="false">Start</string>
@@ -210,6 +211,8 @@
     <string name="dg_d_read_only" formatted="false">read only</string>
     <string name="dg_d_manual" formatted="false">not tested automatically</string>
     <string name="dg_d_plugged" formatted="false">cable plugged in</string>
+    <string name="dg_d_sched_on" formatted="false">turning the schedule on for the test</string>
+    <string name="dg_d_sched_failed" formatted="false">the schedule did not turn on</string>
     <string name="dg_d_restored" formatted="false">works, set back as before</string>
     <string name="dg_d_no_answer" formatted="false">the car did not change the value</string>
     <string name="dg_d_not_restored" formatted="false">value not set back: check it</string>
