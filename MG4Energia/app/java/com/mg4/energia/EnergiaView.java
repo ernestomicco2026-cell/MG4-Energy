@@ -1,6 +1,7 @@
 package com.mg4.energia;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.RectF;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Schermata di MG4 Energia (1920×720): barra laterale con le schede Ricarica, Programma, Consumi, V2L, Impostazioni,
@@ -36,7 +38,8 @@ final class EnergiaView extends FrameLayout {
             Z_CONTINUE = 8,  Z_HEAT = 10, Z_SINCE = 11, Z_V2L = 12, Z_V2L_LIMIT = 13, Z_THEME = 14, Z_REPLACE = 15,
             Z_ANIM = 16, Z_COLOR = 17, Z_LANG = 18, Z_ORIGINAL = 19, Z_CHECK = 20, Z_LOG = 21, Z_UPDATE = 22,
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
-            Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41;
+            Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
+            Z_AT_CANCEL = 46, Z_AT_NOW = 47;
 
     private static final class Zone {
         final RectF r;
@@ -87,6 +90,10 @@ final class EnergiaView extends FrameLayout {
     private boolean diagOpen;
     private int diagView;
     private boolean dlgTall;
+    // impostazioni: sezione scelta e scheda a cui torna la X
+    private int setSec, lastTab = TAB_CHARGE;
+    // prova automatica dei comandi: fine del conto alla rovescia (0 = nessuna)
+    private long autoTestAt;
     private String updText;
     private Updater.Release updRelease;
 
@@ -144,7 +151,17 @@ final class EnergiaView extends FrameLayout {
             return true;
         }
         if (diagOpen) {
+            if (autoTestAt != 0) {   // indietro durante il conto alla rovescia = annullare la prova automatica
+                autoTestAt = 0;
+                Store.setAutoTestDone(ctx, Autodiagnosi.installKey(ctx));
+            }
             diagOpen = false;
+            invalidate();
+            return true;
+        }
+        if (tab == TAB_SETTINGS) {   // come la X delle impostazioni
+            tab = lastTab == TAB_SETTINGS ? TAB_CHARGE : lastTab;
+            updateAnim();
             invalidate();
             return true;
         }
@@ -176,7 +193,67 @@ final class EnergiaView extends FrameLayout {
     void onState(Stato s) {
         st = s;
         if (tab == TAB_V2L && !v2lTab()) tab = TAB_CHARGE;
+        maybeAutoTest();
         updateAnim();
+        invalidate();
+    }
+
+    // ---- prova automatica dei comandi ---------------------------------------------------------------------------------
+    // Una volta per installazione, dopo l'autodiagnosi riuscita, con la schermata aperta: auto accesa, ferma in P e senza
+    // cavo. Prima un conto alla rovescia di 5 secondi con «Annulla» (e la finestra della prova davanti), poi la prova:
+    // ogni valore viene rimesso com'era (Autodiagnosi.test). Si spegne nelle impostazioni (Controlli).
+
+    private static final long AUTOTEST_WAIT_MS = 5000;
+
+    /** Condizioni per la prova automatica (oltre all'auto: niente dialoghi aperti e niente in corso). */
+    private boolean autoTestReady() {
+        return Store.autoTest(ctx) && Guardiano.verified(ctx) && !Autodiagnosi.busy() && !Comandi.busy()
+                && dlgTitle == null && timeEdit == 0 && blocked() == 0 && !st.plugged() && !st.discharging()
+                && Autodiagnosi.installKey(ctx).equals(Store.diagDone(ctx))
+                && !Autodiagnosi.installKey(ctx).equals(Store.autoTestDone(ctx));
+    }
+
+    private void maybeAutoTest() {
+        if (autoTestAt != 0) {
+            if (!autoTestReady()) {   // l'auto si è mossa, è arrivato il cavo...: si riprova alla prossima occasione
+                autoTestAt = 0;
+                Store.event(ctx, "prova automatica dei comandi rimandata (condizioni cambiate)");
+                invalidate();
+            }
+            return;
+        }
+        if (!autoTestReady()) return;
+        autoTestAt = SystemClock.uptimeMillis() + AUTOTEST_WAIT_MS;
+        diagOpen = true;
+        diagView = 1;
+        Store.event(ctx, "prova automatica dei comandi tra 5 secondi");
+        Autodiagnosi.clearTest();
+        post(autoTestTick);
+    }
+
+    private final Runnable autoTestTick = new Runnable() {
+        @Override
+        public void run() {
+            if (autoTestAt == 0) return;
+            if (SystemClock.uptimeMillis() >= autoTestAt) startAutoTest();
+            else {
+                invalidate();
+                postDelayed(this, 250);
+            }
+        }
+    };
+
+    private void startAutoTest() {
+        boolean ok = autoTestAt != 0 && autoTestReady();
+        autoTestAt = 0;
+        if (!ok) {
+            invalidate();
+            return;
+        }
+        Store.setAutoTestDone(ctx, Autodiagnosi.installKey(ctx));
+        diagOpen = true;
+        diagView = 1;
+        Autodiagnosi.test(ctx);
         invalidate();
     }
 
@@ -247,7 +324,7 @@ final class EnergiaView extends FrameLayout {
         canvas.scale(scale, scale);
         ui.c = canvas;
         zones.clear();
-        rail();
+        if (tab != TAB_SETTINGS) rail();   // le impostazioni occupano tutto lo schermo, come nel launcher
         switch (tab) {
             case TAB_CHARGE: charge(); break;
             case TAB_SCHEDULE: schedule(); break;
@@ -551,64 +628,156 @@ final class EnergiaView extends FrameLayout {
 
     // ---- 5. IMPOSTAZIONI ---------------------------------------------------------------------------------------------
 
-    private void settings() {
-        ui.panel(CL, CT, 1060, CB);
-        ui.text(L.s(R.string.s_theme), 284, 84, 30, ui.text, Ui.BOLD);
-        int tm = Store.themeMode(ctx);
-        int[] names = {R.string.s_auto, R.string.s_light, R.string.s_dark};
-        float[] w = {230, 180, 180};
-        float x = 284;
-        for (int i = 0; i < 3; i++) {
-            ui.chip(L.s(names[i]), x, 108, w[i], 56, tm == i, true);
-            zones.add(new Zone(x, 108, x + w[i], 164, Z_THEME, i));
-            x += w[i] + 12;
-        }
-        boolean ver = Guardiano.verified(ctx);
-        row(214, L.s(R.string.s_replace), ver ? L.f(R.string.s_replace_ok, Guardiano.originalVersion(ctx)) : L.s(R.string.s_replace_no),
-                Store.replace(ctx));
-        zones.add(new Zone(284, 184, 1028, 284, Z_REPLACE, 0));
-        boolean fromLauncher = Store.launcherColor(ctx) != null;
-        ui.line(284, 314 - 28, 1028, ui.track);
-        ui.textFit(L.s(R.string.s_anim), 284, 314 + 12, 27, 620, ui.text, Ui.MED);
-        ui.toggle(940, 314 - 4, Store.animation(ctx), true);
-        zones.add(new Zone(920, 284, 1028, 384, Z_ANIM, 0));
-        // colore dell'auto: i pallini del launcher (stessi colori); spenti se il colore arriva dal launcher
-        String col = Store.color(ctx);
-        for (int i = 0; i < Store.CAR_COLORS.length; i++) {
-            float cx = 304 + i * 50, cy = 358;
-            boolean sel = Store.CAR_COLORS[i].equals(col);
-            ui.circle(cx, cy, sel ? 21 : 19.5f, sel ? ui.text : ui.track);   // anello: si vede anche il bianco sul bianco
-            ui.circle(cx, cy, sel ? 17 : 18, fromLauncher && !sel ? (Store.CAR_COLOR_VALUES[i] & 0x00FFFFFF) | 0x59000000
-                    : Store.CAR_COLOR_VALUES[i]);
-            zones.add(new Zone(cx - 25, 334, cx + 25, 384, Z_COLOR, i));
-        }
-        ui.textFit(fromLauncher ? L.f(R.string.s_anim_sub_launcher, col) : col, 704, 366, 21, 320, ui.sub, Ui.REG);
-        String lang = Store.language(ctx);
-        row(414, L.s(R.string.s_lang), L.AUTO.equals(lang) ? L.s(R.string.s_lang_auto) : L.nameOf(lang), null);
-        zones.add(new Zone(284, 384, 1028, 484, Z_LANG, 0));
-        ui.button(L.s(R.string.s_open_orig), 284, 520, 744, 64, false, Guardiano.hasOriginal(ctx));
-        zones.add(new Zone(284, 520, 1028, 584, Z_ORIGINAL, 0));
-        String upd = updRelease != null && updRelease.newer ? L.f(R.string.s_install, updRelease.version)
-                : updText != null && Updater.get(ctx).busy() ? updText : L.s(R.string.s_update);
-        ui.button(upd, 284, 604, 744, 64, false, !Updater.get(ctx).busy());
-        zones.add(new Zone(284, 604, 1028, 668, Z_UPDATE, 0));
+    // ---- 5. IMPOSTAZIONI (modello del launcher MG4) ------------------------------------------------------------------
+    // Menu a sinistra con le sezioni (nome + una riga) e lo stato della versione in fondo; a destra voci raggruppate in
+    // riquadri, interruttori a destra, scelte come bottoni affiancati, X per chiudere. "Aspetto e lingua" e "Sistema"
+    // come in tutte le app MG4; Disinstalla in fondo a Sistema.
 
-        ui.panel(1084, CT, CR, CB);
-        ui.text(L.s(R.string.dg_title), 1116, 84, 30, ui.text, Ui.BOLD);
+    private static final int SEC_CHARGE = 0, SEC_ORIG = 1, SEC_CHECKS = 2, SEC_LOOK = 3, SEC_SYSTEM = 4;
+    private static final String[] SEC_ICONS = {"bolt", "swap", "check", "palette", "gear"};
+    private static final int[] SEC_NAMES = {R.string.sec_charge, R.string.sec_orig, R.string.sec_checks, R.string.sec_look,
+            R.string.sec_system};
+    private static final int[] SEC_SUBS = {R.string.sec_charge_sub, R.string.sec_orig_sub, R.string.sec_checks_sub,
+            R.string.sec_look_sub, R.string.sec_system_sub};
+    private static final float RL = 505, RR = 1856;   // colonna di destra
+
+    private void settings() {
+        ui.panel(20, 20, 1900, 700);
+        ui.rect(460, 20, 462, 700, 0, ui.track);
+        ui.text(L.s(R.string.set_title), 56, 86, 34, ui.text, Ui.REG);
+        for (int i = 0; i < SEC_NAMES.length; i++) {
+            float top = 116 + i * 96;
+            boolean on = i == setSec;
+            if (on) {
+                ui.rect(44, top, 436, top + 86, 20, ui.chip);
+                ui.rect(40, top + 22, 44, top + 64, 2, ui.text);
+            }
+            ui.rect(64, top + 17, 116, top + 69, 14, on ? ui.text : ui.chip);
+            ui.icon(SEC_ICONS[i], 90, top + 43, 30, on ? ui.panel : ui.text);
+            ui.textFit(L.s(SEC_NAMES[i]), 134, top + 40, 26, 290, ui.text, Ui.REG);
+            ui.textFit(L.s(SEC_SUBS[i]), 134, top + 68, 18, 290, ui.sub, Ui.REG);
+            zones.add(new Zone(44, top, 436, top + 86, Z_SEC, i));
+        }
+        // versione in fondo al menu
+        ui.rect(44, 606, 436, 676, 20, ui.chip);
+        boolean newer = updRelease != null && updRelease.newer || Updater.get(ctx).last() != null && Updater.get(ctx).last().newer;
+        boolean known = Updater.get(ctx).last() != null;
+        ui.icon(newer || !known ? "info" : "check", 74, 641, 28, newer ? ui.warm : known ? ui.battery : ui.sub);
+        ui.textFit(L.f(R.string.s_version, BuildInfo.version(ctx)), 102, 636, 22, 320, ui.text, Ui.REG);
+        ui.textFit(updateState(), 102, 662, 18, 320, ui.sub, Ui.REG);
+        zones.add(new Zone(44, 606, 436, 676, Z_SEC, SEC_SYSTEM));
+
+        ui.text(L.s(SEC_NAMES[setSec]), RL, 100, 38, ui.text, Ui.REG);
+        ui.circle(1824, 86, 32, ui.chip);
+        ui.icon("close", 1824, 86, 30, ui.text);
+        zones.add(new Zone(1784, 46, 1864, 126, Z_SET_CLOSE, 0));
+        switch (setSec) {
+            case SEC_CHARGE: secCharge(); break;
+            case SEC_ORIG: secOriginal(); break;
+            case SEC_CHECKS: secChecks(); break;
+            case SEC_LOOK: secLook(); break;
+            default: secSystem(); break;
+        }
+    }
+
+    /** Stato della versione (menu e Sistema). */
+    private String updateState() {
+        Updater u = Updater.get(ctx);
+        if (u.busy() && updText != null) return updText;
+        if (updRelease != null && updRelease.newer) return L.f(R.string.u_available, updRelease.version);
+        Updater.Release r = u.last();
+        if (r != null) return r.newer ? L.f(R.string.u_available, r.version) : L.s(R.string.s_up_to_date);
+        return L.s(R.string.s_never_checked);
+    }
+
+    /** Intestazione del gruppo (maiuscolo, piccolo) e riquadro di n righe alte h; restituisce la y della prima riga. */
+    private float group(float y, int title, int rows, float h) {
+        ui.text(L.s(title).toUpperCase(L.locale()), RL, y + 22, 19, ui.sub, Ui.MED);
+        float top = y + 40;
+        ui.rect(RL, top, RR, top + rows * h, 22, ui.chip);
+        for (int i = 1; i < rows; i++) ui.rect(RL + 28, top + i * h - 1, RR - 28, top + i * h + 1, 0, ui.bg);
+        return top;
+    }
+
+    /** Riga: titolo e sottotitolo a sinistra (spazio fino a maxW), il comando lo disegna chi chiama a destra. */
+    private void line2(float top, float h, String title, String sub, float maxW) {
+        boolean two = sub != null && !sub.isEmpty();
+        ui.textFit(title, RL + 28, top + (two ? h / 2 - 4 : h / 2 + 9), 26, maxW, ui.text, Ui.REG);
+        if (two) ui.textFit(sub, RL + 28, top + h / 2 + 26, 20, maxW, ui.sub, Ui.REG);
+    }
+
+    private void toggleRow(float top, float h, String title, String sub, boolean on, int zone, int arg, boolean enabled) {
+        line2(top, h, title, sub, 1150);
+        ui.toggle(RR - 28 - 88, top + h / 2 - 24, on, enabled);
+        zones.add(new Zone(RR - 260, top, RR, top + h, zone, arg));
+    }
+
+    /** Bottone a destra della riga. */
+    private void rowButton(float top, float h, String label, int zone, int arg, boolean enabled, boolean danger) {
+        float w = Math.max(170, ui.width(label, 24, Ui.REG) + 56);
+        ui.choice(label, RR - 28 - w, top + (h - 60) / 2, w, 60, false, enabled, danger);
+        zones.add(new Zone(RR - 28 - w, top, RR, top + h, zone, arg));
+    }
+
+    private void secCharge() {
+        float top = group(130, R.string.g_anim, 2, 96);
+        toggleRow(top, 96, L.s(R.string.s_anim), L.s(R.string.s_anim_sub2), Store.animation(ctx), Z_ANIM, 0, true);
+        // colore dell'auto: i pallini del launcher; spenti se il colore arriva dal launcher
+        boolean fromLauncher = Store.launcherColor(ctx) != null;
+        String col = Store.color(ctx);
+        line2(top + 96, 96, L.s(R.string.s_color), fromLauncher ? L.f(R.string.dg_d_color_launcher, col)
+                : L.f(R.string.dg_d_color_manual, col), 820);
+        for (int i = 0; i < Store.CAR_COLORS.length; i++) {
+            float cx = RR - 28 - 20 - (Store.CAR_COLORS.length - 1 - i) * 54, cy = top + 96 + 48;
+            boolean sel = Store.CAR_COLORS[i].equals(col);
+            ui.circle(cx, cy, sel ? 22 : 20, sel ? ui.text : ui.track);   // anello: si vede anche il bianco sul bianco
+            ui.circle(cx, cy, sel ? 17 : 18.5f, fromLauncher && !sel ? (Store.CAR_COLOR_VALUES[i] & 0x00FFFFFF) | 0x59000000
+                    : Store.CAR_COLOR_VALUES[i]);
+            zones.add(new Zone(cx - 27, top + 96, cx + 27, top + 192, Z_COLOR, i));
+        }
+    }
+
+    private void secOriginal() {
+        boolean ver = Guardiano.verified(ctx), has = Guardiano.hasOriginal(ctx);
+        float top = group(130, R.string.g_orig, 2, 96);
+        toggleRow(top, 96, L.s(R.string.s_replace), ver ? L.f(R.string.s_replace_ok, Guardiano.originalVersion(ctx))
+                : L.s(R.string.s_replace_no), Store.replace(ctx), Z_REPLACE, 0, true);
+        line2(top + 96, 96, L.s(R.string.s_orig_app), has ? Guardiano.originalVersion(ctx) : L.s(R.string.s_absent), 1100);
+        rowButton(top + 96, 96, L.s(R.string.s_open), Z_ORIGINAL, 0, has, false);
+    }
+
+    private void secChecks() {
+        boolean busy = Autodiagnosi.busy();
+        float top = group(122, R.string.g_checks, 3, 84);
         long at = Store.diagAt(ctx);
         String when = at == 0 ? L.s(R.string.dg_never) : L.f(R.string.dg_last,
                 new java.text.SimpleDateFormat("dd/MM HH:mm", Locale.ROOT).format(new java.util.Date(at)))
-                + " · " + L.s(ver ? R.string.dg_d_verified : R.string.dg_d_not_verified);
-        ui.textFit(when, 1116, 120, 23, 740, ui.sub, Ui.REG);
+                + " · " + L.s(Guardiano.verified(ctx) ? R.string.dg_d_verified : R.string.dg_d_not_verified);
+        line2(top, 84, L.s(R.string.dg_title), when, 1000);
+        rowButton(top, 84, L.s(Autodiagnosi.running() ? R.string.dg_running : R.string.dg_b_rerun), Z_CHECK, 0, !busy, false);
+        toggleRow(top + 84, 84, L.s(R.string.s_autotest), L.s(R.string.s_autotest_sub), Store.autoTest(ctx), Z_AUTOTEST, 0, true);
         java.util.Map<String, String> pr = Profilo.all(ctx);
+        int ok = 0, no = 0;
+        for (Map.Entry<String, String> e : pr.entrySet())
+            if (e.getKey().startsWith("prova.")) {
+                if (Profilo.OK.equals(e.getValue())) ok++;
+                else if (Profilo.NO.equals(e.getValue())) no++;
+            }
+        line2(top + 168, 84, L.s(R.string.dg_group_test), ok + no == 0 ? L.s(R.string.s_test_never)
+                : L.f(R.string.s_test_result, ok, no), 1000);
+        rowButton(top + 168, 84, L.s(R.string.dg_b_test), Z_DIAG_TEST, 0, !busy, false);
+
+        // risultato su quest'auto: due colonne
+        float t2 = group(top + 252 + 14, R.string.g_result, 5, 40);
         String[] keys = {Profilo.F_STATUS, Profilo.F_SOC, Profilo.F_LIMIT, Profilo.F_CURRENT, Profilo.F_CTRL, Profilo.F_SCHED,
                 Profilo.F_HEAT, Profilo.F_V2L, Profilo.F_CONS, Profilo.F_GEAR};
         int[] rowNames = {R.string.k_status, R.string.k_soc, R.string.k_limit, R.string.k_current, R.string.k_charge,
                 R.string.k_schedule, R.string.k_heat, R.string.k_v2l, R.string.k_consumption, R.string.dg_gear};
         Cmd[] cmds = {null, null, Cmd.LIMIT, Cmd.CURRENT, null, Cmd.SCHEDULE_START, Cmd.HEAT, Cmd.V2L_LIMIT, null, null};
+        float colW = (RR - RL) / 2;
         for (int i = 0; i < keys.length; i++) {
-            float y = 168 + i * 38;
-            ui.textFit(L.s(rowNames[i]), 1116, y, 24, 380, ui.text, Ui.REG);
+            float x = RL + (i < 5 ? 0 : colW), y = t2 + (i % 5) * 40 + 28;
+            ui.textFit(L.s(rowNames[i]), x + 28, y, 21, colW - 300, ui.text, Ui.REG);
             String v = pr.get(keys[i]);
             String t = cmds[i] == null ? null : pr.get(Profilo.cmdKey(cmds[i]));
             boolean bad = Profilo.MANCA.equals(v) || Profilo.NO.equals(t);
@@ -616,25 +785,47 @@ final class EnergiaView extends FrameLayout {
                     : Profilo.ASSENTE.equals(v) ? L.s(R.string.s_absent) : L.s(R.string.dg_e_missing);
             if (Profilo.OK.equals(t)) val += " · " + L.s(R.string.dg_e_tested);
             else if (Profilo.NO.equals(t)) val += " · " + L.s(R.string.dg_e_failed);
-            ui.textR(val, 1864, y, 24, bad ? ui.warm : Profilo.OK.equals(v) ? ui.battery : ui.sub, Ui.BOLD);
+            ui.textR(val, x + colW - 28, y, 21, bad ? ui.warm : Profilo.OK.equals(v) ? ui.battery : ui.sub, Ui.MED);
         }
-        boolean busy = Autodiagnosi.busy();
-        ui.button(L.s(Autodiagnosi.running() ? R.string.dg_running : R.string.dg_b_rerun), 1116, 556, 240, 56, false, !busy);
-        zones.add(new Zone(1116, 556, 1356, 612, Z_CHECK, 0));
-        ui.button(L.s(R.string.dg_b_test), 1370, 556, 240, 56, false, !busy);
-        zones.add(new Zone(1370, 556, 1610, 612, Z_DIAG_TEST, 0));
-        ui.button(L.s(R.string.s_send_log), 1624, 556, 240, 56, false, true);
-        zones.add(new Zone(1624, 556, 1864, 612, Z_LOG, 0));
-        ui.textFit(L.f(R.string.s_model, Model.label(Model.get(ctx))) + " · " + L.f(R.string.s_version, BuildInfo.version(ctx)),
-                1116, 664, 22, 748, ui.sub, Ui.REG);
     }
 
-    /** Riga delle impostazioni: titolo, sottotitolo e interruttore (null = nessun interruttore). */
-    private void row(float y, String title, String sub, Boolean on) {
-        ui.line(284, y - 28, 1028, ui.track);
-        ui.textFit(title, 284, y + 12, 27, on == null ? 740 : 620, ui.text, Ui.MED);
-        ui.textFit(sub, 284, y + 48, 22, on == null ? 740 : 620, ui.sub, Ui.REG);
-        if (on != null) ui.toggle(940, y - 4, on, true);
+    private void secLook() {
+        float top = group(130, R.string.g_theme, 1, 96);
+        line2(top, 96, L.s(R.string.s_theme), L.s(R.string.s_theme_sub), 700);
+        int tm = Store.themeMode(ctx);
+        int[] names = {R.string.s_auto, R.string.s_light, R.string.s_dark};
+        for (int i = 0; i < 3; i++) {
+            float x = RR - 28 - (3 - i) * 182 + 12;
+            ui.choice(L.s(names[i]), x, top + 18, 170, 60, tm == i, true, false);
+            zones.add(new Zone(x, top, x + 170, top + 96, Z_THEME, i));
+        }
+        float t2 = group(top + 96 + 20, R.string.g_lang, 1, 96);
+        String lang = Store.language(ctx);
+        line2(t2, 96, L.s(R.string.s_lang), L.AUTO.equals(lang) ? L.s(R.string.s_lang_auto) : L.nameOf(lang), 360);
+        int n = L.CODES.length + 1;
+        float w = 96, gap = 10, x0 = RR - 28 - n * w - (n - 1) * gap;
+        for (int i = 0; i < n; i++) {
+            String code = i == 0 ? L.AUTO : L.CODES[i - 1];
+            String label = i == 0 ? L.s(R.string.s_auto) : code.toUpperCase(Locale.ROOT);
+            float x = x0 + i * (w + gap);
+            ui.choice(label, x, t2 + 18, w, 60, code.equals(lang), true, false);
+            zones.add(new Zone(x, t2, x + w, t2 + 96, Z_LANG, i));
+        }
+    }
+
+    private void secSystem() {
+        Updater u = Updater.get(ctx);
+        float top = group(122, R.string.g_updates, 1, 96);
+        line2(top, 96, L.f(R.string.s_version, BuildInfo.version(ctx)), updateState(), 1000);
+        boolean newer = updRelease != null && updRelease.newer || u.last() != null && u.last().newer;
+        rowButton(top, 96, L.s(newer ? R.string.s_install_btn : R.string.s_check_btn), Z_UPDATE, 0, !u.busy(), false);
+        float t2 = group(top + 96 + 14, R.string.g_log, 1, 96);
+        line2(t2, 96, L.s(R.string.s_log_row), L.f(R.string.s_model, Model.label(Model.get(ctx)))
+                + (Model.software().isEmpty() ? "" : " · " + Model.software()), 1000);
+        rowButton(t2, 96, L.s(R.string.s_send_short), Z_LOG, 0, true, false);
+        float t3 = group(t2 + 96 + 14, R.string.g_uninstall, 1, 96);
+        line2(t3, 96, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
+        rowButton(t3, 96, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
     }
 
     // ---- dialoghi e messaggi -----------------------------------------------------------------------------------------
@@ -683,7 +874,8 @@ final class EnergiaView extends FrameLayout {
         boolean test = diagView == 1;
         ui.text(L.s(test ? R.string.dg_group_test : R.string.dg_title), 64, 92, 36, ui.text, Ui.BOLD);
         String sub;
-        if (test) sub = Autodiagnosi.testing() ? L.s(R.string.dg_sub_testing)
+        long left = autoTestAt == 0 ? 0 : Math.max(1, (autoTestAt - SystemClock.uptimeMillis() + 999) / 1000);
+        if (test) sub = left > 0 ? L.f(R.string.at_text, (int) left) : Autodiagnosi.testing() ? L.s(R.string.dg_sub_testing)
                 : Autodiagnosi.testSummary() != null ? Autodiagnosi.testSummary() : "";
         else sub = Autodiagnosi.running() || !Autodiagnosi.diagDone() ? L.s(R.string.dg_sub_running)
                 : L.s(Autodiagnosi.passed() ? R.string.s_check_passed : R.string.s_check_failed);
@@ -721,6 +913,13 @@ final class EnergiaView extends FrameLayout {
         if (test) ui.wrap(L.s(R.string.dg_q_test_text), 992, 190, 23, 860, 34, ui.sub, Ui.REG);
 
         boolean busy = Autodiagnosi.busy();
+        if (left > 0) {   // conto alla rovescia della prova automatica
+            ui.button(L.s(R.string.d_cancel), 64, 616, 440, 64, false, true);
+            zones.add(new Zone(64, 616, 504, 680, Z_AT_CANCEL, 0));
+            ui.button(L.s(R.string.at_now), 1416, 616, 440, 64, true, true);
+            zones.add(new Zone(1416, 616, 1856, 680, Z_AT_NOW, 0));
+            return;
+        }
         if (busy) {
             ui.button(L.s(test ? R.string.dg_sub_testing : R.string.dg_running), 64, 616, 900, 64, false, false);
         } else {
@@ -873,6 +1072,7 @@ final class EnergiaView extends FrameLayout {
     private void click(Zone z) {
         switch (z.id) {
             case Z_TAB:
+                if (z.arg == TAB_SETTINGS && tab != TAB_SETTINGS) lastTab = tab;
                 tab = z.arg;
                 updateAnim();
                 invalidate();
@@ -947,10 +1147,7 @@ final class EnergiaView extends FrameLayout {
                 invalidate();
                 break;
             case Z_LANG:
-                String cur = Store.language(ctx);
-                String next = L.AUTO;
-                if (L.AUTO.equals(cur)) next = L.CODES[0];
-                else for (int i = 0; i < L.CODES.length; i++) if (L.CODES[i].equals(cur)) next = i + 1 < L.CODES.length ? L.CODES[i + 1] : L.AUTO;
+                String next = z.arg == 0 ? L.AUTO : L.CODES[Math.min(L.CODES.length, z.arg) - 1];
                 Store.setLanguage(ctx, next);
                 L.init(ctx, next);
                 invalidate();
@@ -978,7 +1175,47 @@ final class EnergiaView extends FrameLayout {
                 dlgTall = true;
                 break;
             }
+            case Z_SEC:
+                setSec = z.arg;
+                invalidate();
+                break;
+            case Z_SET_CLOSE:
+                tab = lastTab == TAB_SETTINGS ? TAB_CHARGE : lastTab;
+                updateAnim();
+                invalidate();
+                break;
+            case Z_AUTOTEST:
+                Store.setAutoTest(ctx, !Store.autoTest(ctx));
+                Store.event(ctx, "prova automatica dei comandi " + (Store.autoTest(ctx) ? "accesa" : "spenta"));
+                invalidate();
+                break;
+            case Z_UNINSTALL:
+                confirm(L.s(R.string.q_uninstall), L.s(R.string.s_uninstall_sub), () -> {
+                    Store.event(ctx, "disinstallazione chiesta dalle impostazioni");
+                    try {
+                        Intent i = new Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + ctx.getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        ctx.startActivity(i);
+                    } catch (Throwable e) {
+                        showBanner(L.f(R.string.u_failed, e.getClass().getSimpleName()));
+                    }
+                });
+                break;
+            case Z_AT_CANCEL:
+                autoTestAt = 0;
+                Store.setAutoTestDone(ctx, Autodiagnosi.installKey(ctx));
+                Store.event(ctx, "prova automatica dei comandi annullata");
+                diagOpen = false;
+                invalidate();
+                break;
+            case Z_AT_NOW:
+                startAutoTest();
+                break;
             case Z_DIAG_CLOSE:
+                if (autoTestAt != 0) {   // chiudere durante il conto alla rovescia = annullare
+                    autoTestAt = 0;
+                    Store.setAutoTestDone(ctx, Autodiagnosi.installKey(ctx));
+                }
                 diagOpen = false;
                 invalidate();
                 break;

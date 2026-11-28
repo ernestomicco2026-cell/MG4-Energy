@@ -97,15 +97,11 @@
     <string name="s_replace_ok">Prüfung bestanden · Original %1$s</string>
     <string name="s_replace_no" formatted="false">Prüfung noch nicht bestanden: das Original öffnet sich</string>
     <string name="s_anim" formatted="false">Ladeanimation</string>
-    <string name="s_anim_sub_launcher">Autofarbe: %1$s, wie im Launcher</string>
     <string name="s_color_launcher" formatted="false">Die Autofarbe wird in den Einstellungen des MG4 Launchers geändert</string>
     <string name="dg_d_color_launcher">%1$s, vom Launcher</string>
     <string name="dg_d_color_manual">%1$s, von Hand gewählt</string>
     <string name="s_lang" formatted="false">Sprache</string>
     <string name="s_lang_auto" formatted="false">Wie im Auto</string>
-    <string name="s_open_orig" formatted="false">Original-Energie-App öffnen</string>
-    <string name="s_update" formatted="false">Nach Updates suchen</string>
-    <string name="s_install">%1$s installieren</string>
     <string name="s_check_passed" formatted="false">Prüfung bestanden: MG4 Energie öffnet sich statt des Originals</string>
     <string name="s_check_failed" formatted="false">Prüfung fehlgeschlagen: die Original-App bleibt</string>
     <string name="s_send_log" formatted="false">Log senden</string>
@@ -228,6 +224,47 @@
     <string name="dg_last">Zuletzt: %1$s</string>
     <string name="c_err_not_available" formatted="false">Dieser Wert ist bei diesem Auto nicht lesbar: Befehl aus</string>
     <string name="c_err_test_failed" formatted="false">Der Test dieses Befehls ist fehlgeschlagen: in den Einstellungen wiederholen</string>
+    <string name="set_title" formatted="false">Einstellungen</string>
+    <string name="sec_charge" formatted="false">Laden</string>
+    <string name="sec_charge_sub" formatted="false">Animation, Autofarbe</string>
+    <string name="sec_orig" formatted="false">Original-App</string>
+    <string name="sec_orig_sub" formatted="false">Ersetzen, öffnen</string>
+    <string name="sec_checks" formatted="false">Prüfungen</string>
+    <string name="sec_checks_sub" formatted="false">Selbsttest, Befehlstest</string>
+    <string name="sec_look" formatted="false">Aussehen und Sprache</string>
+    <string name="sec_look_sub" formatted="false">Design, Sprache</string>
+    <string name="sec_system" formatted="false">System</string>
+    <string name="sec_system_sub" formatted="false">Updates, Logs, deinstallieren</string>
+    <string name="g_anim" formatted="false">Animation</string>
+    <string name="g_orig" formatted="false">Original-Energie-App</string>
+    <string name="g_checks" formatted="false">Selbsttest und Befehlstest</string>
+    <string name="g_result" formatted="false">Ergebnis bei diesem Auto</string>
+    <string name="g_theme" formatted="false">Design</string>
+    <string name="g_lang" formatted="false">Sprache</string>
+    <string name="g_updates" formatted="false">Updates</string>
+    <string name="g_log" formatted="false">Logs und Diagnose</string>
+    <string name="g_uninstall" formatted="false">Deinstallieren</string>
+    <string name="s_anim_sub2" formatted="false">Das Auto, das angeschlossen wird und lädt, wie im Launcher</string>
+    <string name="s_color" formatted="false">Autofarbe</string>
+    <string name="s_orig_app" formatted="false">Original-Energie-App</string>
+    <string name="s_open" formatted="false">Öffnen</string>
+    <string name="s_autotest" formatted="false">Automatischer Befehlstest</string>
+    <string name="s_autotest_sub" formatted="false">Nach jedem Update, Auto steht in P ohne Kabel; jeder Wert wird zurückgesetzt</string>
+    <string name="s_test_never" formatted="false">Noch nicht durchgeführt</string>
+    <string name="s_test_result">%1$d Befehle getestet, %2$d fehlgeschlagen</string>
+    <string name="s_theme_sub" formatted="false">Automatisch: wie der MG4 Launcher</string>
+    <string name="s_up_to_date" formatted="false">Aktuell</string>
+    <string name="s_never_checked" formatted="false">Noch nicht geprüft</string>
+    <string name="s_check_btn" formatted="false">Prüfen</string>
+    <string name="s_install_btn" formatted="false">Installieren</string>
+    <string name="s_log_row" formatted="false">Logs senden</string>
+    <string name="s_send_short" formatted="false">Senden</string>
+    <string name="s_uninstall" formatted="false">MG4 Energie deinstallieren</string>
+    <string name="s_uninstall_sub" formatted="false">Die Original-Energie-App bleibt und funktioniert wie vorher</string>
+    <string name="s_uninstall_btn" formatted="false">Deinstallieren</string>
+    <string name="q_uninstall" formatted="false">MG4 Energie deinstallieren?</string>
+    <string name="at_text">Der automatische Befehlstest startet in %1$d s: Abbrechen tippen, um ihn auszulassen</string>
+    <string name="at_now" formatted="false">Jetzt testen</string>
     <string name="u_q_title">MG4 Energie %1$s ist verfügbar</string>
     <string name="u_q_text" formatted="false">Jetzt aktualisieren? Das dauert weniger als eine Minute. Du kannst es auch später in den Einstellungen tun.</string>
     <string name="u_checking" formatted="false">Prüfe…</string>

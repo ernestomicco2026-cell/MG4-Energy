@@ -157,6 +157,18 @@ final class Ui {
         }
     }
 
+    /**
+     * Bottone di scelta come nelle impostazioni del launcher: angoli arrotondati, scelto = pieno scuro (chiaro di notte),
+     * gli altri del colore del riquadro. danger = testo caldo (Disinstalla).
+     */
+    void choice(String s, float l, float tp, float w, float h, boolean sel, boolean enabled, boolean danger) {
+        rect(l, tp, l + w, tp + h, 14, sel ? (enabled ? text : sub) : panel);
+        int col = sel ? panel : !enabled ? sub : danger ? warm : text;
+        float size = 24;
+        while (size > 16 && width(s, size, REG) > w - 24) size -= 1;
+        textC(s, l + w / 2, tp + h / 2 + size * 0.36f, size, col, REG);
+    }
+
     void toggle(float l, float tp, boolean on, boolean enabled) {
         rect(l, tp, l + 88, tp + 48, 24, on ? (enabled ? text : sub) : track);
         f.setColor(on ? panel : 0xFFFFFFFF);
@@ -256,6 +268,8 @@ final class Ui {
                 case "close": id = R.drawable.ic_close; break;
                 case "check": id = R.drawable.ic_check; break;
                 case "info": id = R.drawable.ic_info; break;
+                case "palette": id = R.drawable.ic_palette; break;
+                case "swap": id = R.drawable.ic_swap; break;
                 default: return;
             }
             try {

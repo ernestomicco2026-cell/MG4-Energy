@@ -97,15 +97,11 @@
     <string name="s_replace_ok">Verificación correcta · original %1$s</string>
     <string name="s_replace_no" formatted="false">Verificación aún no superada: se abre la original</string>
     <string name="s_anim" formatted="false">Animación de carga</string>
-    <string name="s_anim_sub_launcher">Color del coche: %1$s, igual que el launcher</string>
     <string name="s_color_launcher" formatted="false">El color del coche se cambia en los ajustes del launcher MG4</string>
     <string name="dg_d_color_launcher">%1$s, del launcher</string>
     <string name="dg_d_color_manual">%1$s, elegido a mano</string>
     <string name="s_lang" formatted="false">Idioma</string>
     <string name="s_lang_auto" formatted="false">Como el coche</string>
-    <string name="s_open_orig" formatted="false">Abrir la app Energía original</string>
-    <string name="s_update" formatted="false">Buscar actualizaciones</string>
-    <string name="s_install">Instalar %1$s</string>
     <string name="s_check_passed" formatted="false">Comprobación correcta: MG4 Energía se abrirá en lugar de la original</string>
     <string name="s_check_failed" formatted="false">Comprobación fallida: se queda la app original</string>
     <string name="s_send_log" formatted="false">Enviar registro</string>
@@ -228,6 +224,47 @@
     <string name="dg_last">Último: %1$s</string>
     <string name="c_err_not_available" formatted="false">En este coche este dato no se lee: orden desactivada</string>
     <string name="c_err_test_failed" formatted="false">La prueba de esta orden falló: repítela desde los ajustes</string>
+    <string name="set_title" formatted="false">Ajustes</string>
+    <string name="sec_charge" formatted="false">Carga</string>
+    <string name="sec_charge_sub" formatted="false">Animación, color del coche</string>
+    <string name="sec_orig" formatted="false">App original</string>
+    <string name="sec_orig_sub" formatted="false">Sustitución, apertura</string>
+    <string name="sec_checks" formatted="false">Controles</string>
+    <string name="sec_checks_sub" formatted="false">Autodiagnóstico, prueba de órdenes</string>
+    <string name="sec_look" formatted="false">Aspecto e idioma</string>
+    <string name="sec_look_sub" formatted="false">Tema, idioma</string>
+    <string name="sec_system" formatted="false">Sistema</string>
+    <string name="sec_system_sub" formatted="false">Actualizaciones, registros, desinstalar</string>
+    <string name="g_anim" formatted="false">Animación</string>
+    <string name="g_orig" formatted="false">App Energía original</string>
+    <string name="g_checks" formatted="false">Autodiagnóstico y prueba de órdenes</string>
+    <string name="g_result" formatted="false">Resultado en este coche</string>
+    <string name="g_theme" formatted="false">Tema</string>
+    <string name="g_lang" formatted="false">Idioma</string>
+    <string name="g_updates" formatted="false">Actualizaciones</string>
+    <string name="g_log" formatted="false">Registros y diagnóstico</string>
+    <string name="g_uninstall" formatted="false">Desinstalar</string>
+    <string name="s_anim_sub2" formatted="false">El coche que se conecta y se carga, como en el launcher</string>
+    <string name="s_color" formatted="false">Color del coche</string>
+    <string name="s_orig_app" formatted="false">App Energía original</string>
+    <string name="s_open" formatted="false">Abrir</string>
+    <string name="s_autotest" formatted="false">Prueba automática de órdenes</string>
+    <string name="s_autotest_sub" formatted="false">Tras cada actualización, con el coche parado en P y sin cable; cada valor vuelve a como estaba</string>
+    <string name="s_test_never" formatted="false">Aún no realizada</string>
+    <string name="s_test_result">%1$d órdenes probadas, %2$d fallidas</string>
+    <string name="s_theme_sub" formatted="false">Automático: como el launcher MG4</string>
+    <string name="s_up_to_date" formatted="false">Versión actualizada</string>
+    <string name="s_never_checked" formatted="false">Aún no comprobado</string>
+    <string name="s_check_btn" formatted="false">Comprobar</string>
+    <string name="s_install_btn" formatted="false">Instalar</string>
+    <string name="s_log_row" formatted="false">Enviar los registros</string>
+    <string name="s_send_short" formatted="false">Enviar</string>
+    <string name="s_uninstall" formatted="false">Desinstalar MG4 Energía</string>
+    <string name="s_uninstall_sub" formatted="false">La app Energía original se queda y funciona como antes</string>
+    <string name="s_uninstall_btn" formatted="false">Desinstalar</string>
+    <string name="q_uninstall" formatted="false">¿Desinstalar MG4 Energía?</string>
+    <string name="at_text">La prueba automática de órdenes empieza en %1$d s: toca Cancelar para no hacerla</string>
+    <string name="at_now" formatted="false">Probar ahora</string>
     <string name="u_q_title">MG4 Energía %1$s está disponible</string>
     <string name="u_q_text" formatted="false">¿Actualizar ahora? Tarda menos de un minuto. También puedes hacerlo más tarde desde Ajustes.</string>
     <string name="u_checking" formatted="false">Buscando…</string>

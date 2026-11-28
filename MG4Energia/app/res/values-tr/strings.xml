@@ -97,15 +97,11 @@
     <string name="s_replace_ok">Kontrol başarılı · orijinal %1$s</string>
     <string name="s_replace_no" formatted="false">Kontrol henüz başarılı değil: orijinal açılır</string>
     <string name="s_anim" formatted="false">Şarj animasyonu</string>
-    <string name="s_anim_sub_launcher">Araç rengi: %1$s, launcher ile aynı</string>
     <string name="s_color_launcher" formatted="false">Araç rengi MG4 launcher ayarlarından değiştirilir</string>
     <string name="dg_d_color_launcher">%1$s, launcher\'dan</string>
     <string name="dg_d_color_manual">%1$s, elle seçildi</string>
     <string name="s_lang" formatted="false">Dil</string>
     <string name="s_lang_auto" formatted="false">Araçla aynı</string>
-    <string name="s_open_orig" formatted="false">Orijinal Enerji uygulamasını aç</string>
-    <string name="s_update" formatted="false">Güncellemeleri denetle</string>
-    <string name="s_install">%1$s sürümünü yükle</string>
     <string name="s_check_passed" formatted="false">Kontrol başarılı: orijinal yerine MG4 Enerji açılacak</string>
     <string name="s_check_failed" formatted="false">Kontrol başarısız: orijinal uygulama kalır</string>
     <string name="s_send_log" formatted="false">Günlüğü gönder</string>
@@ -228,6 +224,47 @@
     <string name="dg_last">Son: %1$s</string>
     <string name="c_err_not_available" formatted="false">Bu araçta bu veri okunamıyor: komut kapalı</string>
     <string name="c_err_test_failed" formatted="false">Bu komutun testi başarısız: ayarlardan yeniden yap</string>
+    <string name="set_title" formatted="false">Ayarlar</string>
+    <string name="sec_charge" formatted="false">Şarj</string>
+    <string name="sec_charge_sub" formatted="false">Animasyon, araç rengi</string>
+    <string name="sec_orig" formatted="false">Orijinal uygulama</string>
+    <string name="sec_orig_sub" formatted="false">Değiştirme, açma</string>
+    <string name="sec_checks" formatted="false">Kontroller</string>
+    <string name="sec_checks_sub" formatted="false">Otomatik kontrol, komut testi</string>
+    <string name="sec_look" formatted="false">Görünüm ve dil</string>
+    <string name="sec_look_sub" formatted="false">Tema, dil</string>
+    <string name="sec_system" formatted="false">Sistem</string>
+    <string name="sec_system_sub" formatted="false">Güncellemeler, günlükler, kaldır</string>
+    <string name="g_anim" formatted="false">Animasyon</string>
+    <string name="g_orig" formatted="false">Orijinal Enerji uygulaması</string>
+    <string name="g_checks" formatted="false">Otomatik kontrol ve komut testi</string>
+    <string name="g_result" formatted="false">Bu araçtaki sonuç</string>
+    <string name="g_theme" formatted="false">Tema</string>
+    <string name="g_lang" formatted="false">Dil</string>
+    <string name="g_updates" formatted="false">Güncellemeler</string>
+    <string name="g_log" formatted="false">Günlükler ve tanılama</string>
+    <string name="g_uninstall" formatted="false">Kaldır</string>
+    <string name="s_anim_sub2" formatted="false">Bağlanan ve şarj olan araç, launcher\'daki gibi</string>
+    <string name="s_color" formatted="false">Araç rengi</string>
+    <string name="s_orig_app" formatted="false">Orijinal Enerji uygulaması</string>
+    <string name="s_open" formatted="false">Aç</string>
+    <string name="s_autotest" formatted="false">Otomatik komut testi</string>
+    <string name="s_autotest_sub" formatted="false">Her güncellemeden sonra, araç P\'de dururken ve kablosuz; her değer eski haline döner</string>
+    <string name="s_test_never" formatted="false">Henüz yapılmadı</string>
+    <string name="s_test_result">%1$d komut denendi, %2$d başarısız</string>
+    <string name="s_theme_sub" formatted="false">Otomatik: MG4 launcher gibi</string>
+    <string name="s_up_to_date" formatted="false">Güncel sürüm</string>
+    <string name="s_never_checked" formatted="false">Henüz kontrol edilmedi</string>
+    <string name="s_check_btn" formatted="false">Kontrol et</string>
+    <string name="s_install_btn" formatted="false">Yükle</string>
+    <string name="s_log_row" formatted="false">Günlükleri gönder</string>
+    <string name="s_send_short" formatted="false">Gönder</string>
+    <string name="s_uninstall" formatted="false">MG4 Enerji\'yi kaldır</string>
+    <string name="s_uninstall_sub" formatted="false">Orijinal Enerji uygulaması kalır ve eskisi gibi çalışır</string>
+    <string name="s_uninstall_btn" formatted="false">Kaldır</string>
+    <string name="q_uninstall" formatted="false">MG4 Enerji kaldırılsın mı?</string>
+    <string name="at_text">Otomatik komut testi %1$d sn içinde başlıyor: yapmamak için İptal\'e dokun</string>
+    <string name="at_now" formatted="false">Şimdi dene</string>
     <string name="u_q_title">MG4 Enerji %1$s hazır</string>
     <string name="u_q_text" formatted="false">Şimdi güncellensin mi? Bir dakikadan kısa sürer. Daha sonra Ayarlar\'dan da yapabilirsin.</string>
     <string name="u_checking" formatted="false">Denetleniyor…</string>

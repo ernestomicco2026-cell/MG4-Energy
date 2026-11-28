@@ -97,15 +97,11 @@
     <string name="s_replace_ok">Vérification réussie · originale %1$s</string>
     <string name="s_replace_no" formatted="false">Vérification pas encore réussie : l\'originale s\'ouvre</string>
     <string name="s_anim" formatted="false">Animation de recharge</string>
-    <string name="s_anim_sub_launcher">Couleur de la voiture : %1$s, comme le launcher</string>
     <string name="s_color_launcher" formatted="false">La couleur de la voiture se change dans les réglages du launcher MG4</string>
     <string name="dg_d_color_launcher">%1$s, du launcher</string>
     <string name="dg_d_color_manual">%1$s, choisi à la main</string>
     <string name="s_lang" formatted="false">Langue</string>
     <string name="s_lang_auto" formatted="false">Comme la voiture</string>
-    <string name="s_open_orig" formatted="false">Ouvrir l\'appli Énergie d\'origine</string>
-    <string name="s_update" formatted="false">Rechercher des mises à jour</string>
-    <string name="s_install">Installer la %1$s</string>
     <string name="s_check_passed" formatted="false">Contrôle réussi : MG4 Énergie s\'ouvrira à la place de l\'originale</string>
     <string name="s_check_failed" formatted="false">Contrôle échoué : l\'appli d\'origine reste</string>
     <string name="s_send_log" formatted="false">Envoyer le journal</string>
@@ -228,6 +224,47 @@
     <string name="dg_last">Dernier : %1$s</string>
     <string name="c_err_not_available" formatted="false">Sur cette voiture cette donnée ne se lit pas : commande désactivée</string>
     <string name="c_err_test_failed" formatted="false">Le test de cette commande a échoué : relance-le depuis les réglages</string>
+    <string name="set_title" formatted="false">Réglages</string>
+    <string name="sec_charge" formatted="false">Recharge</string>
+    <string name="sec_charge_sub" formatted="false">Animation, couleur de la voiture</string>
+    <string name="sec_orig" formatted="false">Appli d\'origine</string>
+    <string name="sec_orig_sub" formatted="false">Remplacement, ouverture</string>
+    <string name="sec_checks" formatted="false">Contrôles</string>
+    <string name="sec_checks_sub" formatted="false">Autodiagnostic, test des commandes</string>
+    <string name="sec_look" formatted="false">Apparence et langue</string>
+    <string name="sec_look_sub" formatted="false">Thème, langue</string>
+    <string name="sec_system" formatted="false">Système</string>
+    <string name="sec_system_sub" formatted="false">Mises à jour, journaux, désinstaller</string>
+    <string name="g_anim" formatted="false">Animation</string>
+    <string name="g_orig" formatted="false">Appli Énergie d\'origine</string>
+    <string name="g_checks" formatted="false">Autodiagnostic et test des commandes</string>
+    <string name="g_result" formatted="false">Résultat sur cette voiture</string>
+    <string name="g_theme" formatted="false">Thème</string>
+    <string name="g_lang" formatted="false">Langue</string>
+    <string name="g_updates" formatted="false">Mises à jour</string>
+    <string name="g_log" formatted="false">Journaux et diagnostic</string>
+    <string name="g_uninstall" formatted="false">Désinstaller</string>
+    <string name="s_anim_sub2" formatted="false">La voiture qui se branche et se recharge, comme dans le launcher</string>
+    <string name="s_color" formatted="false">Couleur de la voiture</string>
+    <string name="s_orig_app" formatted="false">Appli Énergie d\'origine</string>
+    <string name="s_open" formatted="false">Ouvrir</string>
+    <string name="s_autotest" formatted="false">Test automatique des commandes</string>
+    <string name="s_autotest_sub" formatted="false">Après chaque mise à jour, voiture à l\'arrêt en P et sans câble ; chaque valeur est remise</string>
+    <string name="s_test_never" formatted="false">Pas encore effectué</string>
+    <string name="s_test_result">%1$d commandes testées, %2$d échouées</string>
+    <string name="s_theme_sub" formatted="false">Automatique : comme le launcher MG4</string>
+    <string name="s_up_to_date" formatted="false">Version à jour</string>
+    <string name="s_never_checked" formatted="false">Pas encore vérifié</string>
+    <string name="s_check_btn" formatted="false">Vérifier</string>
+    <string name="s_install_btn" formatted="false">Installer</string>
+    <string name="s_log_row" formatted="false">Envoyer les journaux</string>
+    <string name="s_send_short" formatted="false">Envoyer</string>
+    <string name="s_uninstall" formatted="false">Désinstaller MG4 Énergie</string>
+    <string name="s_uninstall_sub" formatted="false">L\'appli Énergie d\'origine reste et fonctionne comme avant</string>
+    <string name="s_uninstall_btn" formatted="false">Désinstaller</string>
+    <string name="q_uninstall" formatted="false">Désinstaller MG4 Énergie ?</string>
+    <string name="at_text">Le test automatique des commandes démarre dans %1$d s : touche Annuler pour l\'éviter</string>
+    <string name="at_now" formatted="false">Tester maintenant</string>
     <string name="u_q_title">MG4 Énergie %1$s est disponible</string>
     <string name="u_q_text" formatted="false">Mettre à jour maintenant ? Cela prend moins d\'une minute. Tu peux aussi le faire plus tard dans Réglages.</string>
     <string name="u_checking" formatted="false">Vérification…</string>

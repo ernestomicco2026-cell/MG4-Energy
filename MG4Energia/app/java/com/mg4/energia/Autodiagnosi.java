@@ -79,6 +79,14 @@ final class Autodiagnosi {
         return diag;
     }
 
+    /** Prima di una nuova prova automatica: niente righe vecchie nella finestra. */
+    static void clearTest() {
+        if (!testing) {
+            test = Collections.emptyList();
+            testSummary = null;
+        }
+    }
+
     static List<Passo> testSteps() {
         return test;
     }

@@ -8,8 +8,10 @@
   studio in `ProgettiMG4/Energia/Occorrente/studio/RESOCONTO-STUDIO.md`.
 - Al primo avvio di ogni installazione parte da sola l'**autodiagnosi** (`Autodiagnosi.java`): sistema (permessi,
   accessibilità, animazione, log: quello che manca lo sistema da sola quando può), dati dell'auto in sola lettura (trova
-  la fonte che risponde e salva in `Profilo.java` cosa si legge), prova dei comandi solo a richiesta e ad auto ferma
-  (ogni valore cambiato viene rimesso com'era). Quello che il profilo segna come mancante o non riuscito resta spento.
+  la fonte che risponde e salva in `Profilo.java` cosa si legge), prova dei comandi ad auto ferma (ogni valore cambiato
+  viene rimesso com'era). La prova parte da sola una volta per installazione (scelta di Ernesto del 28/11): schermata
+  aperta, autodiagnosi riuscita, auto accesa, ferma in P e senza cavo, 5 secondi con «Annulla»; si spegne in
+  Impostazioni → Controlli. Avvio e stop di ricarica e V2L non si provano mai da soli. Quello che il profilo segna come mancante o non riuscito resta spento.
 - Sostituisce l'app Energia originale **solo se l'autodiagnosi ha letto i dati principali** sulla versione
   dell'originale di quell'auto (`Guardiano.java`). Se no resta l'originale.
 - In `releases/latest.json` i campi stanno alla radice, come i launcher: `version`, `apk`, `size`, `sha256`, `notes`.
@@ -36,7 +38,7 @@
 - Nei log nessun dato personale: niente telaio, posizione, indirizzi o contatti.
 
 ## Comandi all'auto
-- Nessun comando mentre si viaggia. Ogni comando: conferma, ricontrollo dello stato subito prima dell'invio (ferma in
+- Nessun comando mentre si viaggia. Ogni comando dato a mano: conferma, ricontrollo dello stato subito prima dell'invio (ferma in
   P, BMS disponibile o quadro acceso), rilettura dopo l'invio e riga nel log (`Comandi.java`).
 - Attenzione ai valori diversi tra lettura e scrittura: riscaldamento batteria (letto 0 = acceso, si scrive 1 per
   accendere e 2 per spegnere); caricatori della programmazione (il servizio accetta 1 e 2: per ora solo in lettura).
@@ -54,6 +56,8 @@
 - Testi: tutti in `MG4Energia/i18n.py` (8 lingue), poi `python3 i18n.py` e `python3 controlla-testi.py`.
 
 ## Grafica
+- Impostazioni sul modello del launcher (menu a sinistra con sezioni e versione in fondo, voci in riquadri,
+  interruttori a destra, scelte come bottoni, X per chiudere); "Aspetto e lingua" e "Sistema" come nelle altre app MG4.
 - Palette MG4 fissa (da `ui/Theme.java` del launcher SWI68, in `Ui.java`): nessun colore nuovo senza chiedere.
 - Animazione di ricarica: stessi pacchetti del launcher SWI68 (`releases/animazioni.json` di quel repository),
   `ChargePack`, `ChargeFrames`, `ChargeAnimView` copiati dal launcher.

@@ -165,6 +165,24 @@ public final class Store {
         return id;
     }
 
+    /** Prova dei comandi automatica dopo ogni aggiornamento (di serie accesa, scelta di Ernesto del 28/11). */
+    public static boolean autoTest(Context c) {
+        return sp(c).getBoolean("provaAutomatica", true);
+    }
+
+    public static void setAutoTest(Context c, boolean v) {
+        sp(c).edit().putBoolean("provaAutomatica", v).apply();
+    }
+
+    /** Installazione per cui la prova automatica è già fatta (o annullata): "versionCode|ora dell'installazione". */
+    public static String autoTestDone(Context c) {
+        return sp(c).getString("provaFatta", "");
+    }
+
+    public static void setAutoTestDone(Context c, String key) {
+        sp(c).edit().putString("provaFatta", key).apply();
+    }
+
     /** Tentativi di installazione obbligatoria ("minima") per versione. */
     public static int forcedTries(Context c, String version) {
         return sp(c).getInt("aggObbligatorio:" + version, 0);

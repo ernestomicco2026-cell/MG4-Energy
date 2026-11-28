@@ -97,15 +97,11 @@
     <string name="s_replace_ok">Check passed · original %1$s</string>
     <string name="s_replace_no" formatted="false">Check not passed yet: the original opens</string>
     <string name="s_anim" formatted="false">Charging animation</string>
-    <string name="s_anim_sub_launcher">Car colour: %1$s, same as the launcher</string>
     <string name="s_color_launcher" formatted="false">The car colour is changed in the MG4 launcher settings</string>
     <string name="dg_d_color_launcher">%1$s, from the launcher</string>
     <string name="dg_d_color_manual">%1$s, chosen by hand</string>
     <string name="s_lang" formatted="false">Language</string>
     <string name="s_lang_auto" formatted="false">Same as the car</string>
-    <string name="s_open_orig" formatted="false">Open the original Energy app</string>
-    <string name="s_update" formatted="false">Check for updates</string>
-    <string name="s_install">Install %1$s</string>
     <string name="s_check_passed" formatted="false">Check passed: MG4 Energy will open instead of the original</string>
     <string name="s_check_failed" formatted="false">Check failed: the original app stays</string>
     <string name="s_send_log" formatted="false">Send log</string>
@@ -228,6 +224,47 @@
     <string name="dg_last">Last: %1$s</string>
     <string name="c_err_not_available" formatted="false">This value cannot be read on this car: command off</string>
     <string name="c_err_test_failed" formatted="false">The test of this command failed: run it again from the settings</string>
+    <string name="set_title" formatted="false">Settings</string>
+    <string name="sec_charge" formatted="false">Charging</string>
+    <string name="sec_charge_sub" formatted="false">Animation, car colour</string>
+    <string name="sec_orig" formatted="false">Original app</string>
+    <string name="sec_orig_sub" formatted="false">Replacement, opening</string>
+    <string name="sec_checks" formatted="false">Checks</string>
+    <string name="sec_checks_sub" formatted="false">Self-check, command test</string>
+    <string name="sec_look" formatted="false">Look and language</string>
+    <string name="sec_look_sub" formatted="false">Theme, language</string>
+    <string name="sec_system" formatted="false">System</string>
+    <string name="sec_system_sub" formatted="false">Updates, logs, uninstall</string>
+    <string name="g_anim" formatted="false">Animation</string>
+    <string name="g_orig" formatted="false">Original Energy app</string>
+    <string name="g_checks" formatted="false">Self-check and command test</string>
+    <string name="g_result" formatted="false">Result on this car</string>
+    <string name="g_theme" formatted="false">Theme</string>
+    <string name="g_lang" formatted="false">Language</string>
+    <string name="g_updates" formatted="false">Updates</string>
+    <string name="g_log" formatted="false">Logs and diagnostics</string>
+    <string name="g_uninstall" formatted="false">Uninstall</string>
+    <string name="s_anim_sub2" formatted="false">The car plugging in and charging, as in the launcher</string>
+    <string name="s_color" formatted="false">Car colour</string>
+    <string name="s_orig_app" formatted="false">Original Energy app</string>
+    <string name="s_open" formatted="false">Open</string>
+    <string name="s_autotest" formatted="false">Automatic command test</string>
+    <string name="s_autotest_sub" formatted="false">After each update, with the car stopped in P and unplugged; every value is set back</string>
+    <string name="s_test_never" formatted="false">Not run yet</string>
+    <string name="s_test_result">%1$d commands tested, %2$d failed</string>
+    <string name="s_theme_sub" formatted="false">Automatic: like the MG4 launcher</string>
+    <string name="s_up_to_date" formatted="false">Up to date</string>
+    <string name="s_never_checked" formatted="false">Not checked yet</string>
+    <string name="s_check_btn" formatted="false">Check</string>
+    <string name="s_install_btn" formatted="false">Install</string>
+    <string name="s_log_row" formatted="false">Send the logs</string>
+    <string name="s_send_short" formatted="false">Send</string>
+    <string name="s_uninstall" formatted="false">Uninstall MG4 Energy</string>
+    <string name="s_uninstall_sub" formatted="false">The original Energy app stays and works as before</string>
+    <string name="s_uninstall_btn" formatted="false">Uninstall</string>
+    <string name="q_uninstall" formatted="false">Uninstall MG4 Energy?</string>
+    <string name="at_text">The automatic command test starts in %1$d s: tap Cancel to skip it</string>
+    <string name="at_now" formatted="false">Test now</string>
     <string name="u_q_title">MG4 Energy %1$s is available</string>
     <string name="u_q_text" formatted="false">Update now? It takes less than a minute. You can also do it later from Settings.</string>
     <string name="u_checking" formatted="false">Checking…</string>

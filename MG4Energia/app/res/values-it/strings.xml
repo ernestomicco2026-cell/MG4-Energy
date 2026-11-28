@@ -97,15 +97,11 @@
     <string name="s_replace_ok">Verifica riuscita · originale %1$s</string>
     <string name="s_replace_no" formatted="false">Verifica non ancora riuscita: si apre l\'originale</string>
     <string name="s_anim" formatted="false">Animazione di ricarica</string>
-    <string name="s_anim_sub_launcher">Colore dell\'auto: %1$s, uguale al launcher</string>
     <string name="s_color_launcher" formatted="false">Il colore dell\'auto si cambia nelle impostazioni del launcher MG4</string>
     <string name="dg_d_color_launcher">%1$s, dal launcher</string>
     <string name="dg_d_color_manual">%1$s, scelto a mano</string>
     <string name="s_lang" formatted="false">Lingua</string>
     <string name="s_lang_auto" formatted="false">Come l\'auto</string>
-    <string name="s_open_orig" formatted="false">Apri l\'app Energia originale</string>
-    <string name="s_update" formatted="false">Controlla aggiornamenti</string>
-    <string name="s_install">Installa la %1$s</string>
     <string name="s_check_passed" formatted="false">Controllo riuscito: MG4 Energia si aprirà al posto dell\'originale</string>
     <string name="s_check_failed" formatted="false">Controllo non riuscito: resta l\'app originale</string>
     <string name="s_send_log" formatted="false">Invia log</string>
@@ -228,6 +224,47 @@
     <string name="dg_last">Ultima: %1$s</string>
     <string name="c_err_not_available" formatted="false">Su quest\'auto questo dato non si legge: comando spento</string>
     <string name="c_err_test_failed" formatted="false">La prova di questo comando non è riuscita: rifalla dalle impostazioni</string>
+    <string name="set_title" formatted="false">Impostazioni</string>
+    <string name="sec_charge" formatted="false">Ricarica</string>
+    <string name="sec_charge_sub" formatted="false">Animazione, colore dell\'auto</string>
+    <string name="sec_orig" formatted="false">App originale</string>
+    <string name="sec_orig_sub" formatted="false">Sostituzione, apertura</string>
+    <string name="sec_checks" formatted="false">Controlli</string>
+    <string name="sec_checks_sub" formatted="false">Autodiagnosi, prova dei comandi</string>
+    <string name="sec_look" formatted="false">Aspetto e lingua</string>
+    <string name="sec_look_sub" formatted="false">Tema, lingua</string>
+    <string name="sec_system" formatted="false">Sistema</string>
+    <string name="sec_system_sub" formatted="false">Aggiornamenti, log, disinstalla</string>
+    <string name="g_anim" formatted="false">Animazione</string>
+    <string name="g_orig" formatted="false">App Energia originale</string>
+    <string name="g_checks" formatted="false">Autodiagnosi e prova dei comandi</string>
+    <string name="g_result" formatted="false">Risultato su quest\'auto</string>
+    <string name="g_theme" formatted="false">Tema</string>
+    <string name="g_lang" formatted="false">Lingua</string>
+    <string name="g_updates" formatted="false">Aggiornamenti</string>
+    <string name="g_log" formatted="false">Log e diagnostica</string>
+    <string name="g_uninstall" formatted="false">Disinstalla</string>
+    <string name="s_anim_sub2" formatted="false">L\'auto che si collega e si carica, come nel launcher</string>
+    <string name="s_color" formatted="false">Colore dell\'auto</string>
+    <string name="s_orig_app" formatted="false">App Energia originale</string>
+    <string name="s_open" formatted="false">Apri</string>
+    <string name="s_autotest" formatted="false">Prova automatica dei comandi</string>
+    <string name="s_autotest_sub" formatted="false">Dopo ogni aggiornamento, ad auto ferma in P e senza cavo; ogni valore torna com\'era</string>
+    <string name="s_test_never" formatted="false">Non ancora fatta</string>
+    <string name="s_test_result">%1$d comandi provati, %2$d non riusciti</string>
+    <string name="s_theme_sub" formatted="false">Automatico: come il launcher MG4</string>
+    <string name="s_up_to_date" formatted="false">Versione aggiornata</string>
+    <string name="s_never_checked" formatted="false">Non ancora controllato</string>
+    <string name="s_check_btn" formatted="false">Controlla</string>
+    <string name="s_install_btn" formatted="false">Installa</string>
+    <string name="s_log_row" formatted="false">Invia i log</string>
+    <string name="s_send_short" formatted="false">Invia</string>
+    <string name="s_uninstall" formatted="false">Disinstalla MG4 Energia</string>
+    <string name="s_uninstall_sub" formatted="false">L\'app Energia originale resta e torna a funzionare come prima</string>
+    <string name="s_uninstall_btn" formatted="false">Disinstalla</string>
+    <string name="q_uninstall" formatted="false">Disinstallare MG4 Energia?</string>
+    <string name="at_text">La prova automatica dei comandi parte tra %1$d s: tocca Annulla per non farla</string>
+    <string name="at_now" formatted="false">Prova ora</string>
     <string name="u_q_title">È disponibile MG4 Energia %1$s</string>
     <string name="u_q_text" formatted="false">Vuoi aggiornarla adesso? Ci vuole meno di un minuto. Puoi farlo anche più tardi da Impostazioni.</string>
     <string name="u_checking" formatted="false">Controllo…</string>

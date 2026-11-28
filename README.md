@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.4.apk"><img alt="Scarica / Download 0.1.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.5.apk"><img alt="Scarica / Download 0.1.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.4, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.4, first test**:
+> Versione **0.1.5, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.5, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -52,8 +52,8 @@
 <sub><b>V2L</b>: soglia minima 20–80 %, tempo e autonomia a fine scarica · <i><b>V2L</b>: minimum level 20–80 %, time and range at the end</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/5-impostazioni-giorno.png" alt="Impostazioni" width="100%"><br>
-<sub><b>Impostazioni</b>: tema, sostituzione dell'originale, esito dell'autodiagnosi · <i><b>Settings</b>: theme, original replacement, self-check result</i></sub></td>
+<td width="50%" valign="top"><img src="docs/9-impostazioni-controlli-giorno.png" alt="Impostazioni" width="100%"><br>
+<sub><b>Impostazioni</b> come nel launcher: Ricarica, App originale, Controlli, Aspetto e lingua, Sistema · <i><b>Settings</b> as in the launcher: Charging, Original app, Checks, Look and language, System</i></sub></td>
 <td width="50%" valign="top"><img src="docs/6-autodiagnosi-notte.png" alt="Autodiagnosi" width="100%"><br>
 <sub><b>Autodiagnosi</b> al primo avvio: cosa c'è, cosa manca, cosa si è sistemato da solo · <i><b>Self-check</b> on first start: what is there, what is missing, what was fixed by itself</i></sub></td>
 </tr>
@@ -119,12 +119,13 @@ risultato riga per riga (ok, sistemato, manca, non presente). Non manda comandi 
   dei log.
 - **Dati dell'auto**: cerca la fonte che risponde (prima quella prevista per il modello, poi l'altra), legge ogni dato
   tre volte e segna cosa c'è e cosa no. Quello che sull'auto non si legge viene spento nella schermata, con il motivo.
-- **Prova dei comandi**, solo se la chiedi e con l'auto ferma in P: cambia un valore alla volta (limite, corrente,
+- **Prova dei comandi**, da sola dopo ogni aggiornamento, con l'auto accesa, ferma in P e senza cavo (prima 5
+  secondi con «Annulla»; si spegne in Impostazioni → Controlli): cambia un valore alla volta (limite, corrente,
   orari, programmazione, riscaldamento, soglia V2L), controlla che l'auto lo rilegga e lo rimette subito com'era.
   Avvio e stop di ricarica e V2L non vengono toccati. Un comando la cui prova non riesce resta spento finché una
   nuova prova non va a buon fine.
 
-Si può rifare quando si vuole da Impostazioni → Autodiagnosi. Ogni autodiagnosi e ogni prova mandano il loro log.
+Si può rifare quando si vuole da Impostazioni → Controlli. Ogni autodiagnosi e ogni prova mandano il loro log.
 
 ### App Energia originale
 
@@ -139,7 +140,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.4.apk
+adb install -r -f MG4Energia-0.1.5.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -149,8 +150,7 @@ l'autodiagnosi.
 ### Aggiornamenti
 
 MG4 Energia controlla da sola gli aggiornamenti dopo l'accensione e ogni 6 ore e, se c'è una versione nuova, lo
-dice all'apertura con il pulsante «Aggiorna». Si può controllare anche a mano: Impostazioni → **Controlla
-aggiornamenti**. In tutti e due i casi legge `releases/latest.json` di questo repository, scarica l'APK, controlla
+dice all'apertura con il pulsante «Aggiorna». Si può controllare anche a mano: Impostazioni → Sistema → **Controlla**. In tutti e due i casi legge `releases/latest.json` di questo repository, scarica l'APK, controlla
 dimensione, impronta SHA-256 e firma, poi lo installa.
 
 ### Tornare all'app originale
@@ -163,7 +163,7 @@ adb uninstall com.mg4.energia
 
 ### Segnalare un problema
 
-Impostazioni → **Invia log** (nessun dato personale: niente telaio, posizione o contatti). Poi scrivi nel gruppo
+Impostazioni → Sistema → **Invia** (nessun dato personale: niente telaio, posizione o contatti). Poi scrivi nel gruppo
 Telegram o apri una issue, dicendo il software dell'auto (es. SWI68 R69) e cosa è successo.
 
 ### Sostieni il progetto
@@ -177,6 +177,10 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.5
+- Impostazioni rifatte come quelle del launcher MG4: menu a sinistra con Ricarica, App originale, Controlli, Aspetto e lingua, Sistema e la versione in fondo; voci in riquadri, interruttori a destra, scelte come bottoni; lingua scelta con un tocco; Disinstalla in fondo a Sistema.
+- Prova dei comandi automatica dopo ogni aggiornamento, ad auto accesa, ferma in P e senza cavo, con 5 secondi per annullarla; si può spegnere in Controlli.
 
 #### 0.1.4
 - Orari della ricarica programmata sulle SWI68 e SWI133: dopo ore e minuti si rimanda lo stato della programmazione, come fa l'app originale (prima l'auto teneva gli orari vecchi). Gli orari si cambiano solo a programmazione accesa.
@@ -244,11 +248,12 @@ line by line (ok, fixed, missing, not fitted). It sends no commands to the car.
 - **Car data**: it looks for the source that answers (first the one expected for the model, then the other), reads
   every value three times and marks what is there and what is not. Whatever cannot be read on the car is turned off
   on screen, with the reason.
-- **Command test**, only if you ask for it and with the car stopped in P: it changes one value at a time (limit,
+- **Command test**, by itself after each update, with the car on, stopped in P and unplugged (first 5 seconds with
+  «Cancel»; it can be turned off in Settings → Checks): it changes one value at a time (limit,
   current, times, schedule, heating, V2L limit), checks that the car reads it back and sets it straight back.
   Charging and V2L start and stop are not touched. A command whose test fails stays off until a new test passes.
 
-It can be run again at any time from Settings → Self-check. Every self-check and every test sends its log.
+It can be run again at any time from Settings → Checks. Every self-check and every test sends its log.
 
 ### Original Energy app
 
@@ -263,7 +268,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.4.apk
+adb install -r -f MG4Energia-0.1.5.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -273,7 +278,7 @@ self-check.
 ### Updates
 
 MG4 Energy checks for updates by itself after start-up and every 6 hours and, when a new version is out, says so
-when it opens, with an «Update» button. You can also check by hand: Settings → **Check for updates**. Either way it
+when it opens, with an «Update» button. You can also check by hand: Settings → System → **Check**. Either way it
 reads `releases/latest.json` from this repository, downloads the APK, checks size,
 SHA-256 fingerprint and signature, then installs it.
 
@@ -287,7 +292,7 @@ adb uninstall com.mg4.energia
 
 ### Reporting a problem
 
-Settings → **Send log** (no personal data: no VIN, location or contacts). Then write in the Telegram group or open an
+Settings → System → **Send** (no personal data: no VIN, location or contacts). Then write in the Telegram group or open an
 issue, with the car software (e.g. SWI68 R69) and what happened.
 
 ### Support the project
@@ -301,6 +306,10 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.5
+- Settings redone like the MG4 launcher ones: side menu with Charging, Original app, Checks, Look and language, System and the version at the bottom; items in boxes, switches on the right, choices as buttons; language picked with one tap; Uninstall at the bottom of System.
+- Automatic command test after each update, with the car on, stopped in P and unplugged, with 5 seconds to cancel it; it can be turned off in Checks.
 
 #### 0.1.4
 - Scheduled charging times on SWI68 and SWI133: after hours and minutes the schedule state is sent again, as the original app does (before, the car kept the old times). Times can only be changed with the schedule on.
