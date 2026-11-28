@@ -89,6 +89,90 @@ final class Updater {
         });
     }
 
+    // ---- controllo automatico (come MG4 Clima e i launcher) ------------------------------------------------------------
+    // Dal servizio di accessibilità (sempre attivo): primo controllo 2 minuti dopo, poi ogni 6 ore; anche all'apertura
+    // della schermata se l'ultimo controllo è più vecchio di 6 ore. Una versione nuova si propone all'apertura con un
+    // avviso (Aggiorna / Più tardi). Se latest.json ha "minima" più nuova di quella installata si installa da sola, solo
+    // ad auto ferma (velocità letta e uguale a 0), con la schermata chiusa e al massimo 3 tentativi per versione.
+
+    private static final long FIRST_MS = 2 * 60_000L, EVERY_MS = 6 * 3600_000L, RETRY_MS = 5 * 60_000L;
+    private boolean autoStarted;
+    private volatile long autoAt;
+    private volatile String autoState = "non ancora controllato";
+    /** La schermata è in primo piano (niente installazione forzata sotto gli occhi). */
+    static volatile boolean screenOpen;
+    /** Chiamato sul thread principale quando il controllo automatico trova una versione nuova. */
+    Runnable onNewer;
+
+    synchronized void startAuto() {
+        if (autoStarted) return;
+        autoStarted = true;
+        bg.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                autoCheck();
+                bg.postDelayed(this, EVERY_MS);
+            }
+        }, FIRST_MS);
+    }
+
+    /** All'apertura della schermata: controllo subito se l'ultimo è più vecchio di 6 ore. */
+    void checkIfOld() {
+        if (System.currentTimeMillis() - autoAt > EVERY_MS) bg.post(this::autoCheck);
+    }
+
+    String autoState() {
+        return autoState;
+    }
+
+    /** Sul thread di sfondo. */
+    private void autoCheck() {
+        autoAt = System.currentTimeMillis();
+        String when = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.ITALY).format(new java.util.Date(autoAt));
+        try {
+            Release r = latest();
+            String mine = BuildInfo.version(ctx);
+            String base = "controllato alle " + when + " · installata " + mine + " · ultima " + (r.version.isEmpty() ? "-" : r.version)
+                    + (r.minima.isEmpty() ? "" : " · minima " + r.minima);
+            if (!r.newer || r.apk.isEmpty()) {
+                autoState = base + " · aggiornata";
+                return;
+            }
+            if (!busy) last = r;
+            autoState = base + " · nuova versione (avviso all'apertura)";
+            main.post(() -> {
+                if (onNewer != null) onNewer.run();
+            });
+            if (!r.minima.isEmpty() && compare(mine, r.minima) < 0) forced(r, base);
+        } catch (Exception e) {
+            autoState = "controllo alle " + when + " non riuscito: " + msg(e);
+        }
+    }
+
+    /** Aggiornamento obbligatorio ("minima"): solo ad auto ferma, file verificato, al massimo 3 tentativi per versione. */
+    private void forced(Release r, String base) {
+        int tries = Store.forcedTries(ctx, r.version);
+        if (tries >= 3) {
+            autoState = base + " · obbligatoria: ferma dopo 3 tentativi (resta l'avviso)";
+            return;
+        }
+        if (r.size <= 0 || r.sha256.isEmpty()) {
+            autoState = base + " · obbligatoria: size o sha256 mancanti, resta l'avviso";
+            return;
+        }
+        Stato s = Auto.get(ctx).last();
+        if (Float.isNaN(s.speedKmh) || s.speedKmh > 0.5f || screenOpen || busy || Autodiagnosi.busy() || Comandi.busy()) {
+            autoState = base + " · obbligatoria: in attesa (" + (Float.isNaN(s.speedKmh) ? "velocità non letta"
+                    : s.speedKmh > 0.5f ? "auto in movimento" : "MG4 Energia aperta o occupata") + "), riprovo tra 5 minuti";
+            bg.postDelayed(this::autoCheck, RETRY_MS);
+            return;
+        }
+        Store.setForcedTries(ctx, r.version, tries + 1);
+        autoState = base + " · obbligatoria: tentativo " + (tries + 1) + "/3 ad auto ferma";
+        Store.event(ctx, "aggiornamento obbligatorio alla " + r.version + " (minima " + r.minima + "): tentativo " + (tries + 1) + "/3");
+        main.post(() -> install(r));
+    }
+
     /** Controlla se c'è una versione nuova. */
     void check() {
         if (busy) return;
@@ -97,6 +181,7 @@ final class Updater {
             try {
                 Release r = latest();
                 last = r;
+                autoAt = System.currentTimeMillis();
                 if (r.apk.isEmpty()) status(L.s(R.string.u_none), r, false);
                 else if (r.newer) status(L.f(R.string.u_available, r.version), r, false);
                 else status(L.f(R.string.u_latest, BuildInfo.version(ctx)), r, false);

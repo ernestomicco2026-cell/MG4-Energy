@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.2.apk"><img alt="Scarica / Download 0.1.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.3.apk"><img alt="Scarica / Download 0.1.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.2, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.2, first test**:
+> Versione **0.1.3, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.3, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -139,7 +139,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.2.apk
+adb install -r -f MG4Energia-0.1.3.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -148,7 +148,9 @@ l'autodiagnosi.
 
 ### Aggiornamenti
 
-Impostazioni → **Controlla aggiornamenti**: legge `releases/latest.json` di questo repository, scarica l'APK, controlla
+MG4 Energia controlla da sola gli aggiornamenti dopo l'accensione e ogni 6 ore e, se c'è una versione nuova, lo
+dice all'apertura con il pulsante «Aggiorna». Si può controllare anche a mano: Impostazioni → **Controlla
+aggiornamenti**. In tutti e due i casi legge `releases/latest.json` di questo repository, scarica l'APK, controlla
 dimensione, impronta SHA-256 e firma, poi lo installa.
 
 ### Tornare all'app originale
@@ -175,6 +177,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.3
+- Aggiornamenti automatici come le altre app MG4: controllo dopo l'accensione e ogni 6 ore, avviso con «Aggiorna» quando c'è una versione nuova.
+- Il riquadro dell'animazione prende il colore vero dello sfondo delle clip: niente più stacco intorno all'auto.
+- Grafica armonizzata con il launcher MG4: stesse icone, caratteri senza grassetto (numeri grandi sottili), menu laterale come le impostazioni del launcher, colore dell'auto scelto con i pallini.
 
 #### 0.1.2
 - Prima versione: ricarica con l'animazione del launcher, limite di ricarica, corrente AC, avvio e stop; ricarica programmata e riscaldamento intelligente della batteria; consumi con l'andamento; V2L; tema e 8 lingue; log e aggiornamenti.
@@ -252,7 +259,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.2.apk
+adb install -r -f MG4Energia-0.1.3.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -261,7 +268,9 @@ self-check.
 
 ### Updates
 
-Settings → **Check for updates**: it reads `releases/latest.json` from this repository, downloads the APK, checks size,
+MG4 Energy checks for updates by itself after start-up and every 6 hours and, when a new version is out, says so
+when it opens, with an «Update» button. You can also check by hand: Settings → **Check for updates**. Either way it
+reads `releases/latest.json` from this repository, downloads the APK, checks size,
 SHA-256 fingerprint and signature, then installs it.
 
 ### Back to the original app
@@ -288,6 +297,11 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.3
+- Automatic updates like the other MG4 apps: check after start-up and every 6 hours, notice with «Update» when a new version is out.
+- The animation box takes the real background colour of the clips: no more visible edge around the car.
+- Look matched to the MG4 launcher: same icons, no bold type (thin large numbers), side menu like the launcher settings, car colour picked from the colour dots.
 
 #### 0.1.2
 - First version: charging with the launcher animation, charge limit, AC current, start and stop; scheduled charging and smart battery heating; consumption with the trend; V2L; theme and 8 languages; logs and updates.

@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Kontrol başarılı · orijinal %1$s</string>
     <string name="s_replace_no" formatted="false">Kontrol henüz başarılı değil: orijinal açılır</string>
     <string name="s_anim" formatted="false">Şarj animasyonu</string>
-    <string name="s_anim_sub">Araç rengi: %1$s · değiştirmek için dokun</string>
     <string name="s_anim_sub_launcher">Araç rengi: %1$s, launcher ile aynı</string>
     <string name="s_color_launcher" formatted="false">Araç rengi MG4 launcher ayarlarından değiştirilir</string>
     <string name="dg_d_color_launcher">%1$s, launcher\'dan</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Son: %1$s</string>
     <string name="c_err_not_available" formatted="false">Bu araçta bu veri okunamıyor: komut kapalı</string>
     <string name="c_err_test_failed" formatted="false">Bu komutun testi başarısız: ayarlardan yeniden yap</string>
+    <string name="u_q_title">MG4 Enerji %1$s hazır</string>
+    <string name="u_q_text" formatted="false">Şimdi güncellensin mi? Bir dakikadan kısa sürer. Daha sonra Ayarlar\'dan da yapabilirsin.</string>
     <string name="u_checking" formatted="false">Denetleniyor…</string>
     <string name="u_none" formatted="false">Yayımlanmış sürüm yok</string>
     <string name="u_available">Mevcut: %1$s</string>

@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Prüfung bestanden · Original %1$s</string>
     <string name="s_replace_no" formatted="false">Prüfung noch nicht bestanden: das Original öffnet sich</string>
     <string name="s_anim" formatted="false">Ladeanimation</string>
-    <string name="s_anim_sub">Autofarbe: %1$s · tippen zum Ändern</string>
     <string name="s_anim_sub_launcher">Autofarbe: %1$s, wie im Launcher</string>
     <string name="s_color_launcher" formatted="false">Die Autofarbe wird in den Einstellungen des MG4 Launchers geändert</string>
     <string name="dg_d_color_launcher">%1$s, vom Launcher</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Zuletzt: %1$s</string>
     <string name="c_err_not_available" formatted="false">Dieser Wert ist bei diesem Auto nicht lesbar: Befehl aus</string>
     <string name="c_err_test_failed" formatted="false">Der Test dieses Befehls ist fehlgeschlagen: in den Einstellungen wiederholen</string>
+    <string name="u_q_title">MG4 Energie %1$s ist verfügbar</string>
+    <string name="u_q_text" formatted="false">Jetzt aktualisieren? Das dauert weniger als eine Minute. Du kannst es auch später in den Einstellungen tun.</string>
     <string name="u_checking" formatted="false">Prüfe…</string>
     <string name="u_none" formatted="false">Keine Version veröffentlicht</string>
     <string name="u_available">Verfügbar: %1$s</string>

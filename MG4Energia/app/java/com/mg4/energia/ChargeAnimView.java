@@ -130,7 +130,50 @@ public final class ChargeAnimView extends View {
     @Override
     protected void onDraw(Canvas c) {
         Bitmap b = front;
-        if (b != null && !b.isRecycled()) c.drawBitmap(b, null, dst, paint);
+        if (b != null && !b.isRecycled()) {
+            c.drawBitmap(b, null, dst, paint);
+            if (b != edgeFrom) {   // una volta per fotogramma nuovo (i buffer si riusano: costa 3 letture)
+                edgeFrom = b;
+                int e = edgeOf(b);
+                if (e != edge) {
+                    edge = e;
+                    Runnable l = onEdge;
+                    if (l != null) l.run();
+                }
+            }
+        }
+    }
+
+    // ---- colore del bordo (MG4 Energia) ------------------------------------------------------------
+    // Lo sfondo delle clip è il colore del riquadro del launcher, ma dopo la decodifica del video sull'auto esce di
+    // qualche tono diverso: il riquadro sotto l'animazione prende il colore vero del bordo, così non si vede lo stacco.
+
+    private volatile int edge;
+    private Bitmap edgeFrom;
+    /** Chiamato (sul thread principale) quando cambia il colore del bordo dei fotogrammi. */
+    public Runnable onEdge;
+
+    /** Colore del bordo dell'ultimo fotogramma mostrato (0 = nessuno). */
+    public int edgeColor() {
+        return edge;
+    }
+
+    /** Media di tre punti sul bordo sinistro del fotogramma (lontano dall'auto). */
+    public static int edgeOf(Bitmap b) {
+        try {
+            int w = b.getWidth(), h = b.getHeight();
+            if (w < 8 || h < 8) return 0;
+            int[] p = {b.getPixel(2, 2), b.getPixel(2, h / 2), b.getPixel(2, h - 3)};
+            int r = 0, g = 0, bl = 0;
+            for (int x : p) {
+                r += (x >> 16) & 0xFF;
+                g += (x >> 8) & 0xFF;
+                bl += x & 0xFF;
+            }
+            return 0xFF000000 | (r / 3) << 16 | (g / 3) << 8 | (bl / 3);
+        } catch (Throwable e) {
+            return 0;
+        }
     }
 
     // ---- logica delle fasi ---------------------------------------------------------------------

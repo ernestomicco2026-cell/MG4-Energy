@@ -97,11 +97,33 @@ final class EnergiaView extends FrameLayout {
         setWillNotDraw(false);
         anim = new ChargeAnimView(c);
         addView(anim);
+        anim.onEdge = this::invalidate;   // il riquadro sotto prende il colore del bordo delle clip
+        Ui.res = c.getApplicationContext();
         ui = new Ui(Tema.isDay(c));
         Updater.get(c).setListener((text, r, busy) -> {
             updText = text;
             if (r != null) updRelease = r;
             invalidate();
+        });
+    }
+
+    /**
+     * Versione nuova trovata dal controllo automatico: avviso con Aggiorna / Annulla, una volta per versione e non sopra
+     * l'autodiagnosi, un dialogo o un comando in corso.
+     */
+    void offerUpdate() {
+        Updater u = Updater.get(ctx);
+        Updater.Release r = u.last();
+        if (r == null || !r.newer || r.apk.isEmpty() || u.busy()) return;
+        updRelease = r;
+        invalidate();
+        if (r.version.equals(Store.updateOffered(ctx)) || diagOpen || dlgTitle != null || timeEdit != 0
+                || Comandi.busy() || Autodiagnosi.busy()) return;
+        Store.setUpdateOffered(ctx, r.version);
+        Store.event(ctx, "aggiornamenti: proposta la " + r.version);
+        confirm(L.f(R.string.u_q_title, r.version), L.s(R.string.u_q_text), () -> {
+            if (st.moving()) showBanner(L.s(R.string.c_err_moving));
+            else u.install(r);
         });
     }
 
@@ -159,6 +181,7 @@ final class EnergiaView extends FrameLayout {
     }
 
     private String shownColor;
+    private int stillEdge;
 
     /** Il colore dell'auto è cambiato (nel launcher): scarica il pacchetto e ridisegna. */
     void checkColor() {
@@ -258,12 +281,17 @@ final class EnergiaView extends FrameLayout {
             if (i == TAB_V2L && !v2lTab()) continue;
             float top = 44 + n * 128;
             boolean on = i == tab;
-            if (on) ui.rect(36, top, 216, top + 116, 22, ui.chip);
-            ui.icon(ICONS[i], 126, top + 44, on ? ui.text : ui.sub);
+            // come le sezioni delle impostazioni del launcher: icona in un quadrato arrotondato, scelta = riquadro chiaro
+            if (on) {
+                ui.rect(36, top, 216, top + 116, 22, ui.chip);
+                ui.rect(32, top + 30, 36, top + 86, 2, ui.text);
+            }
+            ui.rect(100, top + 14, 152, top + 66, 14, on ? ui.text : ui.chip);
+            ui.icon(ICONS[i], 126, top + 40, 30, on ? ui.panel : ui.text);
             String name = L.s(TAB_NAMES[i]);
-            float size = 24;
-            while (size > 16 && ui.width(name, size, on ? Ui.BOLD : Ui.MED) > 176) size -= 1;
-            ui.textC(name, 126, top + 100, size, on ? ui.text : ui.sub, on ? Ui.BOLD : Ui.MED);
+            float size = 22;
+            while (size > 16 && ui.width(name, size, Ui.REG) > 176) size -= 1;
+            ui.textC(name, 126, top + 100, size, on ? ui.text : ui.sub, Ui.REG);
             zones.add(new Zone(36, top, 216, top + 116, Z_TAB, i));
             n++;
         }
@@ -284,10 +312,13 @@ final class EnergiaView extends FrameLayout {
     // ---- 1. RICARICA -------------------------------------------------------------------------------------------------
 
     private void charge() {
-        ui.panel(CL, CT, CR, 452);
         boolean animShown = anim.getVisibility() == VISIBLE && anim.getAlpha() > 0.99f;
+        Bitmap stillB = Store.animation(ctx) && !animShown ? stillBitmap() : null;
+        // riquadro dello stesso colore del bordo dei fotogrammi (sull'auto il video decodificato cambia di qualche tono)
+        int edge = anim.getVisibility() == VISIBLE && anim.edgeColor() != 0 ? anim.edgeColor() : stillB != null ? stillEdge : 0;
+        ui.panel(CL, CT, CR, 452, edge != 0 ? edge : ui.panel);
         if (Store.animation(ctx) && !animShown) {
-            Bitmap b = stillBitmap();
+            Bitmap b = stillB;
             if (b != null) {
                 float k = Math.min(1324f / b.getWidth(), 412f / b.getHeight());
                 float bw = b.getWidth() * k, bh = b.getHeight() * k;
@@ -364,6 +395,7 @@ final class EnergiaView extends FrameLayout {
         if (!key.equals(stillKey)) {
             stillKey = key;
             still = ChargeAnimView.still((d, ph) -> ChargePack.clip(ctx, color, d, ph), ui.day);
+            stillEdge = still == null ? 0 : ChargeAnimView.edgeOf(still);
         }
         return still;
     }
@@ -536,10 +568,21 @@ final class EnergiaView extends FrameLayout {
                 Store.replace(ctx));
         zones.add(new Zone(284, 184, 1028, 284, Z_REPLACE, 0));
         boolean fromLauncher = Store.launcherColor(ctx) != null;
-        row(314, L.s(R.string.s_anim), L.f(fromLauncher ? R.string.s_anim_sub_launcher : R.string.s_anim_sub, Store.color(ctx)),
-                Store.animation(ctx));
+        ui.line(284, 314 - 28, 1028, ui.track);
+        ui.textFit(L.s(R.string.s_anim), 284, 314 + 12, 27, 620, ui.text, Ui.MED);
+        ui.toggle(940, 314 - 4, Store.animation(ctx), true);
         zones.add(new Zone(920, 284, 1028, 384, Z_ANIM, 0));
-        zones.add(new Zone(284, 284, 900, 384, Z_COLOR, 0));
+        // colore dell'auto: i pallini del launcher (stessi colori); spenti se il colore arriva dal launcher
+        String col = Store.color(ctx);
+        for (int i = 0; i < Store.CAR_COLORS.length; i++) {
+            float cx = 304 + i * 50, cy = 358;
+            boolean sel = Store.CAR_COLORS[i].equals(col);
+            ui.circle(cx, cy, sel ? 21 : 19.5f, sel ? ui.text : ui.track);   // anello: si vede anche il bianco sul bianco
+            ui.circle(cx, cy, sel ? 17 : 18, fromLauncher && !sel ? (Store.CAR_COLOR_VALUES[i] & 0x00FFFFFF) | 0x59000000
+                    : Store.CAR_COLOR_VALUES[i]);
+            zones.add(new Zone(cx - 25, 334, cx + 25, 384, Z_COLOR, i));
+        }
+        ui.textFit(fromLauncher ? L.f(R.string.s_anim_sub_launcher, col) : col, 704, 366, 21, 320, ui.sub, Ui.REG);
         String lang = Store.language(ctx);
         row(414, L.s(R.string.s_lang), L.AUTO.equals(lang) ? L.s(R.string.s_lang_auto) : L.nameOf(lang), null);
         zones.add(new Zone(284, 384, 1028, 484, Z_LANG, 0));
@@ -894,7 +937,7 @@ final class EnergiaView extends FrameLayout {
                     showBanner(L.s(R.string.s_color_launcher));
                     break;
                 }
-                Store.setColorIndex(ctx, (Store.colorIndex(ctx) + 1) % Store.CAR_COLORS.length);
+                Store.setColorIndex(ctx, Math.max(0, Math.min(Store.CAR_COLORS.length - 1, z.arg)));
                 ChargePack.ensure(ctx, Store.color(ctx), true);
                 stillKey = "";
                 updateAnim();
@@ -942,6 +985,7 @@ final class EnergiaView extends FrameLayout {
             case Z_UPDATE:
                 Updater u = Updater.get(ctx);
                 if (u.busy()) break;
+                if (updRelease == null && u.last() != null && u.last().newer) updRelease = u.last();
                 if (updRelease != null && updRelease.newer) {
                     Stato s = st;
                     if (s.moving()) {

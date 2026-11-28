@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Sprawdzenie udane · oryginał %1$s</string>
     <string name="s_replace_no" formatted="false">Sprawdzenie jeszcze nieudane: otwiera się oryginał</string>
     <string name="s_anim" formatted="false">Animacja ładowania</string>
-    <string name="s_anim_sub">Kolor auta: %1$s · dotknij, aby zmienić</string>
     <string name="s_anim_sub_launcher">Kolor auta: %1$s, jak w launcherze</string>
     <string name="s_color_launcher" formatted="false">Kolor auta zmienia się w ustawieniach launchera MG4</string>
     <string name="dg_d_color_launcher">%1$s, z launchera</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Ostatnio: %1$s</string>
     <string name="c_err_not_available" formatted="false">W tym aucie ta wartość nie jest odczytywana: polecenie wyłączone</string>
     <string name="c_err_test_failed" formatted="false">Test tego polecenia nie powiódł się: powtórz go w ustawieniach</string>
+    <string name="u_q_title">Dostępna jest MG4 Energia %1$s</string>
+    <string name="u_q_text" formatted="false">Zaktualizować teraz? Zajmie to mniej niż minutę. Możesz to zrobić też później w Ustawieniach.</string>
     <string name="u_checking" formatted="false">Sprawdzanie…</string>
     <string name="u_none" formatted="false">Brak opublikowanej wersji</string>
     <string name="u_available">Dostępna: %1$s</string>

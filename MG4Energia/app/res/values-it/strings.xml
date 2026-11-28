@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Verifica riuscita · originale %1$s</string>
     <string name="s_replace_no" formatted="false">Verifica non ancora riuscita: si apre l\'originale</string>
     <string name="s_anim" formatted="false">Animazione di ricarica</string>
-    <string name="s_anim_sub">Colore dell\'auto: %1$s · tocca per cambiare</string>
     <string name="s_anim_sub_launcher">Colore dell\'auto: %1$s, uguale al launcher</string>
     <string name="s_color_launcher" formatted="false">Il colore dell\'auto si cambia nelle impostazioni del launcher MG4</string>
     <string name="dg_d_color_launcher">%1$s, dal launcher</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Ultima: %1$s</string>
     <string name="c_err_not_available" formatted="false">Su quest\'auto questo dato non si legge: comando spento</string>
     <string name="c_err_test_failed" formatted="false">La prova di questo comando non è riuscita: rifalla dalle impostazioni</string>
+    <string name="u_q_title">È disponibile MG4 Energia %1$s</string>
+    <string name="u_q_text" formatted="false">Vuoi aggiornarla adesso? Ci vuole meno di un minuto. Puoi farlo anche più tardi da Impostazioni.</string>
     <string name="u_checking" formatted="false">Controllo…</string>
     <string name="u_none" formatted="false">Nessuna versione pubblicata</string>
     <string name="u_available">Disponibile la %1$s</string>

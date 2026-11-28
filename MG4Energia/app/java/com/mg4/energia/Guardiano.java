@@ -147,6 +147,7 @@ public final class Guardiano extends AccessibilityService {
         Store.event(this, "servizio collegato · " + Model.get(this) + " · originale " + originalLine(this));
         Tema.start(this);
         Auto.get(this).start();   // consumi salvati anche con la schermata chiusa (SWI69/SWI132)
+        Updater.get(this).startAuto();   // aggiornamenti: dopo 2 minuti, poi ogni 6 ore
     }
 
     @Override

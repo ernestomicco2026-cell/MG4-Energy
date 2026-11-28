@@ -29,7 +29,9 @@ final class Ui {
 
     static final Typeface REG = Typeface.create("sans-serif", Typeface.NORMAL);
     static final Typeface MED = Typeface.create("sans-serif-medium", Typeface.NORMAL);
-    static final Typeface BOLD = Typeface.create("sans-serif", Typeface.BOLD);
+    /** Come il launcher MG4: niente grassetto, i titoli sono medium e i numeri grandi light. */
+    static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
+    static final Typeface BOLD = MED;
 
     Canvas c;
     final Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -37,11 +39,16 @@ final class Ui {
     private final RectF r = new RectF();
 
     void panel(float l, float tp, float rt, float b) {
+        panel(l, tp, rt, b, panel);
+    }
+
+    /** Riquadro con un colore preciso (solo per il riquadro dell'animazione: il bordo vero delle clip). */
+    void panel(float l, float tp, float rt, float b, int color) {
         f.setStyle(Paint.Style.FILL);
         f.setColor(shadow);
         r.set(l, tp + 4, rt, b + 6);
         c.drawRoundRect(r, 28, 28, f);
-        f.setColor(panel);
+        f.setColor(color);
         r.set(l, tp, rt, b);
         c.drawRoundRect(r, 28, 28, f);
     }
@@ -51,6 +58,12 @@ final class Ui {
         f.setColor(color);
         r.set(l, tp, rt, b);
         c.drawRoundRect(r, rad, rad, f);
+    }
+
+    void circle(float cx, float cy, float rad, int color) {
+        f.setStyle(Paint.Style.FILL);
+        f.setColor(color);
+        c.drawCircle(cx, cy, rad, f);
     }
 
     void line(float l, float y, float rt, int color) {
@@ -105,16 +118,21 @@ final class Ui {
         return y;
     }
 
+    /** Numeri e valori grandi (da 44 px in su) in light, come «278 km» e l'orologio del launcher. */
+    private static Typeface face(float size, Typeface tf) {
+        return size >= 44 && tf != REG ? LIGHT : tf;
+    }
+
     private void prep(float size, int color, Typeface tf, Paint.Align a) {
         t.setTextSize(size);
         t.setColor(color);
-        t.setTypeface(tf);
+        t.setTypeface(face(size, tf));
         t.setTextAlign(a);
     }
 
     float width(String s, float size, Typeface tf) {
         t.setTextSize(size);
-        t.setTypeface(tf);
+        t.setTypeface(face(size, tf));
         return t.measureText(s);
     }
 
@@ -211,57 +229,45 @@ final class Ui {
         return s;
     }
 
+    /** Contesto per le icone (impostato dalla schermata). */
+    static android.content.Context res;
+    private static final java.util.Map<String, android.graphics.drawable.Drawable> icons = new java.util.HashMap<>();
+
+    /**
+     * Icone vettoriali dello stesso disegno del launcher MG4 (stessi file ic_*.xml: 24×24, contorno 1.8, estremità
+     * arrotondate), colorate con la palette. size = lato in px (di serie 48).
+     */
     void icon(String name, float cx, float cy, int color) {
-        Paint s = ink(color);
-        Path pa = new Path();
-        switch (name) {
-            case "bolt":
-                pa.moveTo(cx + 6, cy - 26); pa.lineTo(cx - 14, cy + 4); pa.lineTo(cx + 2, cy + 4);
-                pa.lineTo(cx - 6, cy + 26); pa.lineTo(cx + 14, cy - 4); pa.lineTo(cx - 2, cy - 4); pa.close();
-                c.drawPath(pa, s);
-                break;
-            case "clock":
-                c.drawCircle(cx, cy, 24, s);
-                c.drawLine(cx, cy, cx, cy - 14, s);
-                c.drawLine(cx, cy, cx + 11, cy + 6, s);
-                break;
-            case "chart":
-                c.drawLine(cx - 24, cy + 24, cx + 24, cy + 24, s);
-                c.drawLine(cx - 14, cy + 24, cx - 14, cy + 2, s);
-                c.drawLine(cx, cy + 24, cx, cy - 18, s);
-                c.drawLine(cx + 14, cy + 24, cx + 14, cy - 6, s);
-                break;
-            case "plug":
-                r.set(cx - 16, cy - 8, cx + 16, cy + 14);
-                c.drawRoundRect(r, 6, 6, s);
-                c.drawLine(cx - 8, cy - 8, cx - 8, cy - 22, s);
-                c.drawLine(cx + 8, cy - 8, cx + 8, cy - 22, s);
-                c.drawLine(cx, cy + 14, cx, cy + 26, s);
-                break;
-            case "gear":
-                c.drawCircle(cx, cy, 10, s);
-                for (int i = 0; i < 8; i++) {
-                    double a = Math.PI * i / 4;
-                    c.drawLine(cx + (float) (16 * Math.cos(a)), cy + (float) (16 * Math.sin(a)),
-                            cx + (float) (25 * Math.cos(a)), cy + (float) (25 * Math.sin(a)), s);
-                }
-                c.drawCircle(cx, cy, 17, s);
-                break;
-            case "heat":
-                for (int i = -1; i <= 1; i++) {
-                    float x = cx + i * 14;
-                    pa.reset();
-                    pa.moveTo(x, cy + 22);
-                    pa.cubicTo(x - 10, cy + 8, x + 10, cy - 6, x, cy - 22);
-                    c.drawPath(pa, s);
-                }
-                break;
-            case "close":
-                c.drawLine(cx - 14, cy - 14, cx + 14, cy + 14, s);
-                c.drawLine(cx + 14, cy - 14, cx - 14, cy + 14, s);
-                break;
-            default:
-                break;
+        icon(name, cx, cy, 48, color);
+    }
+
+    void icon(String name, float cx, float cy, float size, int color) {
+        if (res == null) return;
+        android.graphics.drawable.Drawable d = icons.get(name);
+        if (d == null) {
+            int id;
+            switch (name) {
+                case "bolt": id = R.drawable.ic_bolt; break;
+                case "clock": id = R.drawable.ic_clock; break;
+                case "chart": id = R.drawable.ic_chart; break;
+                case "plug": id = R.drawable.ic_plug; break;
+                case "gear": id = R.drawable.ic_gear; break;
+                case "heat": id = R.drawable.ic_thermo; break;
+                case "close": id = R.drawable.ic_close; break;
+                case "check": id = R.drawable.ic_check; break;
+                case "info": id = R.drawable.ic_info; break;
+                default: return;
+            }
+            try {
+                d = res.getDrawable(id).mutate();
+            } catch (Throwable e) {
+                return;
+            }
+            icons.put(name, d);
         }
+        int h = Math.round(size / 2);
+        d.setBounds(Math.round(cx) - h, Math.round(cy) - h, Math.round(cx) + h, Math.round(cy) + h);
+        d.setTint(color);
+        d.draw(c);
     }
 }

@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Verificação concluída · original %1$s</string>
     <string name="s_replace_no" formatted="false">Verificação ainda não concluída: abre a original</string>
     <string name="s_anim" formatted="false">Animação de carga</string>
-    <string name="s_anim_sub">Cor do carro: %1$s · toca para mudar</string>
     <string name="s_anim_sub_launcher">Cor do carro: %1$s, igual ao launcher</string>
     <string name="s_color_launcher" formatted="false">A cor do carro muda-se nas definições do launcher MG4</string>
     <string name="dg_d_color_launcher">%1$s, do launcher</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Último: %1$s</string>
     <string name="c_err_not_available" formatted="false">Neste carro este dado não se lê: comando desligado</string>
     <string name="c_err_test_failed" formatted="false">O teste deste comando falhou: repete-o nas definições</string>
+    <string name="u_q_title">O MG4 Energia %1$s está disponível</string>
+    <string name="u_q_text" formatted="false">Atualizar agora? Demora menos de um minuto. Também podes fazê-lo mais tarde nas Definições.</string>
     <string name="u_checking" formatted="false">A verificar…</string>
     <string name="u_none" formatted="false">Nenhuma versão publicada</string>
     <string name="u_available">Disponível: %1$s</string>

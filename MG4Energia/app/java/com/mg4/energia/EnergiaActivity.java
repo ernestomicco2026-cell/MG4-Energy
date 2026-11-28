@@ -102,6 +102,12 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
         view.onState(Auto.get(this).last());
         Auto.get(this).setListener(this);
         Autodiagnosi.listener = view::invalidate;
+        Updater u = Updater.get(this);
+        Updater.screenOpen = true;
+        u.onNewer = view::offerUpdate;
+        u.startAuto();
+        u.checkIfOld();
+        view.offerUpdate();   // versione nuova già trovata dal controllo automatico
     }
 
     @Override
@@ -123,6 +129,8 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
     protected void onPause() {
         Auto.get(this).setListener(null);
         Autodiagnosi.listener = null;
+        Updater.screenOpen = false;
+        Updater.get(this).onNewer = null;
         view.pauseAnim();
         super.onPause();
     }

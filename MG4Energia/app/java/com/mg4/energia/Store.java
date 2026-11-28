@@ -93,6 +93,10 @@ public final class Store {
     public static final String[] CAR_COLORS = {
             "Arctic White", "Black Pearl", "Camden Grey", "Cosmic Silver",
             "Ealing Green", "Piccadilly Blue", "Dynamic Red", "Volcano Orange"};
+    /** Colori dei pallini, uguali a Prefs.CAR_COLOR_VALUES del launcher SWI68. */
+    public static final int[] CAR_COLOR_VALUES = {
+            0xFFE8E9E6, 0xFF202227, 0xFF5D6166, 0xFFA9ADB2,
+            0xFF4C6A5A, 0xFF2E5597, 0xFFA5161E, 0xFFE1621F};
 
     /**
      * Chiave di sistema (Settings.Global) in cui il launcher MG4 scrive il colore dell'auto scelto nelle sue impostazioni,
@@ -159,6 +163,24 @@ public final class Store {
             sp(c).edit().putString("id", id).apply();
         }
         return id;
+    }
+
+    /** Tentativi di installazione obbligatoria ("minima") per versione. */
+    public static int forcedTries(Context c, String version) {
+        return sp(c).getInt("aggObbligatorio:" + version, 0);
+    }
+
+    public static void setForcedTries(Context c, String version, int n) {
+        sp(c).edit().putInt("aggObbligatorio:" + version, n).apply();
+    }
+
+    /** Versione già proposta con l'avviso all'apertura (per non riproporla a ogni apertura). */
+    public static String updateOffered(Context c) {
+        return sp(c).getString("aggProposta", "");
+    }
+
+    public static void setUpdateOffered(Context c, String v) {
+        sp(c).edit().putString("aggProposta", v).apply();
     }
 
     // ---- autodiagnosi -----------------------------------------------------------------------------------------
@@ -249,6 +271,7 @@ public final class Store {
                 : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ITALY).format(new Date(diagAt(c))))
                 .append(" · fonte ").append(source(c).isEmpty() ? "dal modello" : source(c)).append('\n');
         sb.append("profilo: ").append(Profilo.line(c)).append('\n');
+        sb.append("aggiornamenti: ").append(Updater.get(c).autoState()).append('\n');
         sb.append("\n== STATO LETTO ==\n").append(lastState).append('\n');
         sb.append("\n== EVENTI ==\n");
         for (String e : EVENTS) sb.append(e).append('\n');

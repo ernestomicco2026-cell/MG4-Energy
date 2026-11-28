@@ -1,7 +1,7 @@
 {
-  "version": "0.1.2",
-  "apk": "releases/MG4Energia-0.1.2.apk",
-  "size": 209443,
-  "sha256": "56e3530ad8df5f605442f60e76797379a7eb7def7acca2b1bce99c8cd0096cb8",
-  "notes": "Prima versione: ricarica, programmazione, consumi e V2L con la grafica del launcher; autodiagnosi al primo avvio e prova dei comandi a richiesta; a tutto schermo, con il colore dell'auto del launcher."
+  "version": "0.1.3",
+  "apk": "releases/MG4Energia-0.1.3.apk",
+  "size": 218271,
+  "sha256": "c639ddcefa19a88a197d9c5ed0c5abc9fca7e074e2c117479da03262ed3c40e8",
+  "notes": "Aggiornamenti automatici come le altre app MG4; grafica armonizzata con il launcher (icone, caratteri, menu, colori); riquadro dell'animazione senza stacco di colore."
 }

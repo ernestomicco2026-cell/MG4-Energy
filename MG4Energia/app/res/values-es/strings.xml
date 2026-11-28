@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Verificación correcta · original %1$s</string>
     <string name="s_replace_no" formatted="false">Verificación aún no superada: se abre la original</string>
     <string name="s_anim" formatted="false">Animación de carga</string>
-    <string name="s_anim_sub">Color del coche: %1$s · toca para cambiar</string>
     <string name="s_anim_sub_launcher">Color del coche: %1$s, igual que el launcher</string>
     <string name="s_color_launcher" formatted="false">El color del coche se cambia en los ajustes del launcher MG4</string>
     <string name="dg_d_color_launcher">%1$s, del launcher</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Último: %1$s</string>
     <string name="c_err_not_available" formatted="false">En este coche este dato no se lee: orden desactivada</string>
     <string name="c_err_test_failed" formatted="false">La prueba de esta orden falló: repítela desde los ajustes</string>
+    <string name="u_q_title">MG4 Energía %1$s está disponible</string>
+    <string name="u_q_text" formatted="false">¿Actualizar ahora? Tarda menos de un minuto. También puedes hacerlo más tarde desde Ajustes.</string>
     <string name="u_checking" formatted="false">Buscando…</string>
     <string name="u_none" formatted="false">Ninguna versión publicada</string>
     <string name="u_available">Disponible: %1$s</string>

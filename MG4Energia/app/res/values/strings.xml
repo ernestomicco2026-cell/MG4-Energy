@@ -96,7 +96,6 @@
     <string name="s_replace_ok">Check passed · original %1$s</string>
     <string name="s_replace_no" formatted="false">Check not passed yet: the original opens</string>
     <string name="s_anim" formatted="false">Charging animation</string>
-    <string name="s_anim_sub">Car colour: %1$s · tap to change</string>
     <string name="s_anim_sub_launcher">Car colour: %1$s, same as the launcher</string>
     <string name="s_color_launcher" formatted="false">The car colour is changed in the MG4 launcher settings</string>
     <string name="dg_d_color_launcher">%1$s, from the launcher</string>
@@ -226,6 +225,8 @@
     <string name="dg_last">Last: %1$s</string>
     <string name="c_err_not_available" formatted="false">This value cannot be read on this car: command off</string>
     <string name="c_err_test_failed" formatted="false">The test of this command failed: run it again from the settings</string>
+    <string name="u_q_title">MG4 Energy %1$s is available</string>
+    <string name="u_q_text" formatted="false">Update now? It takes less than a minute. You can also do it later from Settings.</string>
     <string name="u_checking" formatted="false">Checking…</string>
     <string name="u_none" formatted="false">No version published</string>
     <string name="u_available">Available: %1$s</string>
