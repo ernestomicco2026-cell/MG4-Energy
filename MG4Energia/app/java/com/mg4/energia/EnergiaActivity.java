@@ -1,0 +1,158 @@
+package com.mg4.energia;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.database.ContentObserver;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+
+/**
+ * Schermata di MG4 Energia. Si apre dall'elenco app, dal launcher MG4 (azione com.mg4.energia.APRI con l'extra
+ * "scheda": ricarica, programma, consumi, v2l, impostazioni) o dal Guardiano al posto dell'app Energia originale.
+ * Al primo avvio di ogni installazione mostra l'autodiagnosi ({@link Autodiagnosi}); finché l'app originale non è
+ * verificata la ripete in silenzio ogni 6 ore.
+ */
+public final class EnergiaActivity extends Activity implements Auto.Listener, EnergiaView.Host {
+    static final String EXTRA_FROM_ORIGINAL = "daOriginale", EXTRA_TAB = "scheda";
+
+    private EnergiaView view;
+    private boolean fromOriginal;
+
+    /** Come MG4 Clima: niente barre di sistema, la schermata occupa tutti i 1920×720. */
+    private static final int IMMERSIVE = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+
+    /** Colore dell'auto scritto dal launcher MG4: se cambia, l'animazione lo segue subito. */
+    private final ContentObserver colorObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override
+        public void onChange(boolean self) {
+            if (view != null) view.checkColor();
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Diag.init(this);
+        L.init(this, Store.language(this));
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE);
+        view = new EnergiaView(this, this);
+        setContentView(view);
+        try {
+            getContentResolver().registerContentObserver(Settings.Global.getUriFor(Store.LAUNCHER_COLOR_KEY), false, colorObserver);
+        } catch (Throwable ignored) {
+        }
+        handle(getIntent());
+        if (!Autodiagnosi.firstRun(this)) Guardiano.ensureEnabled(this);   // al primo avvio lo fa l'autodiagnosi
+        Tema.start(this);
+        Tema.listener = () -> {
+            if (view != null) view.setDay(Tema.isDay(this));
+        };
+        Auto.get(this).start();
+        view.checkColor();   // scarica il pacchetto del colore (del launcher, se lo scrive)
+        Store.event(this, "schermata aperta" + (fromOriginal ? " al posto dell'originale" : "") + " · " + Model.get(this)
+                + " · " + Guardiano.originalLine(this));
+        // autodiagnosi: al primo avvio di ogni installazione si apre da sola e si vede; finché l'originale non è verificata
+        // si ripete in silenzio al massimo ogni 6 ore (ogni volta manda il suo log)
+        if (Autodiagnosi.firstRun(this)) {
+            view.openDiag();
+            Autodiagnosi.run(this, "primo avvio");
+        } else if (!Guardiano.verified(this) && Guardiano.hasOriginal(this)
+                && System.currentTimeMillis() - Store.diagAt(this) > 6 * 3600_000L) {
+            Autodiagnosi.run(this, "ripetuta, originale non verificata");
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        handle(i);
+    }
+
+    private void handle(Intent i) {
+        if (i == null) return;
+        fromOriginal = i.getBooleanExtra(EXTRA_FROM_ORIGINAL, false);
+        String t = i.getStringExtra(EXTRA_TAB);
+        if (t == null) return;
+        switch (t) {
+            case "ricarica": view.setTab(EnergiaView.TAB_CHARGE); break;
+            case "programma": view.setTab(EnergiaView.TAB_SCHEDULE); break;
+            case "consumi": view.setTab(EnergiaView.TAB_CONSUMPTION); break;
+            case "v2l": view.setTab(EnergiaView.TAB_V2L); break;
+            case "impostazioni": view.setTab(EnergiaView.TAB_SETTINGS); break;
+            default: break;
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (L.init(this, Store.language(this))) view.invalidate();
+        getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE);
+        view.checkColor();
+        view.setDay(Tema.isDay(this));
+        view.onState(Auto.get(this).last());
+        Auto.get(this).setListener(this);
+        Autodiagnosi.listener = view::invalidate;
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) getWindow().getDecorView().setSystemUiVisibility(IMMERSIVE);   // dopo dialoghi e tendine
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            getContentResolver().unregisterContentObserver(colorObserver);
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onPause() {
+        Auto.get(this).setListener(null);
+        Autodiagnosi.listener = null;
+        view.pauseAnim();
+        super.onPause();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        Tema.onConfigurationChanged(this);
+    }
+
+    @Override
+    public void onState(Stato s) {
+        view.onState(s);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (view.closeOverlay()) return;
+        // aperta al posto dell'originale: si torna alla home, non all'originale che sta sotto
+        if (fromOriginal) {
+            try {
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable ignored) {
+            }
+        }
+        finish();
+    }
+
+    @Override
+    public void openOriginal() {
+        if (Guardiano.openOriginal(this)) finish();
+    }
+}

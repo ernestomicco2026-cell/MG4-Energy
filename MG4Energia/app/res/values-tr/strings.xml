@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generato da i18n.py: non modificare a mano -->
+<resources>
+    <string name="app_name" formatted="false">MG4 Enerji</string>
+    <string name="a11y_desc" formatted="false">Orijinal Enerji uygulaması açıldığında, yalnızca başarılı bir kontrolden sonra MG4 Enerji\'yi açar. Yalnızca ön plandaki uygulamayı okur.</string>
+    <string name="tab_charge" formatted="false">Şarj</string>
+    <string name="tab_schedule" formatted="false">Program</string>
+    <string name="tab_consumption" formatted="false">Tüketim</string>
+    <string name="tab_v2l" formatted="false">V2L</string>
+    <string name="tab_settings" formatted="false">Ayarlar</string>
+    <string name="st_0" formatted="false">Kablo takılı değil</string>
+    <string name="st_1" formatted="false">AC şarj</string>
+    <string name="st_2" formatted="false">Şarj tamamlandı</string>
+    <string name="st_3" formatted="false">Dengeleme</string>
+    <string name="st_4" formatted="false">Şarj hatası</string>
+    <string name="st_5" formatted="false">Bağlanıyor…</string>
+    <string name="st_6" formatted="false">Bağlı, tanınmadı</string>
+    <string name="st_7" formatted="false">Bağlı, şarj olmuyor</string>
+    <string name="st_8" formatted="false">Şarj durduruldu</string>
+    <string name="st_9" formatted="false">Planlı şarj</string>
+    <string name="st_10" formatted="false">DC hızlı şarj</string>
+    <string name="st_11" formatted="false">V2L bağlı</string>
+    <string name="st_12" formatted="false">Şarj oluyor</string>
+    <string name="st_13" formatted="false">Deşarj oluyor</string>
+    <string name="st_14" formatted="false">Deşarj durduruldu</string>
+    <string name="st_15" formatted="false">Deşarj tamamlandı</string>
+    <string name="st_16" formatted="false">Kablosuz şarj</string>
+    <string name="st_unknown" formatted="false">Durum okunamadı</string>
+    <string name="st_v2l_unplugged" formatted="false">V2L adaptörünü tak</string>
+    <string name="reason_1" formatted="false">Şebeke arızası</string>
+    <string name="reason_2" formatted="false">Şarj soketi aşırı ısındı</string>
+    <string name="reason_3" formatted="false">Konnektör yanlış takıldı</string>
+    <string name="reason_4" formatted="false">Şarj istasyonu uyumsuz</string>
+    <string name="reason_9" formatted="false">Soket kilidi hatası</string>
+    <string name="reason_other">Şarj durdu (kod %1$d)</string>
+    <string name="r_power" formatted="false">Güç</string>
+    <string name="r_range" formatted="false">Menzil</string>
+    <string name="r_end">tahmini bitiş · %1$s sonra</string>
+    <string name="r_no_cable" formatted="false">Şarj için kabloyu tak</string>
+    <string name="r_anim_loading" formatted="false">Animasyon hazırlanıyor…</string>
+    <string name="r_limit_title" formatted="false">Şarj sınırı</string>
+    <string name="r_at_limit">sınırda %1$s</string>
+    <string name="r_limit_unknown" formatted="false">Sınır okunamadı</string>
+    <string name="r_current_title" formatted="false">AC şarj akımı</string>
+    <string name="r_current_max" formatted="false">Maks</string>
+    <string name="r_start" formatted="false">Şarjı başlat</string>
+    <string name="r_stop" formatted="false">Şarjı durdur</string>
+    <string name="dur_hm">%1$d sa %2$d dk</string>
+    <string name="dur_m">%1$d dk</string>
+    <string name="p_title" formatted="false">Planlı şarj</string>
+    <string name="p_sub" formatted="false">Her gün bu saat aralığında şarj eder</string>
+    <string name="p_start" formatted="false">Başlangıç</string>
+    <string name="p_end" formatted="false">Bitiş</string>
+    <string name="p_until_limit" formatted="false">sınıra kadar</string>
+    <string name="p_continue" formatted="false">Bitişten sonra sınıra kadar devam et</string>
+    <string name="p_continue_sub" formatted="false">Bitişte sınıra ulaşmadıysa devam eder</string>
+    <string name="p_piles" formatted="false">Geçerli olduğu yer</string>
+    <string name="p_all" formatted="false">Tüm şarj cihazları</string>
+    <string name="p_mg" formatted="false">Yalnızca MG şarj cihazı</string>
+    <string name="p_next">Planlı şarj %1$s saatinde başlar</string>
+    <string name="h_title" formatted="false">Akıllı batarya ısıtma</string>
+    <string name="h_desc" formatted="false">Soğukta bataryayı ısıtır, hızlı şarj istasyonlarında daha hızlı şarj olur. Biraz menzil harcar.</string>
+    <string name="h_outside" formatted="false">Dışarısı</string>
+    <string name="h_state" formatted="false">Durum</string>
+    <string name="h_on" formatted="false">açık</string>
+    <string name="h_off" formatted="false">kapalı</string>
+    <string name="note_commands" formatted="false">Her komut: onay, araç P\'de duruyor, gönderimden sonra tekrar okuma.</string>
+    <string name="c_since_start" formatted="false">Başlangıçtan beri</string>
+    <string name="c_since_charge" formatted="false">Son şarjdan beri</string>
+    <string name="c_avg" formatted="false">Ortalama tüketim</string>
+    <string name="c_total" formatted="false">Toplam</string>
+    <string name="c_acc" formatted="false">Klima ve aksesuarlar</string>
+    <string name="c_regen" formatted="false">Geri kazanılan</string>
+    <string name="c_trend" formatted="false">Tüketim eğilimi</string>
+    <string name="c_avg_line">ortalama %1$s</string>
+    <string name="c_none" formatted="false">Henüz değer yok: sürerken gelir</string>
+    <string name="c_old" formatted="false">en eski</string>
+    <string name="c_new" formatted="false">şimdi</string>
+    <string name="c_unit_per100" formatted="false">kWh/100 km</string>
+    <string name="v_battery" formatted="false">Batarya</string>
+    <string name="v_time" formatted="false">tahmini deşarj süresi</string>
+    <string name="v_range" formatted="false">deşarj sonunda menzil</string>
+    <string name="v_start" formatted="false">Deşarjı başlat</string>
+    <string name="v_stop" formatted="false">Deşarjı durdur</string>
+    <string name="v_title" formatted="false">Deşarjı şurada durdur</string>
+    <string name="v_sub" formatted="false">Batarya bu seviyenin altına inmez (%20–80)</string>
+    <string name="v_how" formatted="false">Nasıl çalışır</string>
+    <string name="v_how1" formatted="false">1. V2L adaptörünü şarj soketine tak</string>
+    <string name="v_how2" formatted="false">2. Araç açık ve P\'de</string>
+    <string name="v_how3" formatted="false">3. «Deşarjı başlat»a bas ve onayla</string>
+    <string name="s_theme" formatted="false">Tema</string>
+    <string name="s_auto" formatted="false">Otomatik</string>
+    <string name="s_light" formatted="false">Açık</string>
+    <string name="s_dark" formatted="false">Koyu</string>
+    <string name="s_replace" formatted="false">Orijinal yerine MG4 Enerji\'yi kullan</string>
+    <string name="s_replace_ok">Kontrol başarılı · orijinal %1$s</string>
+    <string name="s_replace_no" formatted="false">Kontrol henüz başarılı değil: orijinal açılır</string>
+    <string name="s_anim" formatted="false">Şarj animasyonu</string>
+    <string name="s_anim_sub">Araç rengi: %1$s · değiştirmek için dokun</string>
+    <string name="s_anim_sub_launcher">Araç rengi: %1$s, launcher ile aynı</string>
+    <string name="s_color_launcher" formatted="false">Araç rengi MG4 launcher ayarlarından değiştirilir</string>
+    <string name="dg_d_color_launcher">%1$s, launcher\'dan</string>
+    <string name="dg_d_color_manual">%1$s, elle seçildi</string>
+    <string name="s_lang" formatted="false">Dil</string>
+    <string name="s_lang_auto" formatted="false">Araçla aynı</string>
+    <string name="s_open_orig" formatted="false">Orijinal Enerji uygulamasını aç</string>
+    <string name="s_update" formatted="false">Güncellemeleri denetle</string>
+    <string name="s_install">%1$s sürümünü yükle</string>
+    <string name="s_check_passed" formatted="false">Kontrol başarılı: orijinal yerine MG4 Enerji açılacak</string>
+    <string name="s_check_failed" formatted="false">Kontrol başarısız: orijinal uygulama kalır</string>
+    <string name="s_send_log" formatted="false">Günlüğü gönder</string>
+    <string name="s_log_sent" formatted="false">Günlük gönderildi</string>
+    <string name="s_log_failed">Günlük gönderilemedi: %1$s</string>
+    <string name="s_model">Model: %1$s</string>
+    <string name="s_version">MG4 Enerji %1$s</string>
+    <string name="s_ok" formatted="false">tamam</string>
+    <string name="s_no" formatted="false">okunamadı</string>
+    <string name="s_absent" formatted="false">yok</string>
+    <string name="k_status" formatted="false">Şarj durumu</string>
+    <string name="k_soc" formatted="false">Batarya</string>
+    <string name="k_limit" formatted="false">Şarj sınırı</string>
+    <string name="k_current" formatted="false">AC akımı</string>
+    <string name="k_charge" formatted="false">Başlat ve durdur</string>
+    <string name="k_schedule" formatted="false">Program</string>
+    <string name="k_heat" formatted="false">Batarya ısıtma</string>
+    <string name="k_v2l" formatted="false">V2L</string>
+    <string name="k_consumption" formatted="false">Tüketim</string>
+    <string name="d_cancel" formatted="false">İptal</string>
+    <string name="d_confirm" formatted="false">Onayla</string>
+    <string name="d_save" formatted="false">Kaydet</string>
+    <string name="d_sending" formatted="false">Komut gönderiliyor…</string>
+    <string name="t_start" formatted="false">Planlı şarj başlangıcı</string>
+    <string name="t_end" formatted="false">Planlı şarj bitişi</string>
+    <string name="q_limit">Şarj sınırı %%%1$d olarak ayarlansın mı?</string>
+    <string name="q_current">Şarj akımı %1$s olarak ayarlansın mı?</string>
+    <string name="q_start" formatted="false">Şarj başlatılsın mı?</string>
+    <string name="q_stop" formatted="false">Şarj durdurulsun mu?</string>
+    <string name="q_stop_dc" formatted="false">Şarj durdurulsun mu? Hızlı şarj istasyonunda yeniden başlatmak için istasyonu kullanmak gerekebilir.</string>
+    <string name="q_sched_on" formatted="false">Planlı şarj açılsın mı?</string>
+    <string name="q_sched_off" formatted="false">Planlı şarj kapatılsın mı?</string>
+    <string name="q_continue_on" formatted="false">Bitiş saatinden sonra sınıra kadar devam edilsin mi?</string>
+    <string name="q_continue_off" formatted="false">Şarj bitiş saatinde durdurulsun mu?</string>
+    <string name="q_heat_on" formatted="false">Akıllı batarya ısıtma açılsın mı?</string>
+    <string name="q_heat_off" formatted="false">Akıllı batarya ısıtma kapatılsın mı?</string>
+    <string name="q_v2l_start" formatted="false">V2L deşarjı başlatılsın mı?</string>
+    <string name="q_v2l_stop" formatted="false">V2L deşarjı durdurulsun mu?</string>
+    <string name="q_v2l_limit">Deşarj %%%1$d seviyesinde durdurulsun mu?</string>
+    <string name="c_ok" formatted="false">Komut uygulandı</string>
+    <string name="c_fail_readback" formatted="false">Araç komutu onaylamadı</string>
+    <string name="c_err_send">Komut gönderilmedi: %1$s</string>
+    <string name="c_err_service" formatted="false">Araç hizmeti kullanılamıyor</string>
+    <string name="c_err_moving" formatted="false">Yalnızca araç dururken</string>
+    <string name="c_err_unknown_state" formatted="false">Vites ve hız okunamadı: komut gönderilmedi</string>
+    <string name="c_err_not_park" formatted="false">Vitesi P\'ye al</string>
+    <string name="c_err_power" formatted="false">Aracı çalıştır: kapalıyken batarya komut almaz</string>
+    <string name="c_err_same_time" formatted="false">Başlangıç ve bitiş aynı olamaz</string>
+    <string name="c_err_value" formatted="false">Geçersiz değer</string>
+    <string name="c_err_limit_battery" formatted="false">Bu bataryada sınır değiştirilemez (orijinal uygulamadaki gibi)</string>
+    <string name="c_err_discharging" formatted="false">V2L deşarjı sürüyor</string>
+    <string name="c_err_not_plugged" formatted="false">Şarj kablosunu tak</string>
+    <string name="c_err_charging" formatted="false">Şarj sürüyor</string>
+    <string name="c_err_no_v2l_plug" formatted="false">V2L adaptörünü tak</string>
+    <string name="c_err_v2l_soc" formatted="false">Batarya zaten eşiğin altında</string>
+    <string name="dg_title" formatted="false">Otomatik kontrol</string>
+    <string name="dg_sub_running" formatted="false">MG4 Enerji bu araçta neler olduğunu kendisi kontrol ediyor. Bu aşamada komut göndermez.</string>
+    <string name="dg_sub_testing" formatted="false">Komut testi sürüyor: aracı hareket ettirme</string>
+    <string name="dg_running" formatted="false">Otomatik kontrol sürüyor…</string>
+    <string name="dg_busy" formatted="false">Otomatik kontrol sürüyor: birazdan tekrar dene</string>
+    <string name="dg_group_system" formatted="false">SİSTEM</string>
+    <string name="dg_group_data" formatted="false">ARAÇ VERİLERİ</string>
+    <string name="dg_group_test" formatted="false">Komut testi</string>
+    <string name="dg_model" formatted="false">Araç yazılımı</string>
+    <string name="dg_secure" formatted="false">Sistem izni</string>
+    <string name="dg_access" formatted="false">Erişilebilirlik hizmeti</string>
+    <string name="dg_car_perm" formatted="false">Araç izinleri</string>
+    <string name="dg_original" formatted="false">Orijinal Enerji uygulaması</string>
+    <string name="dg_anim" formatted="false">Şarj animasyonu</string>
+    <string name="dg_log" formatted="false">Günlük gönderimi</string>
+    <string name="dg_source" formatted="false">Veri kaynağı</string>
+    <string name="dg_history" formatted="false">Tüketim geçmişi</string>
+    <string name="dg_outside" formatted="false">Dış sıcaklık</string>
+    <string name="dg_speed" formatted="false">Hız</string>
+    <string name="dg_gear" formatted="false">Vites</string>
+    <string name="dg_power" formatted="false">Araç açık</string>
+    <string name="dg_t_start" formatted="false">Başlangıç saati</string>
+    <string name="dg_t_end" formatted="false">Bitiş saati</string>
+    <string name="dg_sched_mode" formatted="false">Program açık ve kapalı</string>
+    <string name="dg_v2l_limit" formatted="false">V2L eşiği</string>
+    <string name="dg_v2l_onoff" formatted="false">V2L başlat ve durdur</string>
+    <string name="dg_e_wait" formatted="false">…</string>
+    <string name="dg_e_fixed" formatted="false">düzeltildi</string>
+    <string name="dg_e_missing" formatted="false">eksik</string>
+    <string name="dg_e_warn" formatted="false">kontrol et</string>
+    <string name="dg_e_skipped" formatted="false">atlandı</string>
+    <string name="dg_e_failed" formatted="false">başarısız</string>
+    <string name="dg_e_tested" formatted="false">denendi</string>
+    <string name="dg_e_unknown" formatted="false">kontrol edilmedi</string>
+    <string name="dg_d_guess" formatted="false">tanınmadı, en yaygını seçildi</string>
+    <string name="dg_d_not_system" formatted="false">MG4 Enerji\'yi sistem uygulaması olarak yükle</string>
+    <string name="dg_d_perm_missing">%1$d izin verilmedi</string>
+    <string name="dg_d_perm_not_needed">%1$d izin verilmedi, burada gerekmez</string>
+    <string name="dg_d_verified" formatted="false">doğrulandı</string>
+    <string name="dg_d_not_verified" formatted="false">doğrulanmadı: orijinal kalır</string>
+    <string name="dg_d_no_source" formatted="false">ne SAIC hizmeti ne CarService yanıt veriyor</string>
+    <string name="dg_d_downloading">%1$s indiriliyor</string>
+    <string name="dg_d_off" formatted="false">ayarlarda kapalı</string>
+    <string name="dg_d_not_configured" formatted="false">bu sürümde ayarlanmadı</string>
+    <string name="dg_d_empty" formatted="false">henüz boş, sürüşte dolar</string>
+    <string name="dg_d_values">%1$d değer</string>
+    <string name="dg_d_v2l_limit">eşik %%%1$d</string>
+    <string name="dg_d_read_only" formatted="false">yalnızca okuma</string>
+    <string name="dg_d_manual" formatted="false">otomatik denenmez</string>
+    <string name="dg_d_plugged" formatted="false">kablo takılı</string>
+    <string name="dg_d_restored" formatted="false">yanıt veriyor, eski haline getirildi</string>
+    <string name="dg_d_no_answer" formatted="false">araç değeri değiştirmedi</string>
+    <string name="dg_d_not_restored" formatted="false">değer geri alınamadı: kontrol et</string>
+    <string name="dg_b_test" formatted="false">Komutları dene</string>
+    <string name="dg_b_rerun" formatted="false">Yeniden</string>
+    <string name="dg_b_done" formatted="false">Tamam</string>
+    <string name="dg_b_hide" formatted="false">Arka planda sürdür</string>
+    <string name="dg_q_test" formatted="false">Komutlar denensin mi?</string>
+    <string name="dg_q_test_text" formatted="false">Araç P konumunda dururken MG4 Enerji her seferinde bir değeri değiştirir (sınır, akım, saatler, program, ısıtma ve V2L eşiği), aracın bunu okuduğunu kontrol eder ve hemen eski haline getirir. Yaklaşık bir dakika sürer. Şarj ve V2L başlatma ile durdurmaya dokunulmaz.</string>
+    <string name="dg_sum_test">Test bitti: %1$d başarılı, %2$d başarısız, %3$d atlandı</string>
+    <string name="dg_sum_stopped">Test yapılmadı: %1$s</string>
+    <string name="dg_never" formatted="false">Hiç yapılmadı</string>
+    <string name="dg_last">Son: %1$s</string>
+    <string name="c_err_not_available" formatted="false">Bu araçta bu veri okunamıyor: komut kapalı</string>
+    <string name="c_err_test_failed" formatted="false">Bu komutun testi başarısız: ayarlardan yeniden yap</string>
+    <string name="u_checking" formatted="false">Denetleniyor…</string>
+    <string name="u_none" formatted="false">Yayımlanmış sürüm yok</string>
+    <string name="u_available">Mevcut: %1$s</string>
+    <string name="u_latest">En son sürüm sende (%1$s)</string>
+    <string name="u_check_failed">Denetim başarısız: %1$s</string>
+    <string name="u_downloading" formatted="false">İndiriliyor…</string>
+    <string name="u_download_pct">İndiriliyor %%%1$d</string>
+    <string name="u_bad_file" formatted="false">indirilen dosya doğru değil</string>
+    <string name="u_not_app" formatted="false">MG4 Enerji değil</string>
+    <string name="u_installing">%1$s yükleniyor…</string>
+    <string name="u_failed">Başarısız: %1$s</string>
+    <string name="u_apk_missing" formatted="false">APK GitHub\'da bulunamadı</string>
+    <string name="u_updated" formatted="false">Güncellendi</string>
+    <string name="u_install_failed">Yükleme başarısız: %1$s</string>
+    <string name="u_bad_sign" formatted="false">farklı imza: yüklenmedi</string>
+</resources>

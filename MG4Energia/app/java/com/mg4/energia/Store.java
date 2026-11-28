@@ -1,0 +1,270 @@
+package com.mg4.energia;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Impostazioni (in device-protected storage, leggibili anche prima dello sblocco) e diagnostica su file
+ * (Android/data/com.mg4.energia/files/diagnostica.txt), come MG4 Clima.
+ * Nei log niente dati personali: né telaio, né posizione, né indirizzi o contatti.
+ */
+public final class Store {
+    private static final String TAG = "MG4Energia";
+
+    private Store() {
+    }
+
+    private static SharedPreferences sp(Context c) {
+        return c.getApplicationContext().createDeviceProtectedStorageContext()
+                .getSharedPreferences("mg4energia", Context.MODE_PRIVATE);
+    }
+
+    // ---- sostituzione dell'app Energia originale --------------------------------------------------------------
+
+    /** Aprire MG4 Energia al posto dell'app Energia originale (solo dopo la verifica riuscita). */
+    public static boolean replace(Context c) {
+        return sp(c).getBoolean("sostituisci", true);
+    }
+
+    public static void setReplace(Context c, boolean on) {
+        sp(c).edit().putBoolean("sostituisci", on).apply();
+    }
+
+    /** Versioni dell'app Energia originale verificate su quest'auto (verifica in sola lettura riuscita). */
+    public static boolean isVerified(Context c, String v) {
+        return ("|" + sp(c).getString("verificate", "") + "|").contains("|" + v + "|");
+    }
+
+    public static void addVerified(Context c, String v) {
+        if (v == null || v.isEmpty() || isVerified(c, v)) return;
+        String old = sp(c).getString("verificate", "");
+        sp(c).edit().putString("verificate", old.isEmpty() ? v : old + "|" + v).apply();
+    }
+
+    /** Ultimo esito della verifica: testo per le impostazioni e per i log. */
+    public static String verifyResult(Context c) {
+        return sp(c).getString("esitoVerifica", "");
+    }
+
+    public static void setVerifyResult(Context c, String s) {
+        sp(c).edit().putString("esitoVerifica", s == null ? "" : s).apply();
+    }
+
+    /** Per un po' l'app originale non viene coperta (aperta apposta dalle impostazioni). */
+    public static void bypass(Context c, long ms) {
+        sp(c).edit().putLong("bypassFinoA", System.currentTimeMillis() + ms).apply();
+    }
+
+    public static boolean bypassed(Context c) {
+        return System.currentTimeMillis() < sp(c).getLong("bypassFinoA", 0);
+    }
+
+    // ---- aspetto ------------------------------------------------------------------------------------------------
+
+    /** Tema: Automatico (come il launcher), Chiaro, Scuro. */
+    public static final int THEME_AUTO = 0, THEME_LIGHT = 1, THEME_DARK = 2;
+
+    public static int themeMode(Context c) {
+        return sp(c).getInt("temaScelto", THEME_AUTO);
+    }
+
+    public static void setThemeMode(Context c, int m) {
+        sp(c).edit().putInt("temaScelto", m).apply();
+    }
+
+    /** Lingua: "auto" = quella dell'auto, altrimenti il codice scelto. */
+    public static String language(Context c) {
+        return sp(c).getString("lingua", L.AUTO);
+    }
+
+    public static void setLanguage(Context c, String code) {
+        sp(c).edit().putString("lingua", code).apply();
+    }
+
+    /** Colori dell'auto come nel launcher (stessi pacchetti dell'animazione). */
+    public static final String[] CAR_COLORS = {
+            "Arctic White", "Black Pearl", "Camden Grey", "Cosmic Silver",
+            "Ealing Green", "Piccadilly Blue", "Dynamic Red", "Volcano Orange"};
+
+    /**
+     * Chiave di sistema (Settings.Global) in cui il launcher MG4 scrive il colore dell'auto scelto nelle sue impostazioni,
+     * con il nome inglese di {@link #CAR_COLORS} (es. "Arctic White"). Le impostazioni del launcher sono private: questa è
+     * l'unica strada per leggerle da un'altra app (come il tema, che il launcher scrive nel sistema).
+     */
+    public static final String LAUNCHER_COLOR_KEY = "mg4_car_color";
+
+    /** Colore dell'auto scritto dal launcher MG4, o null se il launcher non lo scrive (versioni fino alla 1.0.7). */
+    public static String launcherColor(Context c) {
+        try {
+            String v = android.provider.Settings.Global.getString(c.getContentResolver(), LAUNCHER_COLOR_KEY);
+            if (v != null) for (String k : CAR_COLORS) if (k.equalsIgnoreCase(v.trim())) return k;
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /** Colore scelto a mano in MG4 Energia (di serie Piccadilly Blue, come il launcher): vale solo senza quello del launcher. */
+    public static int colorIndex(Context c) {
+        return Math.max(0, Math.min(CAR_COLORS.length - 1, sp(c).getInt("colore", 5)));
+    }
+
+    public static void setColorIndex(Context c, int i) {
+        sp(c).edit().putInt("colore", i).apply();
+    }
+
+    /** Colore dell'animazione: quello del launcher MG4 se lo scrive, altrimenti quello scelto a mano. */
+    public static String color(Context c) {
+        String l = launcherColor(c);
+        return l != null ? l : CAR_COLORS[colorIndex(c)];
+    }
+
+    /** Animazione di ricarica accesa. */
+    public static boolean animation(Context c) {
+        return sp(c).getBoolean("animazione", true);
+    }
+
+    public static void setAnimation(Context c, boolean on) {
+        sp(c).edit().putBoolean("animazione", on).apply();
+    }
+
+    /** Modello scelto a mano ("" = riconosciuto in automatico). Per ora non si sceglie dalle impostazioni. */
+    public static String model(Context c) {
+        return sp(c).getString("modello", "");
+    }
+
+    // ---- consumi salvati da noi (SWI69/SWI132: l'app originale li tiene nel suo database) -----------------------
+
+    /** Ultimi valori di consumo (kWh/100 km), separati da ';' (al massimo 50, come l'originale). */
+    public static String history(Context c) {
+        return sp(c).getString("consumi", "");
+    }
+
+    public static void setHistory(Context c, String v) {
+        sp(c).edit().putString("consumi", v).apply();
+    }
+
+    /** Codice anonimo di questa installazione (per la cartella dei log). */
+    public static String installId(Context c) {
+        String id = sp(c).getString("id", "");
+        if (id.isEmpty()) {
+            id = java.util.UUID.randomUUID().toString().substring(0, 8);
+            sp(c).edit().putString("id", id).apply();
+        }
+        return id;
+    }
+
+    // ---- autodiagnosi -----------------------------------------------------------------------------------------
+
+    /** Installazione per cui l'autodiagnosi del primo avvio è già fatta ("versionCode|ora dell'installazione"). */
+    public static String diagDone(Context c) {
+        return sp(c).getString("diagnosiFatta", "");
+    }
+
+    public static void setDiagDone(Context c, String key) {
+        sp(c).edit().putString("diagnosiFatta", key).apply();
+    }
+
+    /** Ora dell'ultima autodiagnosi (ms). */
+    public static long diagAt(Context c) {
+        return sp(c).getLong("diagnosiAlle", 0);
+    }
+
+    public static void setDiagAt(Context c, long ms) {
+        sp(c).edit().putLong("diagnosiAlle", ms).apply();
+    }
+
+    /** Quello che l'autodiagnosi ha trovato (vedi {@link Profilo}): "chiave=valore;…". */
+    public static String profile(Context c) {
+        return sp(c).getString("profilo", "");
+    }
+
+    public static void setProfile(Context c, String v) {
+        sp(c).edit().putString("profilo", v).apply();
+    }
+
+    /** Fonte dei dati trovata dall'autodiagnosi: "saic", "car" o "" (scelta dal modello). */
+    public static String source(Context c) {
+        return sp(c).getString("fonte", "");
+    }
+
+    public static void setSource(Context c, String v) {
+        sp(c).edit().putString("fonte", v).apply();
+    }
+
+    // ---- diagnostica ---------------------------------------------------------------------------------------------
+
+    private static final ArrayDeque<String> EVENTS = new ArrayDeque<>();
+    private static String lastState = "";
+    private static long lastWrite;
+    private static int eventCount, sentCount;
+
+    public static synchronized boolean unsent() {
+        return eventCount != sentCount;
+    }
+
+    public static synchronized void markSent() {
+        sentCount = eventCount;
+    }
+
+    public static synchronized void event(Context c, String what) {
+        eventCount++;
+        String line = new SimpleDateFormat("HH:mm:ss", Locale.ITALY).format(new Date()) + "  " + what;
+        Log.i(TAG, what);
+        EVENTS.addLast(line);
+        while (EVENTS.size() > 400) EVENTS.removeFirst();
+        write(c, true);
+    }
+
+    /** Stato letto dall'auto: si scrive solo se cambia (o al massimo ogni 30 s). */
+    public static synchronized void diag(Context c, String state) {
+        boolean changed = !state.equals(lastState);
+        lastState = state;
+        if (changed || System.currentTimeMillis() - lastWrite > 30_000) write(c, changed);
+    }
+
+    public static synchronized String text(Context c) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("MG4 Energia ").append(BuildInfo.version(c)).append(" · ")
+                .append(new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.ITALY).format(new Date())).append('\n');
+        sb.append("modello: ").append(Model.get(c)).append(" (riconosciuto: ").append(Model.how(c)).append(")")
+                .append(" · software ").append(Model.software().isEmpty() ? "?" : Model.software()).append('\n');
+        sb.append("dati: ").append(Auto.get(c).backendName()).append('\n');
+        sb.append("lingua: ").append(language(c)).append(" · tema = ").append(Tema.stateText(c)).append('\n');
+        sb.append("animazione: ").append(animation(c) ? "accesa" : "spenta").append(" · colore ").append(color(c))
+                .append(launcherColor(c) != null ? " (dal launcher)" : " (scelto a mano: il launcher non lo scrive)")
+                .append(" · ").append(ChargePack.state()).append(" · ").append(ChargeAnimView.phaseTxt).append('\n');
+        sb.append("app Energia originale: ").append(Guardiano.originalLine(c)).append('\n');
+        sb.append("sostituzione: ").append(replace(c) ? "attiva" : "spenta").append(bypassed(c) ? " (sospesa: originale aperta apposta)" : "")
+                .append(" · accessibilità: ").append(Guardiano.enabledState(c)).append('\n');
+        sb.append("verifica: ").append(verifyResult(c).isEmpty() ? "mai fatta" : verifyResult(c)).append('\n');
+        sb.append("autodiagnosi: ").append(diagAt(c) == 0 ? "mai fatta"
+                : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ITALY).format(new Date(diagAt(c))))
+                .append(" · fonte ").append(source(c).isEmpty() ? "dal modello" : source(c)).append('\n');
+        sb.append("profilo: ").append(Profilo.line(c)).append('\n');
+        sb.append("\n== STATO LETTO ==\n").append(lastState).append('\n');
+        sb.append("\n== EVENTI ==\n");
+        for (String e : EVENTS) sb.append(e).append('\n');
+        return sb.toString();
+    }
+
+    private static void write(Context c, boolean log) {
+        lastWrite = System.currentTimeMillis();
+        try {
+            File dir = c.getApplicationContext().getExternalFilesDir(null);
+            if (dir == null) return;
+            try (FileOutputStream o = new FileOutputStream(new File(dir, "diagnostica.txt"))) {
+                o.write(text(c).getBytes("UTF-8"));
+            }
+        } catch (Throwable e) {
+            if (log) Log.w(TAG, "diagnostica: " + e);
+        }
+    }
+}

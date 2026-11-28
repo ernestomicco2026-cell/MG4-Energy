@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generato da i18n.py: non modificare a mano -->
+<resources>
+    <string name="app_name" formatted="false">MG4 Energía</string>
+    <string name="a11y_desc" formatted="false">Abre MG4 Energía cuando se abre la app Energía original, solo tras una verificación correcta. Solo lee qué app está en primer plano.</string>
+    <string name="tab_charge" formatted="false">Carga</string>
+    <string name="tab_schedule" formatted="false">Programa</string>
+    <string name="tab_consumption" formatted="false">Consumo</string>
+    <string name="tab_v2l" formatted="false">V2L</string>
+    <string name="tab_settings" formatted="false">Ajustes</string>
+    <string name="st_0" formatted="false">Cable desconectado</string>
+    <string name="st_1" formatted="false">Carga AC</string>
+    <string name="st_2" formatted="false">Carga completada</string>
+    <string name="st_3" formatted="false">Equilibrado</string>
+    <string name="st_4" formatted="false">Error de carga</string>
+    <string name="st_5" formatted="false">Conectando…</string>
+    <string name="st_6" formatted="false">Conectado, no reconocido</string>
+    <string name="st_7" formatted="false">Conectado, sin cargar</string>
+    <string name="st_8" formatted="false">Carga interrumpida</string>
+    <string name="st_9" formatted="false">Carga programada</string>
+    <string name="st_10" formatted="false">Carga rápida DC</string>
+    <string name="st_11" formatted="false">V2L conectado</string>
+    <string name="st_12" formatted="false">Cargando</string>
+    <string name="st_13" formatted="false">Descargando</string>
+    <string name="st_14" formatted="false">Descarga interrumpida</string>
+    <string name="st_15" formatted="false">Descarga terminada</string>
+    <string name="st_16" formatted="false">Carga inalámbrica</string>
+    <string name="st_unknown" formatted="false">Estado no leído</string>
+    <string name="st_v2l_unplugged" formatted="false">Conecta el adaptador V2L</string>
+    <string name="reason_1" formatted="false">Red eléctrica anómala</string>
+    <string name="reason_2" formatted="false">Toma de carga sobrecalentada</string>
+    <string name="reason_3" formatted="false">Conector mal insertado</string>
+    <string name="reason_4" formatted="false">Punto de carga no compatible</string>
+    <string name="reason_9" formatted="false">Error del bloqueo del conector</string>
+    <string name="reason_other">Carga interrumpida (código %1$d)</string>
+    <string name="r_power" formatted="false">Potencia</string>
+    <string name="r_range" formatted="false">Autonomía</string>
+    <string name="r_end">fin prevista · en %1$s</string>
+    <string name="r_no_cable" formatted="false">Conecta el cable para cargar</string>
+    <string name="r_anim_loading" formatted="false">Preparando la animación…</string>
+    <string name="r_limit_title" formatted="false">Límite de carga</string>
+    <string name="r_at_limit">%1$s en el límite</string>
+    <string name="r_limit_unknown" formatted="false">Límite no leído</string>
+    <string name="r_current_title" formatted="false">Corriente de carga AC</string>
+    <string name="r_current_max" formatted="false">Máx</string>
+    <string name="r_start" formatted="false">Iniciar carga</string>
+    <string name="r_stop" formatted="false">Detener carga</string>
+    <string name="dur_hm">%1$d h %2$d min</string>
+    <string name="dur_m">%1$d min</string>
+    <string name="p_title" formatted="false">Carga programada</string>
+    <string name="p_sub" formatted="false">Carga cada día en esta franja horaria</string>
+    <string name="p_start" formatted="false">Inicio</string>
+    <string name="p_end" formatted="false">Fin</string>
+    <string name="p_until_limit" formatted="false">hasta el límite</string>
+    <string name="p_continue" formatted="false">Seguir hasta el límite tras el fin</string>
+    <string name="p_continue_sub" formatted="false">Si al final no ha llegado al límite, sigue</string>
+    <string name="p_piles" formatted="false">Se aplica a</string>
+    <string name="p_all" formatted="false">Todos los cargadores</string>
+    <string name="p_mg" formatted="false">Solo cargador MG</string>
+    <string name="p_next">La carga programada empieza a las %1$s</string>
+    <string name="h_title" formatted="false">Calentamiento inteligente de la batería</string>
+    <string name="h_desc" formatted="false">Calienta la batería con frío para cargar más rápido en cargadores rápidos. Gasta algo de autonomía.</string>
+    <string name="h_outside" formatted="false">Exterior</string>
+    <string name="h_state" formatted="false">Estado</string>
+    <string name="h_on" formatted="false">activado</string>
+    <string name="h_off" formatted="false">desactivado</string>
+    <string name="note_commands" formatted="false">Cada orden: confirmación, coche parado en P, relectura tras el envío.</string>
+    <string name="c_since_start" formatted="false">Desde el arranque</string>
+    <string name="c_since_charge" formatted="false">Desde la última carga</string>
+    <string name="c_avg" formatted="false">Consumo medio</string>
+    <string name="c_total" formatted="false">Total</string>
+    <string name="c_acc" formatted="false">Clima y accesorios</string>
+    <string name="c_regen" formatted="false">Recuperada</string>
+    <string name="c_trend" formatted="false">Tendencia del consumo</string>
+    <string name="c_avg_line">media %1$s</string>
+    <string name="c_none" formatted="false">Aún no hay valores: llegan mientras conduces</string>
+    <string name="c_old" formatted="false">más antiguo</string>
+    <string name="c_new" formatted="false">ahora</string>
+    <string name="c_unit_per100" formatted="false">kWh/100 km</string>
+    <string name="v_battery" formatted="false">Batería</string>
+    <string name="v_time" formatted="false">tiempo de descarga estimado</string>
+    <string name="v_range" formatted="false">autonomía al final de la descarga</string>
+    <string name="v_start" formatted="false">Iniciar descarga</string>
+    <string name="v_stop" formatted="false">Detener descarga</string>
+    <string name="v_title" formatted="false">Detener la descarga al</string>
+    <string name="v_sub" formatted="false">La batería no baja de este nivel (20–80 %)</string>
+    <string name="v_how" formatted="false">Cómo funciona</string>
+    <string name="v_how1" formatted="false">1. Conecta el adaptador V2L a la toma de carga</string>
+    <string name="v_how2" formatted="false">2. Coche encendido y parado en P</string>
+    <string name="v_how3" formatted="false">3. Pulsa «Iniciar descarga» y confirma</string>
+    <string name="s_theme" formatted="false">Tema</string>
+    <string name="s_auto" formatted="false">Automático</string>
+    <string name="s_light" formatted="false">Claro</string>
+    <string name="s_dark" formatted="false">Oscuro</string>
+    <string name="s_replace" formatted="false">Usar MG4 Energía en lugar de la original</string>
+    <string name="s_replace_ok">Verificación correcta · original %1$s</string>
+    <string name="s_replace_no" formatted="false">Verificación aún no superada: se abre la original</string>
+    <string name="s_anim" formatted="false">Animación de carga</string>
+    <string name="s_anim_sub">Color del coche: %1$s · toca para cambiar</string>
+    <string name="s_anim_sub_launcher">Color del coche: %1$s, igual que el launcher</string>
+    <string name="s_color_launcher" formatted="false">El color del coche se cambia en los ajustes del launcher MG4</string>
+    <string name="dg_d_color_launcher">%1$s, del launcher</string>
+    <string name="dg_d_color_manual">%1$s, elegido a mano</string>
+    <string name="s_lang" formatted="false">Idioma</string>
+    <string name="s_lang_auto" formatted="false">Como el coche</string>
+    <string name="s_open_orig" formatted="false">Abrir la app Energía original</string>
+    <string name="s_update" formatted="false">Buscar actualizaciones</string>
+    <string name="s_install">Instalar %1$s</string>
+    <string name="s_check_passed" formatted="false">Comprobación correcta: MG4 Energía se abrirá en lugar de la original</string>
+    <string name="s_check_failed" formatted="false">Comprobación fallida: se queda la app original</string>
+    <string name="s_send_log" formatted="false">Enviar registro</string>
+    <string name="s_log_sent" formatted="false">Registro enviado</string>
+    <string name="s_log_failed">Registro no enviado: %1$s</string>
+    <string name="s_model">Modelo: %1$s</string>
+    <string name="s_version">MG4 Energía %1$s</string>
+    <string name="s_ok" formatted="false">ok</string>
+    <string name="s_no" formatted="false">no leído</string>
+    <string name="s_absent" formatted="false">no presente</string>
+    <string name="k_status" formatted="false">Estado de carga</string>
+    <string name="k_soc" formatted="false">Batería</string>
+    <string name="k_limit" formatted="false">Límite de carga</string>
+    <string name="k_current" formatted="false">Corriente AC</string>
+    <string name="k_charge" formatted="false">Inicio y parada</string>
+    <string name="k_schedule" formatted="false">Programación</string>
+    <string name="k_heat" formatted="false">Calentamiento batería</string>
+    <string name="k_v2l" formatted="false">V2L</string>
+    <string name="k_consumption" formatted="false">Consumo</string>
+    <string name="d_cancel" formatted="false">Cancelar</string>
+    <string name="d_confirm" formatted="false">Confirmar</string>
+    <string name="d_save" formatted="false">Guardar</string>
+    <string name="d_sending" formatted="false">Enviando la orden…</string>
+    <string name="t_start" formatted="false">Inicio de la carga programada</string>
+    <string name="t_end" formatted="false">Fin de la carga programada</string>
+    <string name="q_limit">¿Fijar el límite de carga en %1$d %%?</string>
+    <string name="q_current">¿Fijar la corriente de carga en %1$s?</string>
+    <string name="q_start" formatted="false">¿Iniciar la carga?</string>
+    <string name="q_stop" formatted="false">¿Detener la carga?</string>
+    <string name="q_stop_dc" formatted="false">¿Detener la carga? En un cargador rápido puede que haya que reiniciarla desde el cargador.</string>
+    <string name="q_sched_on" formatted="false">¿Activar la carga programada?</string>
+    <string name="q_sched_off" formatted="false">¿Desactivar la carga programada?</string>
+    <string name="q_continue_on" formatted="false">¿Seguir hasta el límite tras la hora de fin?</string>
+    <string name="q_continue_off" formatted="false">¿Detener la carga a la hora de fin?</string>
+    <string name="q_heat_on" formatted="false">¿Activar el calentamiento inteligente de la batería?</string>
+    <string name="q_heat_off" formatted="false">¿Desactivar el calentamiento inteligente de la batería?</string>
+    <string name="q_v2l_start" formatted="false">¿Iniciar la descarga V2L?</string>
+    <string name="q_v2l_stop" formatted="false">¿Detener la descarga V2L?</string>
+    <string name="q_v2l_limit">¿Detener la descarga al %1$d %%?</string>
+    <string name="c_ok" formatted="false">Orden ejecutada</string>
+    <string name="c_fail_readback" formatted="false">El coche no ha confirmado la orden</string>
+    <string name="c_err_send">Orden no enviada: %1$s</string>
+    <string name="c_err_service" formatted="false">Servicio del coche no disponible</string>
+    <string name="c_err_moving" formatted="false">Solo con el coche parado</string>
+    <string name="c_err_unknown_state" formatted="false">Marcha y velocidad no leídas: orden no enviada</string>
+    <string name="c_err_not_park" formatted="false">Pon la marcha en P</string>
+    <string name="c_err_power" formatted="false">Enciende el coche: apagado, la batería no recibe órdenes</string>
+    <string name="c_err_same_time" formatted="false">El inicio y el fin no pueden coincidir</string>
+    <string name="c_err_value" formatted="false">Valor no válido</string>
+    <string name="c_err_limit_battery" formatted="false">En esta batería el límite no se cambia (como en la app original)</string>
+    <string name="c_err_discharging" formatted="false">Hay una descarga V2L en curso</string>
+    <string name="c_err_not_plugged" formatted="false">Conecta el cable de carga</string>
+    <string name="c_err_charging" formatted="false">Hay una carga en curso</string>
+    <string name="c_err_no_v2l_plug" formatted="false">Conecta el adaptador V2L</string>
+    <string name="c_err_v2l_soc" formatted="false">La batería ya está por debajo del nivel</string>
+    <string name="dg_title" formatted="false">Autodiagnóstico</string>
+    <string name="dg_sub_running" formatted="false">MG4 Energía comprueba sola qué tiene este coche. En esta fase no envía órdenes.</string>
+    <string name="dg_sub_testing" formatted="false">Prueba de órdenes en curso: no muevas el coche</string>
+    <string name="dg_running" formatted="false">Autodiagnóstico en curso…</string>
+    <string name="dg_busy" formatted="false">Autodiagnóstico en curso: inténtalo en un momento</string>
+    <string name="dg_group_system" formatted="false">SISTEMA</string>
+    <string name="dg_group_data" formatted="false">DATOS DEL COCHE</string>
+    <string name="dg_group_test" formatted="false">Prueba de órdenes</string>
+    <string name="dg_model" formatted="false">Software del coche</string>
+    <string name="dg_secure" formatted="false">Permiso de sistema</string>
+    <string name="dg_access" formatted="false">Servicio de accesibilidad</string>
+    <string name="dg_car_perm" formatted="false">Permisos del coche</string>
+    <string name="dg_original" formatted="false">App Energía original</string>
+    <string name="dg_anim" formatted="false">Animación de carga</string>
+    <string name="dg_log" formatted="false">Envío de registros</string>
+    <string name="dg_source" formatted="false">Fuente de datos</string>
+    <string name="dg_history" formatted="false">Historial de consumo</string>
+    <string name="dg_outside" formatted="false">Temperatura exterior</string>
+    <string name="dg_speed" formatted="false">Velocidad</string>
+    <string name="dg_gear" formatted="false">Marcha</string>
+    <string name="dg_power" formatted="false">Coche encendido</string>
+    <string name="dg_t_start" formatted="false">Hora de inicio</string>
+    <string name="dg_t_end" formatted="false">Hora de fin</string>
+    <string name="dg_sched_mode" formatted="false">Programación activada y desactivada</string>
+    <string name="dg_v2l_limit" formatted="false">Límite V2L</string>
+    <string name="dg_v2l_onoff" formatted="false">Inicio y parada V2L</string>
+    <string name="dg_e_wait" formatted="false">…</string>
+    <string name="dg_e_fixed" formatted="false">arreglado</string>
+    <string name="dg_e_missing" formatted="false">falta</string>
+    <string name="dg_e_warn" formatted="false">revisar</string>
+    <string name="dg_e_skipped" formatted="false">omitido</string>
+    <string name="dg_e_failed" formatted="false">fallido</string>
+    <string name="dg_e_tested" formatted="false">probado</string>
+    <string name="dg_e_unknown" formatted="false">sin comprobar</string>
+    <string name="dg_d_guess" formatted="false">no reconocido, se usa el más común</string>
+    <string name="dg_d_not_system" formatted="false">instala MG4 Energía como app de sistema</string>
+    <string name="dg_d_perm_missing">%1$d no concedidos</string>
+    <string name="dg_d_perm_not_needed">%1$d no concedidos, aquí no hacen falta</string>
+    <string name="dg_d_verified" formatted="false">verificada</string>
+    <string name="dg_d_not_verified" formatted="false">no verificada: se queda la original</string>
+    <string name="dg_d_no_source" formatted="false">no responde ni el servicio SAIC ni CarService</string>
+    <string name="dg_d_downloading">descargando %1$s</string>
+    <string name="dg_d_off" formatted="false">desactivada en los ajustes</string>
+    <string name="dg_d_not_configured" formatted="false">no configurado en esta versión</string>
+    <string name="dg_d_empty" formatted="false">aún vacío, se llena al conducir</string>
+    <string name="dg_d_values">%1$d valores</string>
+    <string name="dg_d_v2l_limit">límite %1$d %%</string>
+    <string name="dg_d_read_only" formatted="false">solo lectura</string>
+    <string name="dg_d_manual" formatted="false">no se prueba sola</string>
+    <string name="dg_d_plugged" formatted="false">cable conectado</string>
+    <string name="dg_d_restored" formatted="false">responde, se ha dejado como estaba</string>
+    <string name="dg_d_no_answer" formatted="false">el coche no cambió el valor</string>
+    <string name="dg_d_not_restored" formatted="false">valor no restablecido: revísalo</string>
+    <string name="dg_b_test" formatted="false">Probar las órdenes</string>
+    <string name="dg_b_rerun" formatted="false">Repetir</string>
+    <string name="dg_b_done" formatted="false">Hecho</string>
+    <string name="dg_b_hide" formatted="false">Seguir en segundo plano</string>
+    <string name="dg_q_test" formatted="false">¿Probar las órdenes?</string>
+    <string name="dg_q_test_text" formatted="false">Con el coche parado en P, MG4 Energía cambia un valor cada vez (límite, corriente, horas, programación, calentamiento y límite V2L), comprueba que el coche lo relee y lo deja enseguida como estaba. Tarda un minuto. El inicio y la parada de carga y V2L no se tocan.</string>
+    <string name="dg_sum_test">Prueba terminada: %1$d correctas, %2$d fallidas, %3$d omitidas</string>
+    <string name="dg_sum_stopped">Prueba no realizada: %1$s</string>
+    <string name="dg_never" formatted="false">Nunca realizado</string>
+    <string name="dg_last">Último: %1$s</string>
+    <string name="c_err_not_available" formatted="false">En este coche este dato no se lee: orden desactivada</string>
+    <string name="c_err_test_failed" formatted="false">La prueba de esta orden falló: repítela desde los ajustes</string>
+    <string name="u_checking" formatted="false">Buscando…</string>
+    <string name="u_none" formatted="false">Ninguna versión publicada</string>
+    <string name="u_available">Disponible: %1$s</string>
+    <string name="u_latest">Tienes la última versión (%1$s)</string>
+    <string name="u_check_failed">Búsqueda fallida: %1$s</string>
+    <string name="u_downloading" formatted="false">Descargando…</string>
+    <string name="u_download_pct">Descargando %1$d%%</string>
+    <string name="u_bad_file" formatted="false">el archivo descargado no es el correcto</string>
+    <string name="u_not_app" formatted="false">no es MG4 Energía</string>
+    <string name="u_installing">Instalando %1$s…</string>
+    <string name="u_failed">Fallido: %1$s</string>
+    <string name="u_apk_missing" formatted="false">APK no encontrado en GitHub</string>
+    <string name="u_updated" formatted="false">Actualizada</string>
+    <string name="u_install_failed">Instalación fallida: %1$s</string>
+    <string name="u_bad_sign" formatted="false">firma distinta: no instalado</string>
+</resources>

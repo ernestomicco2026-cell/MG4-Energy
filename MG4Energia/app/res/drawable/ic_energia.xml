@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icona: fulmine su fondo scuro (colori della palette MG4: testo notte F2F3F5, pannello 15171B, batteria 34C77B) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#FF15171B" android:pathData="M20,0h56a20,20 0 0 1 20,20v56a20,20 0 0 1 -20,20h-56a20,20 0 0 1 -20,-20v-56a20,20 0 0 1 20,-20z" />
+    <path android:fillColor="#FFF2F3F5" android:pathData="M54,14 L28,54 L46,54 L40,82 L68,40 L50,40 Z" />
+    <path android:fillColor="#FF34C77B" android:pathData="M20,86h56v4h-56z" />
+</vector>

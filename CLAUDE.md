@@ -1,0 +1,77 @@
+# MG4 Energia — regole del progetto
+
+## Che cos'è
+- MG4 Energia è un'**unica app** per i software SWI68, SWI69, SWI132 e SWI133 (ricarica, programmazione, consumi, V2L).
+  Il modello viene riconosciuto in automatico (`Model.java`, come MG4 Clima).
+- Dati e comandi: servizio veicolo SAIC `IVehicleChargingService` su SWI68/SWI133 (`SaicBackend.java`), CarService
+  di Android (`CarBMSManager`) su SWI69/SWI132 (`CarBackend.java`). Gli ID sono gli stessi su tutti i firmware: vedi lo
+  studio in `ProgettiMG4/Energia/Occorrente/studio/RESOCONTO-STUDIO.md`.
+- Al primo avvio di ogni installazione parte da sola l'**autodiagnosi** (`Autodiagnosi.java`): sistema (permessi,
+  accessibilità, animazione, log: quello che manca lo sistema da sola quando può), dati dell'auto in sola lettura (trova
+  la fonte che risponde e salva in `Profilo.java` cosa si legge), prova dei comandi solo a richiesta e ad auto ferma
+  (ogni valore cambiato viene rimesso com'era). Quello che il profilo segna come mancante o non riuscito resta spento.
+- Sostituisce l'app Energia originale **solo se l'autodiagnosi ha letto i dati principali** sulla versione
+  dell'originale di quell'auto (`Guardiano.java`). Se no resta l'originale.
+- In `releases/latest.json` i campi stanno alla radice, come i launcher: `version`, `apk`, `size`, `sha256`, `notes`.
+
+## Come rispondere
+- Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.
+- Se manca qualcosa (un file, un APK da analizzare, uno strumento), fermarsi e chiedere a Ernesto. Non inventare.
+
+## Git e GitHub
+- Niente va su GitHub (codice, APK, README, `releases/latest.json`) senza l'ok esplicito di Ernesto.
+  Prima si consegna l'APK da provare, poi, solo dopo l'ok, si fa commit e push.
+- Messaggio di commit sempre generico: `Aggiornamento`.
+  Autore: `ernestomicco2026-cell <ernesto.micco@gmail.com>`.
+  I dettagli delle modifiche vanno solo nel changelog del README.
+- Non toccare gli APK vecchi in `releases/` né le Release di GitHub: restano tutti.
+  La Release su GitHub la crea da sola l'azione "Release automatica" (`.github/workflows/release-automatica.yml`)
+  quando si pubblica `releases/latest.json`, cioè dopo l'ok di Ernesto: non crearla a mano.
+
+## File segreti ed esclusi da git
+- `tools/android.jar`, `tools/d8.jar`, `tools/apksig.jar`, `tools/log-token.txt`, `tools/log-relay.txt` e ogni token
+  sono esclusi da git (vedi `.gitignore`): mai committarli, mai stamparli, mai scriverli in file del repository.
+- I log passano dal ponte Cloudflare (come MG4 Launcher 1.0.7): chiave del ponte in `tools/log-token.txt` (o
+  `MG4_LOG_TOKEN`), indirizzo in `tools/log-relay.txt` (o `MG4_LOG_RELAY`). Mai un token GitHub nell'APK.
+- Nei log nessun dato personale: niente telaio, posizione, indirizzi o contatti.
+
+## Comandi all'auto
+- Nessun comando mentre si viaggia. Ogni comando: conferma, ricontrollo dello stato subito prima dell'invio (ferma in
+  P, BMS disponibile o quadro acceso), rilettura dopo l'invio e riga nel log (`Comandi.java`).
+- Attenzione ai valori diversi tra lettura e scrittura: riscaldamento batteria (letto 0 = acceso, si scrive 1 per
+  accendere e 2 per spegnere); caricatori della programmazione (il servizio accetta 1 e 2: per ora solo in lettura).
+- Da non toccare: wallbox MG via Bluetooth (`CHRG_STTN_MCHNG`), `ELEC_MANAGEMENT_STATUS`, unità km/miglia del quadro.
+
+## README
+- Changelog in italiano e in inglese (sezioni "Versioni" e "Changelog").
+- Solo numeri di versione, niente date.
+- Pulsante PayPal come negli altri README (donazione volontaria, nessun importo minimo, anche 2 € sono un aiuto).
+
+## A ogni nuova versione
+- Alzare `VERSION_CODE` e `VERSION_NAME` in `MG4Energia/version.properties`.
+- In `releases/latest.json` aggiornare `version`, `apk`, `notes` e anche `size` e `sha256` del nuovo APK.
+- Aggiornare il changelog del README (IT + EN).
+- Testi: tutti in `MG4Energia/i18n.py` (8 lingue), poi `python3 i18n.py` e `python3 controlla-testi.py`.
+
+## Grafica
+- Palette MG4 fissa (da `ui/Theme.java` del launcher SWI68, in `Ui.java`): nessun colore nuovo senza chiedere.
+- Animazione di ricarica: stessi pacchetti del launcher SWI68 (`releases/animazioni.json` di quel repository),
+  `ChargePack`, `ChargeFrames`, `ChargeAnimView` copiati dal launcher.
+- Se cambia qualcosa di visibile, aggiornare gli screenshot in `docs/` (Robolectric, 1920×720, giorno e notte).
+
+## Come compilare
+```bash
+cd MG4Energia && ./build.sh
+```
+- Serve Java (JDK 17 o più recente), `python3`, `zip`, `unzip`, `curl`.
+- La versione viene letta da `MG4Energia/version.properties`.
+- La cartella `tools/` è nella radice del repository (da `build.sh` è `../tools`); la chiave di firma è
+  `keys/platform.p12`, anche questa nella radice.
+- Se mancano `tools/android.jar` o `tools/d8.jar`, `build.sh` li scarica da dl.google.com
+  (piattaforma Android API 28 `platform-28_r06` e R8/D8 8.5.35 da Google Maven) e controlla l'hash SHA-256.
+  Se d8.jar non contiene la libreria di firma, scarica anche `tools/apksig.jar` (apksig 8.5.2, Google Maven).
+- Se mancano la chiave o l'indirizzo del ponte, compila lo stesso ma avvisa che l'APK non invierà i log.
+  Il sorgente generato (LogConfig) viene cancellato subito dopo la compilazione.
+- Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
+- L'APK esce in `MG4Energia/build/MG4Energia-<VERSION_NAME>.apk` (la cartella `build/` è esclusa da git).
+  Va copiato in `releases/` solo per una nuova versione, e solo con l'ok di Ernesto.

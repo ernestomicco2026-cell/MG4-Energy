@@ -1,0 +1,295 @@
+# MG4 Energia
+
+<p align="center"><img src="docs/1-ricarica-notte.png" alt="MG4 Energia, ricarica, tema notte (dati di prova) · MG4 Energy, charging, night theme (test data)" width="100%"></p>
+
+<p align="center">
+<b>Ricarica, programmazione, consumi e V2L per l'infotainment MG4: SWI68, SWI69, SWI132 e SWI133</b><br>
+<i>Charging, scheduling, consumption and V2L for the MG4 infotainment: SWI68, SWI69, SWI132 and SWI133</i>
+</p>
+
+<p align="center">
+<a href="releases/MG4Energia-0.1.2.apk"><img alt="Scarica / Download 0.1.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
+</p>
+
+<p align="center">
+🇮🇹 <a href="#italiano">Italiano</a> · 🇬🇧 <a href="#english">English</a> ·
+<a href="#versioni">Versioni</a> / <a href="#changelog">Changelog</a>
+</p>
+
+> ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
+> **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
+> **SWI132** and **SWI133**: the car software is detected by itself.
+> Versione **0.1.2, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.2, first test**:
+> built from the original firmware, to be tested in the car.
+
+> [!CAUTION]
+> **Progetto amatoriale, sperimentale e non ufficiale**: non è affiliato né approvato da MG Motor o SAIC Motor. Manda
+> comandi alla batteria (limite, corrente, avvio e stop della ricarica, programmazione, riscaldamento, V2L): installalo e
+> usalo **a tuo rischio**, solo ad auto ferma e se sai come toglierlo. Può far decadere la garanzia dell'infotainment;
+> nessuna responsabilità dell'autore per danni o problemi. I nomi MG / MG4 servono solo a indicare l'auto compatibile.
+>
+> **Hobby project, experimental and not official**: not affiliated with or endorsed by MG Motor or SAIC Motor. It sends
+> commands to the battery (limit, current, charging start and stop, schedule, heating, V2L): install and use it **at your
+> own risk**, only with the car stopped and if you know how to remove it. It may void the infotainment warranty; no
+> liability of the author for damage or problems. The MG / MG4 names only identify the compatible car.
+
+---
+
+## Schermate / Screenshots
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/1-ricarica-giorno.png" alt="Ricarica" width="100%"><br>
+<sub><b>Ricarica</b>: animazione del launcher, potenza, fine prevista, limite e corrente · <i><b>Charging</b>: launcher animation, power, expected end, limit and current</i></sub></td>
+<td width="50%" valign="top"><img src="docs/2-programma-notte.png" alt="Programma" width="100%"><br>
+<sub><b>Programma</b>: ricarica programmata e riscaldamento intelligente della batteria · <i><b>Schedule</b>: scheduled charging and smart battery heating</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/3-consumi-giorno.png" alt="Consumi" width="100%"><br>
+<sub><b>Consumi</b>: dall'accensione o dall'ultima carica, andamento del consumo · <i><b>Consumption</b>: since start or last charge, consumption trend</i></sub></td>
+<td width="50%" valign="top"><img src="docs/4-v2l-notte.png" alt="V2L" width="100%"><br>
+<sub><b>V2L</b>: soglia minima 20–80 %, tempo e autonomia a fine scarica · <i><b>V2L</b>: minimum level 20–80 %, time and range at the end</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/5-impostazioni-giorno.png" alt="Impostazioni" width="100%"><br>
+<sub><b>Impostazioni</b>: tema, sostituzione dell'originale, esito dell'autodiagnosi · <i><b>Settings</b>: theme, original replacement, self-check result</i></sub></td>
+<td width="50%" valign="top"><img src="docs/6-autodiagnosi-notte.png" alt="Autodiagnosi" width="100%"><br>
+<sub><b>Autodiagnosi</b> al primo avvio: cosa c'è, cosa manca, cosa si è sistemato da solo · <i><b>Self-check</b> on first start: what is there, what is missing, what was fixed by itself</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/7-prova-comandi-giorno.png" alt="Prova dei comandi" width="100%"><br>
+<sub><b>Prova dei comandi</b>: ogni valore cambiato e rimesso com'era · <i><b>Command test</b>: each value changed and set back</i></sub></td>
+<td width="50%" valign="top"><img src="docs/1-ricarica-notte.png" alt="Ricarica notte" width="100%"><br>
+<sub>Tema <b>notte</b> (grigi neutri, come il launcher) · <i><b>Night</b> theme (neutral greys, like the launcher)</i></sub></td>
+</tr>
+</table>
+
+<sub>Schermate generate con dati di prova (Robolectric, 1920×720) · <i>Screenshots made with test data (Robolectric, 1920×720)</i></sub>
+
+---
+
+## Italiano
+
+### Cosa fa
+
+MG4 Energia rifà l'app Energia dell'auto (ricarica e consumi) con la grafica del launcher MG4. È un'unica app per tutti
+i software: riconosce da sola il modello e usa la stessa fonte dei dati dell'app originale.
+
+- **Ricarica**: percentuale, stato della ricarica, potenza in kW, ora di fine prevista e tempo che manca, autonomia.
+  Sopra c'è l'animazione di ricarica del launcher (aggancio, carica, finita, sgancio), con il colore della tua auto:
+  lo stesso scelto nel launcher MG4 (dalla versione che lo comunica), altrimenti si sceglie nelle impostazioni.
+- **Limite di ricarica** dal 40 al 100 %, **corrente AC** (6, 8, 16 A o massima), **avvio e stop** della ricarica.
+- **Programma**: ricarica programmata con inizio e fine, «continua fino al limite dopo la fine» e
+  **riscaldamento intelligente della batteria**, con la temperatura esterna.
+- **Consumi**: consumo medio, totale, clima e accessori, energia e km recuperati, dall'accensione o dall'ultima carica,
+  con il grafico dell'andamento.
+- **V2L** (solo se l'auto ce l'ha): stato, soglia minima dal 20 all'80 %, tempo e autonomia a fine scarica, avvio e
+  stop.
+- **Tema** giorno/notte come il launcher, oppure Chiaro o Scuro. **8 lingue**: italiano, inglese, spagnolo, tedesco,
+  portoghese, francese, turco e polacco.
+
+Da dove arrivano i dati:
+
+| Software | App Energia originale | Fonte dei dati |
+|---|---|---|
+| SWI68 | dentro Impostazioni veicolo | servizio veicolo SAIC |
+| SWI133 | app «chargesettings» | servizio veicolo SAIC |
+| SWI69, SWI132 | app «saicev» | CarService di Android (gestore batteria) |
+
+### Comandi e sicurezza
+
+Ogni comando segue sempre gli stessi passi:
+
+1. **conferma** sullo schermo;
+2. subito prima dell'invio si rileggono **marcia, velocità e stato**: l'auto deve essere ferma in **P** e accesa
+   (altrimenti la batteria non accetta comandi). Per esempio non si avvia una ricarica durante una scarica V2L;
+3. si manda il comando e si **rilegge** il valore fino a 4 secondi dopo;
+4. il risultato va nel **log**: valore prima, valore mandato, valore riletto, esito.
+
+Con l'auto in movimento i comandi sono spenti e si vedono solo i dati.
+
+### Autodiagnosi al primo avvio
+
+Alla prima apertura dopo ogni installazione o aggiornamento MG4 Energia fa da sola un'**autodiagnosi** e mostra il
+risultato riga per riga (ok, sistemato, manca, non presente). Non manda comandi all'auto.
+
+- **Sistema**: software dell'auto, permesso di sistema, servizio di accessibilità e permessi dell'auto (quelli che
+  mancano li attiva da sola quando può), app Energia originale, animazione di ricarica (se manca la scarica), invio
+  dei log.
+- **Dati dell'auto**: cerca la fonte che risponde (prima quella prevista per il modello, poi l'altra), legge ogni dato
+  tre volte e segna cosa c'è e cosa no. Quello che sull'auto non si legge viene spento nella schermata, con il motivo.
+- **Prova dei comandi**, solo se la chiedi e con l'auto ferma in P: cambia un valore alla volta (limite, corrente,
+  orari, programmazione, riscaldamento, soglia V2L), controlla che l'auto lo rilegga e lo rimette subito com'era.
+  Avvio e stop di ricarica e V2L non vengono toccati. Un comando la cui prova non riesce resta spento finché una
+  nuova prova non va a buon fine.
+
+Si può rifare quando si vuole da Impostazioni → Autodiagnosi. Ogni autodiagnosi e ogni prova mandano il loro log.
+
+### App Energia originale
+
+L'app originale **non viene modificata né disattivata**. MG4 Energia si apre al suo posto solo se l'autodiagnosi ha
+letto i dati principali (stato, batteria, limite, corrente, avvio, marcia o velocità) su quella versione dell'app
+originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massimo ogni 6 ore.
+
+- Interruttore **«Usa MG4 Energia al posto dell'originale»** nelle impostazioni.
+- Pulsante **«Apri l'app Energia originale»**: la apre e per 2 minuti non la copre.
+- Protezione anti-ciclo: se l'originale si riapre troppe volte di seguito, la sostituzione si ferma per 2 minuti.
+
+### Installazione
+
+```bash
+adb install -r -f MG4Energia-0.1.2.apk
+```
+
+L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
+suo servizio di accessibilità (serve solo per sapere quando si apre l'app originale, non legge lo schermo) e fa
+l'autodiagnosi.
+
+### Aggiornamenti
+
+Impostazioni → **Controlla aggiornamenti**: legge `releases/latest.json` di questo repository, scarica l'APK, controlla
+dimensione, impronta SHA-256 e firma, poi lo installa.
+
+### Tornare all'app originale
+
+Spegni l'interruttore «Usa MG4 Energia al posto dell'originale», oppure disinstalla:
+
+```bash
+adb uninstall com.mg4.energia
+```
+
+### Segnalare un problema
+
+Impostazioni → **Invia log** (nessun dato personale: niente telaio, posizione o contatti). Poi scrivi nel gruppo
+Telegram o apri una issue, dicendo il software dell'auto (es. SWI68 R69) e cosa è successo.
+
+### Sostieni il progetto
+
+MG4 Energia è e resterà **gratuita**. Se ti è utile e ti va di contribuire alle ore passate a svilupparla e provarla
+in auto, puoi lasciare un'offerta: è del tutto **volontaria** e **non c'è un importo minimo**, puoi donare quello che
+vuoi. Anche una stella al repository o una segnalazione di un problema sono un aiuto prezioso. Grazie!
+
+Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provare in auto le nuove versioni.
+
+[![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
+
+### Versioni
+
+#### 0.1.2
+- Prima versione: ricarica con l'animazione del launcher, limite di ricarica, corrente AC, avvio e stop; ricarica programmata e riscaldamento intelligente della batteria; consumi con l'andamento; V2L; tema e 8 lingue; log e aggiornamenti.
+- Autodiagnosi al primo avvio: controlla sistema e dati dell'auto, sistema da sola permessi, accessibilità e animazione, trova la fonte dei dati che risponde e spegne quello che sull'auto non si legge. Prova dei comandi a richiesta, con ogni valore rimesso com'era. L'app Energia originale viene sostituita solo se l'autodiagnosi riesce.
+- Schermata a tutto schermo, senza barre di sistema; colore dell'auto preso dal launcher MG4 quando lo comunica.
+
+---
+
+## English
+
+### Features
+
+MG4 Energy rebuilds the car's Energy app (charging and consumption) with the MG4 launcher look. It is a single app for
+every software: it detects the model by itself and uses the same data source as the original app.
+
+- **Charging**: battery level, charging status, power in kW, expected end time and time left, range. On top there is
+  the launcher's charging animation (plug in, charging, done, unplug) in your car's colour: the same one chosen in the
+  MG4 launcher (from the version that shares it), otherwise it is chosen in the settings.
+- **Charge limit** from 40 to 100 %, **AC current** (6, 8, 16 A or maximum), charging **start and stop**.
+- **Schedule**: scheduled charging with start and end, «continue to the limit after the end» and **smart battery
+  heating**, with the outside temperature.
+- **Consumption**: average, total, climate and accessories, recovered energy and km, since start or since the last
+  charge, with the trend chart.
+- **V2L** (only if the car has it): status, minimum level from 20 to 80 %, time and range at the end of discharge,
+  start and stop.
+- Day/night **theme** like the launcher, or Light or Dark. **8 languages**: Italian, English, Spanish, German,
+  Portuguese, French, Turkish and Polish.
+
+Where the data comes from:
+
+| Software | Original Energy app | Data source |
+|---|---|---|
+| SWI68 | inside Vehicle settings | SAIC vehicle service |
+| SWI133 | «chargesettings» app | SAIC vehicle service |
+| SWI69, SWI132 | «saicev» app | Android CarService (battery manager) |
+
+### Commands and safety
+
+Every command follows the same steps:
+
+1. **confirmation** on screen;
+2. right before sending, **gear, speed and status** are read again: the car must be stopped in **P** and switched on
+   (otherwise the battery takes no commands). For example, charging does not start during a V2L discharge;
+3. the command is sent and the value is **read back** for up to 4 seconds;
+4. the result goes into the **log**: value before, value sent, value read back, outcome.
+
+While the car is moving the commands are off and only the data is shown.
+
+### Self-check on first start
+
+The first time it opens after each install or update, MG4 Energy runs a **self-check** by itself and shows the result
+line by line (ok, fixed, missing, not fitted). It sends no commands to the car.
+
+- **System**: car software, system permission, accessibility service and car permissions (missing ones are enabled
+  by itself when possible), original Energy app, charging animation (downloaded if missing), log upload.
+- **Car data**: it looks for the source that answers (first the one expected for the model, then the other), reads
+  every value three times and marks what is there and what is not. Whatever cannot be read on the car is turned off
+  on screen, with the reason.
+- **Command test**, only if you ask for it and with the car stopped in P: it changes one value at a time (limit,
+  current, times, schedule, heating, V2L limit), checks that the car reads it back and sets it straight back.
+  Charging and V2L start and stop are not touched. A command whose test fails stays off until a new test passes.
+
+It can be run again at any time from Settings → Self-check. Every self-check and every test sends its log.
+
+### Original Energy app
+
+The original app is **neither modified nor disabled**. MG4 Energy opens instead of it only if the self-check read the
+main values (status, battery, limit, current, start, gear or speed) on that version of the original app. Otherwise the
+original stays and the self-check repeats by itself, at most every 6 hours.
+
+- **«Use MG4 Energy instead of the original»** switch in the settings.
+- **«Open the original Energy app»** button: it opens it and does not cover it for 2 minutes.
+- Loop protection: if the original reopens too many times in a row, the replacement pauses for 2 minutes.
+
+### Installation
+
+```bash
+adb install -r -f MG4Energia-0.1.2.apk
+```
+
+The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
+accessibility service (only used to know when the original app opens, it does not read the screen) and runs the
+self-check.
+
+### Updates
+
+Settings → **Check for updates**: it reads `releases/latest.json` from this repository, downloads the APK, checks size,
+SHA-256 fingerprint and signature, then installs it.
+
+### Back to the original app
+
+Turn off «Use MG4 Energy instead of the original», or uninstall:
+
+```bash
+adb uninstall com.mg4.energia
+```
+
+### Reporting a problem
+
+Settings → **Send log** (no personal data: no VIN, location or contacts). Then write in the Telegram group or open an
+issue, with the car software (e.g. SWI68 R69) and what happened.
+
+### Support the project
+
+MG4 Energy is and will stay **free**. If it is useful to you and you would like to support the hours spent developing
+and testing it in the car, you can leave a donation: it is completely **voluntary** and **there is no minimum amount**,
+give whatever you like. A star on the repository or a bug report also help a lot. Thank you!
+
+Even just **€2** is a great help to keep developing and testing new versions in the car.
+
+[![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
+
+### Changelog
+
+#### 0.1.2
+- First version: charging with the launcher animation, charge limit, AC current, start and stop; scheduled charging and smart battery heating; consumption with the trend; V2L; theme and 8 languages; logs and updates.
+- Self-check on first start: it checks the system and the car data, fixes permissions, accessibility and animation by itself, finds the data source that answers and turns off whatever cannot be read on the car. Command test on request, with every value set back as before. The original Energy app is replaced only if the self-check passes.
+- Full screen, without system bars; car colour taken from the MG4 launcher when it shares it.

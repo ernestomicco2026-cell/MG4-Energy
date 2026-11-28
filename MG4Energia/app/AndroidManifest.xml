@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MG4 Energia: un'unica app per SWI68, SWI69, SWI132 e SWI133 (il modello si riconosce da solo).
+     Ricarica, programmazione, consumi e V2L. Affianca l'app Energia originale senza toccarla: la copre solo dopo la
+     verifica in sola lettura riuscita su quell'auto. Comandi solo con conferma, ad auto ferma in P, riletti dopo l'invio. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mg4.energia">
+
+    <!-- attiva il proprio servizio di accessibilità senza toccare gli altri (chiave di piattaforma) -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- alba e tramonto per il tema giorno/notte (stessa regola del launcher e di MG4 Clima) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- log nel repository privato, aggiornamenti, pacchetti dell'animazione -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- dati di ricarica, consumi, temperatura e velocità dal CarService (SWI69/SWI132), come l'app EvCharge originale
+         e il launcher SWI69 (permessi di firma: concessi con la chiave di piattaforma; CAR_SPEED si concede da sola) -->
+    <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
+    <uses-permission android:name="android.car.permission.CAR_ENERGY" />
+    <uses-permission android:name="android.car.permission.CAR_ENERGY_PORTS" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_INFO" />
+    <uses-permission android:name="android.car.permission.CAR_HVAC" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
+    <uses-permission android:name="android.car.permission.CAR_POWER" />
+    <uses-permission android:name="android.car.permission.CAR_SPEED" />
+    <!-- aggiornamenti di MG4 Energia dalle impostazioni (chiave di piattaforma) -->
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_energia"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:directBootAware="true"
+        android:theme="@style/Energia">
+
+        <!-- CarService (SWI69/SWI132): libreria di sistema, facoltativa -->
+        <uses-library android:name="android.car" android:required="false" />
+
+        <activity
+            android:name=".EnergiaActivity"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.mg4.energia.schermata"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|locale|layoutDirection|density|fontScale"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- il launcher MG4 può aprirla direttamente, anche su una scheda (extra "scheda") -->
+            <intent-filter>
+                <action android:name="com.mg4.energia.APRI" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- solo per sapere quando l'app Energia originale va in primo piano (nessun contenuto dello schermo) -->
+        <service
+            android:name=".Guardiano"
+            android:label="@string/app_name"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_energia" />
+        </service>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

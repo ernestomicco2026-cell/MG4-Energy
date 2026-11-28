@@ -1,0 +1,102 @@
+package com.mg4.energia;
+
+import android.content.Context;
+
+import com.mg4.energia.Backend.Cmd;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Quello che l'autodiagnosi ha trovato su quest'auto, salvato nelle impostazioni: per ogni dato se si legge
+ * ("ok", "manca", "assente" = funzione che l'auto non ha) e per ogni comando l'esito della prova ("ok", "no").
+ * Una voce che non c'è vuol dire "non si sa ancora": la funzione resta disponibile come prima.
+ * La schermata e {@link Comandi} lo usano per spegnere solo quello che sull'auto non funziona.
+ */
+final class Profilo {
+    static final String OK = "ok", MANCA = "manca", ASSENTE = "assente", NO = "no";
+
+    // dati letti
+    static final String F_STATUS = "stato", F_SOC = "soc", F_LIMIT = "limite", F_CURRENT = "corrente", F_CTRL = "avvio",
+            F_SCHED = "programmata", F_PILE = "caricatori", F_HEAT = "riscaldamento", F_V2L = "v2l", F_CONS = "consumi",
+            F_HIST = "storico", F_OUT = "esterna", F_SPEED = "velocita", F_GEAR = "marcia", F_POWER = "quadro";
+
+    private Profilo() {
+    }
+
+    private static String cachedRaw;
+    private static Map<String, String> cached = new LinkedHashMap<>();
+
+    /** Copia delle voci salvate (la schermata la chiede a ogni disegno: si rilegge solo se è cambiata). */
+    static synchronized Map<String, String> all(Context c) {
+        String s = Store.profile(c);
+        if (!s.equals(cachedRaw)) {
+            Map<String, String> m = new LinkedHashMap<>();
+            if (!s.isEmpty()) for (String p : s.split(";")) {
+                int k = p.indexOf('=');
+                if (k > 0) m.put(p.substring(0, k), p.substring(k + 1));
+            }
+            cached = m;
+            cachedRaw = s;
+        }
+        return new LinkedHashMap<>(cached);
+    }
+
+    static synchronized void putAll(Context c, Map<String, String> values) {
+        Map<String, String> m = all(c);
+        m.putAll(values);
+        StringBuilder b = new StringBuilder();
+        for (Map.Entry<String, String> e : m.entrySet()) {
+            if (b.length() > 0) b.append(';');
+            b.append(e.getKey()).append('=').append(e.getValue());
+        }
+        Store.setProfile(c, b.toString());
+    }
+
+    static synchronized String get(Context c, String key) {
+        all(c);
+        String v = cached.get(key);
+        return v == null ? "" : v;
+    }
+
+    /** Il dato non si legge su quest'auto (o la funzione non c'è). */
+    static boolean missing(Context c, String key) {
+        String v = get(c, key);
+        return MANCA.equals(v) || ASSENTE.equals(v);
+    }
+
+    static String cmdKey(Cmd cmd) {
+        return "prova." + cmd.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** La prova di questo comando non è riuscita: il comando resta spento finché una nuova prova non riesce. */
+    static boolean cmdFailed(Context c, Cmd cmd) {
+        return NO.equals(get(c, cmdKey(cmd)));
+    }
+
+    static boolean cmdOk(Context c, Cmd cmd) {
+        return OK.equals(get(c, cmdKey(cmd)));
+    }
+
+    /** Dato da cui dipende un comando. */
+    static String featureOf(Cmd cmd) {
+        switch (cmd) {
+            case LIMIT: return F_LIMIT;
+            case CURRENT: return F_CURRENT;
+            case CHARGE: return F_CTRL;
+            case SCHEDULE:
+            case SCHEDULE_START:
+            case SCHEDULE_STOP: return F_SCHED;
+            case HEAT: return F_HEAT;
+            case V2L:
+            case V2L_LIMIT: return F_V2L;
+            default: return "";
+        }
+    }
+
+    /** Riga per la diagnostica. */
+    static String line(Context c) {
+        String s = Store.profile(c);
+        return s.isEmpty() ? "ancora nessuna autodiagnosi" : s.replace(";", " · ");
+    }
+}

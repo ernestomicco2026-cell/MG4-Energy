@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generato da i18n.py: non modificare a mano -->
+<resources>
+    <string name="app_name" formatted="false">MG4 Energia</string>
+    <string name="a11y_desc" formatted="false">Otwiera MG4 Energia, gdy otwierana jest oryginalna aplikacja Energia, tylko po udanym sprawdzeniu. Odczytuje tylko, która aplikacja jest na wierzchu.</string>
+    <string name="tab_charge" formatted="false">Ładowanie</string>
+    <string name="tab_schedule" formatted="false">Harmonogram</string>
+    <string name="tab_consumption" formatted="false">Zużycie</string>
+    <string name="tab_v2l" formatted="false">V2L</string>
+    <string name="tab_settings" formatted="false">Ustawienia</string>
+    <string name="st_0" formatted="false">Kabel odłączony</string>
+    <string name="st_1" formatted="false">Ładowanie AC</string>
+    <string name="st_2" formatted="false">Ładowanie zakończone</string>
+    <string name="st_3" formatted="false">Wyrównywanie</string>
+    <string name="st_4" formatted="false">Błąd ładowania</string>
+    <string name="st_5" formatted="false">Łączenie…</string>
+    <string name="st_6" formatted="false">Podłączony, nierozpoznany</string>
+    <string name="st_7" formatted="false">Podłączony, nie ładuje</string>
+    <string name="st_8" formatted="false">Ładowanie przerwane</string>
+    <string name="st_9" formatted="false">Ładowanie zaplanowane</string>
+    <string name="st_10" formatted="false">Szybkie ładowanie DC</string>
+    <string name="st_11" formatted="false">V2L podłączony</string>
+    <string name="st_12" formatted="false">Ładowanie</string>
+    <string name="st_13" formatted="false">Rozładowywanie</string>
+    <string name="st_14" formatted="false">Rozładowanie przerwane</string>
+    <string name="st_15" formatted="false">Rozładowanie zakończone</string>
+    <string name="st_16" formatted="false">Ładowanie bezprzewodowe</string>
+    <string name="st_unknown" formatted="false">Stan nieodczytany</string>
+    <string name="st_v2l_unplugged" formatted="false">Podłącz adapter V2L</string>
+    <string name="reason_1" formatted="false">Usterka sieci</string>
+    <string name="reason_2" formatted="false">Gniazdo ładowania przegrzane</string>
+    <string name="reason_3" formatted="false">Wtyczka źle włożona</string>
+    <string name="reason_4" formatted="false">Stacja ładowania niezgodna</string>
+    <string name="reason_9" formatted="false">Błąd blokady wtyczki</string>
+    <string name="reason_other">Ładowanie przerwane (kod %1$d)</string>
+    <string name="r_power" formatted="false">Moc</string>
+    <string name="r_range" formatted="false">Zasięg</string>
+    <string name="r_end">przewidywany koniec · za %1$s</string>
+    <string name="r_no_cable" formatted="false">Podłącz kabel, aby ładować</string>
+    <string name="r_anim_loading" formatted="false">Przygotowanie animacji…</string>
+    <string name="r_limit_title" formatted="false">Limit ładowania</string>
+    <string name="r_at_limit">%1$s przy limicie</string>
+    <string name="r_limit_unknown" formatted="false">Limit nieodczytany</string>
+    <string name="r_current_title" formatted="false">Prąd ładowania AC</string>
+    <string name="r_current_max" formatted="false">Maks</string>
+    <string name="r_start" formatted="false">Rozpocznij ładowanie</string>
+    <string name="r_stop" formatted="false">Zakończ ładowanie</string>
+    <string name="dur_hm">%1$d godz. %2$d min</string>
+    <string name="dur_m">%1$d min</string>
+    <string name="p_title" formatted="false">Ładowanie zaplanowane</string>
+    <string name="p_sub" formatted="false">Ładuje codziennie w tym przedziale godzin</string>
+    <string name="p_start" formatted="false">Początek</string>
+    <string name="p_end" formatted="false">Koniec</string>
+    <string name="p_until_limit" formatted="false">do limitu</string>
+    <string name="p_continue" formatted="false">Kontynuuj do limitu po końcu</string>
+    <string name="p_continue_sub" formatted="false">Jeśli do końca nie osiągnie limitu, ładuje dalej</string>
+    <string name="p_piles" formatted="false">Dotyczy</string>
+    <string name="p_all" formatted="false">Wszystkie ładowarki</string>
+    <string name="p_mg" formatted="false">Tylko ładowarka MG</string>
+    <string name="p_next">Ładowanie zaplanowane rusza o %1$s</string>
+    <string name="h_title" formatted="false">Inteligentne ogrzewanie baterii</string>
+    <string name="h_desc" formatted="false">Ogrzewa baterię w zimnie, aby szybciej ładowała się na szybkich ładowarkach. Zużywa trochę zasięgu.</string>
+    <string name="h_outside" formatted="false">Na zewnątrz</string>
+    <string name="h_state" formatted="false">Stan</string>
+    <string name="h_on" formatted="false">włączone</string>
+    <string name="h_off" formatted="false">wyłączone</string>
+    <string name="note_commands" formatted="false">Każde polecenie: potwierdzenie, auto stoi na P, ponowny odczyt po wysłaniu.</string>
+    <string name="c_since_start" formatted="false">Od uruchomienia</string>
+    <string name="c_since_charge" formatted="false">Od ostatniego ładowania</string>
+    <string name="c_avg" formatted="false">Średnie zużycie</string>
+    <string name="c_total" formatted="false">Razem</string>
+    <string name="c_acc" formatted="false">Klimatyzacja i akcesoria</string>
+    <string name="c_regen" formatted="false">Odzyskana</string>
+    <string name="c_trend" formatted="false">Trend zużycia</string>
+    <string name="c_avg_line">średnia %1$s</string>
+    <string name="c_none" formatted="false">Brak wartości: pojawią się podczas jazdy</string>
+    <string name="c_old" formatted="false">najstarsze</string>
+    <string name="c_new" formatted="false">teraz</string>
+    <string name="c_unit_per100" formatted="false">kWh/100 km</string>
+    <string name="v_battery" formatted="false">Bateria</string>
+    <string name="v_time" formatted="false">szacowany czas rozładowania</string>
+    <string name="v_range" formatted="false">zasięg po rozładowaniu</string>
+    <string name="v_start" formatted="false">Rozpocznij rozładowanie</string>
+    <string name="v_stop" formatted="false">Zatrzymaj rozładowanie</string>
+    <string name="v_title" formatted="false">Zatrzymaj rozładowanie przy</string>
+    <string name="v_sub" formatted="false">Bateria nie spada poniżej tego poziomu (20–80 %)</string>
+    <string name="v_how" formatted="false">Jak to działa</string>
+    <string name="v_how1" formatted="false">1. Podłącz adapter V2L do gniazda ładowania</string>
+    <string name="v_how2" formatted="false">2. Auto włączone i stoi na P</string>
+    <string name="v_how3" formatted="false">3. Naciśnij «Rozpocznij rozładowanie» i potwierdź</string>
+    <string name="s_theme" formatted="false">Motyw</string>
+    <string name="s_auto" formatted="false">Automatyczny</string>
+    <string name="s_light" formatted="false">Jasny</string>
+    <string name="s_dark" formatted="false">Ciemny</string>
+    <string name="s_replace" formatted="false">Używaj MG4 Energia zamiast oryginalnej</string>
+    <string name="s_replace_ok">Sprawdzenie udane · oryginał %1$s</string>
+    <string name="s_replace_no" formatted="false">Sprawdzenie jeszcze nieudane: otwiera się oryginał</string>
+    <string name="s_anim" formatted="false">Animacja ładowania</string>
+    <string name="s_anim_sub">Kolor auta: %1$s · dotknij, aby zmienić</string>
+    <string name="s_anim_sub_launcher">Kolor auta: %1$s, jak w launcherze</string>
+    <string name="s_color_launcher" formatted="false">Kolor auta zmienia się w ustawieniach launchera MG4</string>
+    <string name="dg_d_color_launcher">%1$s, z launchera</string>
+    <string name="dg_d_color_manual">%1$s, wybrany ręcznie</string>
+    <string name="s_lang" formatted="false">Język</string>
+    <string name="s_lang_auto" formatted="false">Jak w aucie</string>
+    <string name="s_open_orig" formatted="false">Otwórz oryginalną aplikację Energia</string>
+    <string name="s_update" formatted="false">Sprawdź aktualizacje</string>
+    <string name="s_install">Zainstaluj %1$s</string>
+    <string name="s_check_passed" formatted="false">Sprawdzenie udane: zamiast oryginału otworzy się MG4 Energia</string>
+    <string name="s_check_failed" formatted="false">Sprawdzenie nieudane: zostaje oryginalna aplikacja</string>
+    <string name="s_send_log" formatted="false">Wyślij dziennik</string>
+    <string name="s_log_sent" formatted="false">Dziennik wysłany</string>
+    <string name="s_log_failed">Dziennik niewysłany: %1$s</string>
+    <string name="s_model">Model: %1$s</string>
+    <string name="s_version">MG4 Energia %1$s</string>
+    <string name="s_ok" formatted="false">ok</string>
+    <string name="s_no" formatted="false">nieodczytane</string>
+    <string name="s_absent" formatted="false">brak</string>
+    <string name="k_status" formatted="false">Stan ładowania</string>
+    <string name="k_soc" formatted="false">Bateria</string>
+    <string name="k_limit" formatted="false">Limit ładowania</string>
+    <string name="k_current" formatted="false">Prąd AC</string>
+    <string name="k_charge" formatted="false">Start i stop</string>
+    <string name="k_schedule" formatted="false">Harmonogram</string>
+    <string name="k_heat" formatted="false">Ogrzewanie baterii</string>
+    <string name="k_v2l" formatted="false">V2L</string>
+    <string name="k_consumption" formatted="false">Zużycie</string>
+    <string name="d_cancel" formatted="false">Anuluj</string>
+    <string name="d_confirm" formatted="false">Potwierdź</string>
+    <string name="d_save" formatted="false">Zapisz</string>
+    <string name="d_sending" formatted="false">Wysyłanie polecenia…</string>
+    <string name="t_start" formatted="false">Początek ładowania zaplanowanego</string>
+    <string name="t_end" formatted="false">Koniec ładowania zaplanowanego</string>
+    <string name="q_limit">Ustawić limit ładowania na %1$d %%?</string>
+    <string name="q_current">Ustawić prąd ładowania na %1$s?</string>
+    <string name="q_start" formatted="false">Rozpocząć ładowanie?</string>
+    <string name="q_stop" formatted="false">Zatrzymać ładowanie?</string>
+    <string name="q_stop_dc" formatted="false">Zatrzymać ładowanie? Na szybkiej ładowarce może być trzeba wznowić je na ładowarce.</string>
+    <string name="q_sched_on" formatted="false">Włączyć ładowanie zaplanowane?</string>
+    <string name="q_sched_off" formatted="false">Wyłączyć ładowanie zaplanowane?</string>
+    <string name="q_continue_on" formatted="false">Kontynuować do limitu po godzinie końca?</string>
+    <string name="q_continue_off" formatted="false">Zatrzymać ładowanie o godzinie końca?</string>
+    <string name="q_heat_on" formatted="false">Włączyć inteligentne ogrzewanie baterii?</string>
+    <string name="q_heat_off" formatted="false">Wyłączyć inteligentne ogrzewanie baterii?</string>
+    <string name="q_v2l_start" formatted="false">Rozpocząć rozładowanie V2L?</string>
+    <string name="q_v2l_stop" formatted="false">Zatrzymać rozładowanie V2L?</string>
+    <string name="q_v2l_limit">Zatrzymać rozładowanie przy %1$d %%?</string>
+    <string name="c_ok" formatted="false">Polecenie wykonane</string>
+    <string name="c_fail_readback" formatted="false">Auto nie potwierdziło polecenia</string>
+    <string name="c_err_send">Polecenie niewysłane: %1$s</string>
+    <string name="c_err_service" formatted="false">Usługa auta niedostępna</string>
+    <string name="c_err_moving" formatted="false">Tylko gdy auto stoi</string>
+    <string name="c_err_unknown_state" formatted="false">Bieg i prędkość nieodczytane: polecenie niewysłane</string>
+    <string name="c_err_not_park" formatted="false">Ustaw bieg P</string>
+    <string name="c_err_power" formatted="false">Włącz auto: wyłączone nie przyjmuje poleceń dla baterii</string>
+    <string name="c_err_same_time" formatted="false">Początek i koniec nie mogą być takie same</string>
+    <string name="c_err_value" formatted="false">Nieprawidłowa wartość</string>
+    <string name="c_err_limit_battery" formatted="false">W tej baterii limitu nie da się zmienić (jak w oryginalnej aplikacji)</string>
+    <string name="c_err_discharging" formatted="false">Trwa rozładowanie V2L</string>
+    <string name="c_err_not_plugged" formatted="false">Podłącz kabel ładowania</string>
+    <string name="c_err_charging" formatted="false">Trwa ładowanie</string>
+    <string name="c_err_no_v2l_plug" formatted="false">Podłącz adapter V2L</string>
+    <string name="c_err_v2l_soc" formatted="false">Bateria jest już poniżej progu</string>
+    <string name="dg_title" formatted="false">Autodiagnostyka</string>
+    <string name="dg_sub_running" formatted="false">MG4 Energia sama sprawdza, co ma to auto. Na tym etapie nie wysyła poleceń.</string>
+    <string name="dg_sub_testing" formatted="false">Trwa test poleceń: nie ruszaj autem</string>
+    <string name="dg_running" formatted="false">Trwa autodiagnostyka…</string>
+    <string name="dg_busy" formatted="false">Trwa autodiagnostyka: spróbuj za chwilę</string>
+    <string name="dg_group_system" formatted="false">SYSTEM</string>
+    <string name="dg_group_data" formatted="false">DANE AUTA</string>
+    <string name="dg_group_test" formatted="false">Test poleceń</string>
+    <string name="dg_model" formatted="false">Oprogramowanie auta</string>
+    <string name="dg_secure" formatted="false">Uprawnienie systemowe</string>
+    <string name="dg_access" formatted="false">Usługa ułatwień dostępu</string>
+    <string name="dg_car_perm" formatted="false">Uprawnienia auta</string>
+    <string name="dg_original" formatted="false">Oryginalna aplikacja Energia</string>
+    <string name="dg_anim" formatted="false">Animacja ładowania</string>
+    <string name="dg_log" formatted="false">Wysyłanie dzienników</string>
+    <string name="dg_source" formatted="false">Źródło danych</string>
+    <string name="dg_history" formatted="false">Historia zużycia</string>
+    <string name="dg_outside" formatted="false">Temperatura zewnętrzna</string>
+    <string name="dg_speed" formatted="false">Prędkość</string>
+    <string name="dg_gear" formatted="false">Bieg</string>
+    <string name="dg_power" formatted="false">Auto włączone</string>
+    <string name="dg_t_start" formatted="false">Godzina rozpoczęcia</string>
+    <string name="dg_t_end" formatted="false">Godzina zakończenia</string>
+    <string name="dg_sched_mode" formatted="false">Harmonogram wł. i wył.</string>
+    <string name="dg_v2l_limit" formatted="false">Próg V2L</string>
+    <string name="dg_v2l_onoff" formatted="false">Start i stop V2L</string>
+    <string name="dg_e_wait" formatted="false">…</string>
+    <string name="dg_e_fixed" formatted="false">naprawione</string>
+    <string name="dg_e_missing" formatted="false">brak</string>
+    <string name="dg_e_warn" formatted="false">do sprawdzenia</string>
+    <string name="dg_e_skipped" formatted="false">pominięte</string>
+    <string name="dg_e_failed" formatted="false">nieudane</string>
+    <string name="dg_e_tested" formatted="false">przetestowane</string>
+    <string name="dg_e_unknown" formatted="false">niesprawdzone</string>
+    <string name="dg_d_guess" formatted="false">nie rozpoznano, wybrano najczęstsze</string>
+    <string name="dg_d_not_system" formatted="false">zainstaluj MG4 Energia jako aplikację systemową</string>
+    <string name="dg_d_perm_missing">%1$d nieprzyznanych</string>
+    <string name="dg_d_perm_not_needed">%1$d nieprzyznanych, tu niepotrzebne</string>
+    <string name="dg_d_verified" formatted="false">sprawdzona</string>
+    <string name="dg_d_not_verified" formatted="false">niesprawdzona: zostaje oryginał</string>
+    <string name="dg_d_no_source" formatted="false">nie odpowiada ani usługa SAIC, ani CarService</string>
+    <string name="dg_d_downloading">pobieranie %1$s</string>
+    <string name="dg_d_off" formatted="false">wyłączona w ustawieniach</string>
+    <string name="dg_d_not_configured" formatted="false">nieskonfigurowane w tej wersji</string>
+    <string name="dg_d_empty" formatted="false">jeszcze pusta, wypełni się podczas jazdy</string>
+    <string name="dg_d_values">%1$d wartości</string>
+    <string name="dg_d_v2l_limit">próg %1$d %%</string>
+    <string name="dg_d_read_only" formatted="false">tylko odczyt</string>
+    <string name="dg_d_manual" formatted="false">nie jest testowane automatycznie</string>
+    <string name="dg_d_plugged" formatted="false">kabel podłączony</string>
+    <string name="dg_d_restored" formatted="false">działa, przywrócone</string>
+    <string name="dg_d_no_answer" formatted="false">auto nie zmieniło wartości</string>
+    <string name="dg_d_not_restored" formatted="false">wartość nie przywrócona: sprawdź ją</string>
+    <string name="dg_b_test" formatted="false">Przetestuj polecenia</string>
+    <string name="dg_b_rerun" formatted="false">Powtórz</string>
+    <string name="dg_b_done" formatted="false">Gotowe</string>
+    <string name="dg_b_hide" formatted="false">Działaj w tle</string>
+    <string name="dg_q_test" formatted="false">Przetestować polecenia?</string>
+    <string name="dg_q_test_text" formatted="false">Gdy auto stoi na P, MG4 Energia zmienia po jednej wartości (limit, prąd, godziny, harmonogram, ogrzewanie i próg V2L), sprawdza, czy auto ją odczytuje, i od razu przywraca poprzednią. Trwa to około minuty. Start i stop ładowania oraz V2L nie są ruszane.</string>
+    <string name="dg_sum_test">Test zakończony: %1$d udanych, %2$d nieudanych, %3$d pominiętych</string>
+    <string name="dg_sum_stopped">Test niewykonany: %1$s</string>
+    <string name="dg_never" formatted="false">Nigdy nie wykonano</string>
+    <string name="dg_last">Ostatnio: %1$s</string>
+    <string name="c_err_not_available" formatted="false">W tym aucie ta wartość nie jest odczytywana: polecenie wyłączone</string>
+    <string name="c_err_test_failed" formatted="false">Test tego polecenia nie powiódł się: powtórz go w ustawieniach</string>
+    <string name="u_checking" formatted="false">Sprawdzanie…</string>
+    <string name="u_none" formatted="false">Brak opublikowanej wersji</string>
+    <string name="u_available">Dostępna: %1$s</string>
+    <string name="u_latest">Masz najnowszą wersję (%1$s)</string>
+    <string name="u_check_failed">Sprawdzanie nie powiodło się: %1$s</string>
+    <string name="u_downloading" formatted="false">Pobieranie…</string>
+    <string name="u_download_pct">Pobieranie %1$d%%</string>
+    <string name="u_bad_file" formatted="false">pobrany plik nie jest właściwy</string>
+    <string name="u_not_app" formatted="false">to nie MG4 Energia</string>
+    <string name="u_installing">Instalowanie %1$s…</string>
+    <string name="u_failed">Niepowodzenie: %1$s</string>
+    <string name="u_apk_missing" formatted="false">Nie znaleziono APK na GitHubie</string>
+    <string name="u_updated" formatted="false">Zaktualizowano</string>
+    <string name="u_install_failed">Instalacja nie powiodła się: %1$s</string>
+    <string name="u_bad_sign" formatted="false">inny podpis: nie zainstalowano</string>
+</resources>
