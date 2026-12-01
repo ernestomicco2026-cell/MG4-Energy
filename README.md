@@ -1,6 +1,6 @@
 # MG4 Energia
 
-<p align="center"><img src="docs/1-ricarica-notte.png" alt="MG4 Energia, ricarica, tema notte (dati di prova) · MG4 Energy, charging, night theme (test data)" width="100%"></p>
+<p align="center"><img src="docs/hero.png" alt="MG4 Energia per l'infotainment MG4, tema notte e giorno (dati di prova) · MG4 Energy for the MG4 infotainment, night and day theme (test data)" width="100%"></p>
 
 <p align="center">
 <b>Ricarica, programmazione, consumi e V2L per l'infotainment MG4: SWI68, SWI69, SWI132 e SWI133</b><br>
