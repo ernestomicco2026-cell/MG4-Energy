@@ -40,7 +40,7 @@ final class Autodiagnosi {
     /** Una riga della schermata: gruppo, nome (risorsa), dettaglio e esito. */
     static final class Passo {
         final int group, name;
-        volatile String detail = "";
+        volatile String detail = "", detailLog = "";
         volatile int esito = WAIT;
 
         Passo(int group, int name) {
@@ -111,6 +111,7 @@ final class Autodiagnosi {
     }
 
     /** Chiave dell'installazione: cambia a ogni installazione o aggiornamento (anche con lo stesso numero di versione). */
+    @SuppressWarnings("deprecation")   // versionCode: API 28, longVersionCode non serve (codici piccoli)
     static String installKey(Context c) {
         try {
             PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
@@ -158,42 +159,42 @@ final class Autodiagnosi {
                 // ---- sistema
                 String m = Model.get(ctx);
                 String sw = Model.software();
-                set(model, OK, Model.label(m) + (sw.isEmpty() ? "" : " · " + sw));
-                if ("non riconosciuto".equals(Model.how(ctx))) set(model, WARN, Model.label(m) + " · " + L.s(R.string.dg_d_guess));
+                set(model, OK, () -> Model.label(m) + (sw.isEmpty() ? "" : " · " + sw));
+                if ("non riconosciuto".equals(Model.how(ctx))) set(model, WARN, () -> Model.label(m) + " · " + L.s(R.string.dg_d_guess));
 
                 boolean sec = ctx.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED;
-                set(secure, sec ? OK : MISSING, sec ? "" : L.s(R.string.dg_d_not_system));
+                set(secure, sec ? OK : MISSING, () -> sec ? "" : L.s(R.string.dg_d_not_system));
 
                 boolean fixed = Guardiano.ensureEnabled(ctx);
                 boolean on = "attiva".equals(Guardiano.enabledState(ctx));
-                set(access, on ? (fixed ? FIXED : OK) : MISSING, on ? "" : L.s(R.string.dg_d_not_system));
+                set(access, on ? (fixed ? FIXED : OK) : MISSING, () -> on ? "" : L.s(R.string.dg_d_not_system));
 
                 carPermissions(ctx, perms);
 
                 boolean has = Guardiano.hasOriginal(ctx);
-                set(original, has ? WAIT : ABSENT, has ? Guardiano.originalVersion(ctx) : "");
+                set(original, has ? WAIT : ABSENT, () -> has ? Guardiano.originalVersion(ctx) : "");
 
-                if (!Store.animation(ctx)) set(anim, SKIPPED, L.s(R.string.dg_d_off));
+                if (!Store.animation(ctx)) set(anim, SKIPPED, () -> L.s(R.string.dg_d_off));
                 else {
                     String col = Store.color(ctx);
                     String from = L.f(Store.launcherColor(ctx) != null ? R.string.dg_d_color_launcher : R.string.dg_d_color_manual, col);
-                    if (ChargePack.complete(ctx, col)) set(anim, OK, from);
+                    if (ChargePack.complete(ctx, col)) set(anim, OK, () -> from);
                     else {
                         ChargePack.ensure(ctx, col, false);
-                        set(anim, FIXED, L.f(R.string.dg_d_downloading, col));
+                        set(anim, FIXED, () -> L.f(R.string.dg_d_downloading, col));
                     }
                 }
-                if (!LogSend.configured()) set(log, WARN, L.s(R.string.dg_d_not_configured));
+                if (!LogSend.configured()) set(log, WARN, () -> L.s(R.string.dg_d_not_configured));
                 for (Passo p : s) if (p.group == G_SYSTEM && p.esito != WAIT) lg.append(line(p)).append(" · ");
 
                 // ---- fonte dei dati: prima quella prevista, poi l'altra
                 String first = auto.kind(), other = Auto.SAIC.equals(first) ? Auto.CAR : Auto.SAIC;
-                set(source, WAIT, name(first));
+                set(source, WAIT, () -> name(first));
                 Stato st = waitConnected(auto, 12);
                 if (!st.connected) {
                     Store.event(ctx, "autodiagnosi: " + auto.backendName() + " non risponde, provo " + name(other));
                     auto.use(other);
-                    set(source, WAIT, name(other));
+                    set(source, WAIT, () -> name(other));
                     st = waitConnected(auto, 12);
                     if (!st.connected) {
                         auto.use(first);
@@ -202,12 +203,12 @@ final class Autodiagnosi {
                 }
                 Map<String, String> prof = new LinkedHashMap<>();
                 if (!st.connected) {
-                    set(source, MISSING, L.s(R.string.dg_d_no_source));
-                    for (Passo p : s) if (p.group == G_DATA && p.esito == WAIT) set(p, MISSING, "");
+                    set(source, MISSING, () -> L.s(R.string.dg_d_no_source));
+                    for (Passo p : s) if (p.group == G_DATA && p.esito == WAIT) set(p, MISSING, () -> "");
                     lg.append("fonte NESSUNA (").append(st.errors).append(") · ");
                 } else {
                     Store.setSource(ctx, auto.kind());
-                    set(source, auto.kind().equals(Auto.modelKind(ctx)) ? OK : FIXED, name(auto.kind()));
+                    set(source, auto.kind().equals(Auto.modelKind(ctx)) ? OK : FIXED, () -> name(auto.kind()));
                     // tre letture a un secondo l'una dall'altra: vale la migliore di ogni dato
                     Stato[] r = new Stato[3];
                     r[0] = st;
@@ -224,8 +225,8 @@ final class Autodiagnosi {
                         && ctrl.esito == OK && (gear.esito == OK || speed.esito == OK);
                 String orig = Guardiano.originalVersion(ctx);
                 if (passed && has) Store.addVerified(ctx, orig);
-                if (has) set(original, passed ? OK : WARN, orig + " · " + L.s(passed ? R.string.dg_d_verified : R.string.dg_d_not_verified));
-                String when = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ITALY).format(new Date());
+                if (has) set(original, passed ? OK : WARN, () -> orig + " · " + L.s(passed ? R.string.dg_d_verified : R.string.dg_d_not_verified));
+                String when = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date());
                 Store.setVerifyResult(ctx, (passed ? "riuscita" : "non riuscita") + " il " + when + " · originale " + orig);
                 lg.append("originale ").append(orig).append(" · verifica ").append(passed ? "RIUSCITA" : "non riuscita")
                         .append(" · ").append(auto.backendName());
@@ -241,9 +242,9 @@ final class Autodiagnosi {
             changed();
             // per ultimo l'invio dei log: dice anche se il ponte risponde
             if (LogSend.configured()) {
-                set(log, WAIT, "");
+                set(log, WAIT, () -> "");
                 LogSend.send(ctx, "autodiagnosi", res -> {
-                    set(log, "ok".equals(res) ? OK : WARN, "ok".equals(res) ? "" : res);
+                    set(log, "ok".equals(res) ? OK : WARN, () -> "ok".equals(res) ? "" : res);
                     Store.event(ctx, "autodiagnosi · log " + res);
                 });
             }
@@ -256,8 +257,14 @@ final class Autodiagnosi {
         return p;
     }
 
-    private static void set(Passo p, int esito, String detail) {
-        p.detail = detail == null ? "" : detail;
+    /**
+     * Esito di una riga. Il dettaglio si scrive due volte: nella lingua dello schermo e in italiano per il log
+     * (i log sono sempre in italiano, qualunque sia la lingua dell'auto).
+     */
+    private static void set(Passo p, int esito, L.Txt detail) {
+        String[] t = L.both(detail);
+        p.detail = t[0];
+        p.detailLog = t[1];
         p.esito = esito;
         changed();
     }
@@ -268,7 +275,7 @@ final class Autodiagnosi {
 
     private static String line(Passo p) {
         String[] e = {"…", "ok", "sistemato", "MANCA", "assente", "da guardare", "saltato", "NON riuscito"};
-        return L.s(p.name) + " " + e[p.esito] + (p.detail.isEmpty() ? "" : " (" + p.detail + ")");
+        return L.it(p.name) + " " + e[p.esito] + (p.detailLog.isEmpty() ? "" : " (" + p.detailLog + ")");
     }
 
     private static Stato waitConnected(Auto auto, int seconds) {
@@ -306,13 +313,14 @@ final class Autodiagnosi {
                 }
             }
         } catch (Throwable e) {
-            set(p, WARN, e.getClass().getSimpleName());
+            set(p, WARN, () -> e.getClass().getSimpleName());
             return;
         }
         // con il servizio SAIC (SWI68/SWI133) i permessi del CarService non servono per i dati: solo un'annotazione
-        if (missing > 0 && Auto.SAIC.equals(Auto.modelKind(ctx))) set(p, OK, L.f(R.string.dg_d_perm_not_needed, missing));
-        else if (missing > 0) set(p, WARN, L.f(R.string.dg_d_perm_missing, missing));
-        else set(p, granted > 0 ? FIXED : OK, "");
+        final int miss = missing;
+        if (missing > 0 && Auto.SAIC.equals(Auto.modelKind(ctx))) set(p, OK, () -> L.f(R.string.dg_d_perm_not_needed, miss));
+        else if (missing > 0) set(p, WARN, () -> L.f(R.string.dg_d_perm_missing, miss));
+        else set(p, granted > 0 ? FIXED : OK, () -> "");
     }
 
     /** Valuta i dati letti (vale il migliore delle tre letture) e prepara il profilo. */
@@ -321,50 +329,54 @@ final class Autodiagnosi {
                              Passo hist, Passo out, Passo speed, Passo gear, Passo power) {
         Stato b = r[r.length - 1];
         Stato st = best(r, x -> x.status >= 0 && x.status <= 16);
-        read(prof, Profilo.F_STATUS, status, st != null, st == null ? "" : EnergiaView.statusText(st.status));
+        read(prof, Profilo.F_STATUS, status, st != null, () -> st == null ? "" : EnergiaView.statusText(st.status));
         Stato so = best(r, x -> !Float.isNaN(x.soc));
-        read(prof, Profilo.F_SOC, soc, so != null, so == null ? "" : String.format(L.locale(), "%.0f %%", so.soc));
+        read(prof, Profilo.F_SOC, soc, so != null, () -> so == null ? "" : String.format(L.locale(), "%.0f %%", so.soc));
         Stato li = best(r, x -> x.limitCode >= 1 && x.limitCode <= 7);
-        read(prof, Profilo.F_LIMIT, limit, li != null, li == null ? "" : Stato.limitPercent(li.limitCode) + " %"
+        read(prof, Profilo.F_LIMIT, limit, li != null, () -> li == null ? "" : Stato.limitPercent(li.limitCode) + " %"
                 + (Boolean.FALSE.equals(li.limitSettable) ? " · " + L.s(R.string.dg_d_read_only) : ""));
         Stato cu = best(r, x -> x.currentCode >= 0 && x.currentCode <= 4);
-        String[] amp = {"0", "6 A", "8 A", "16 A", L.s(R.string.r_current_max)};
-        read(prof, Profilo.F_CURRENT, current, cu != null, cu == null ? "" : amp[cu.currentCode]);
+        read(prof, Profilo.F_CURRENT, current, cu != null, () -> cu == null ? ""
+                : new String[]{"0", "6 A", "8 A", "16 A", L.s(R.string.r_current_max)}[cu.currentCode]);
         Stato ct = best(r, x -> x.ctrl >= 0);
-        read(prof, Profilo.F_CTRL, ctrl, ct != null, "");
+        read(prof, Profilo.F_CTRL, ctrl, ct != null, () -> "");
         Stato sc = best(r, x -> x.resCtrl >= 0 && x.resStH >= 0 && x.resStM >= 0 && x.resSpH >= 0 && x.resSpM >= 0);
-        read(prof, Profilo.F_SCHED, sched, sc != null, sc == null ? "" : L.s(sc.resCtrl == 1 || sc.resCtrl == 3 ? R.string.h_on : R.string.h_off)
+        read(prof, Profilo.F_SCHED, sched, sc != null, () -> sc == null ? "" : L.s(sc.resCtrl == 1 || sc.resCtrl == 3 ? R.string.h_on : R.string.h_off)
                 + String.format(Locale.ROOT, " · %02d:%02d-%02d:%02d", sc.resStH, sc.resStM, sc.resSpH, sc.resSpM));
         Stato pi = best(r, x -> x.resPile == 1 || x.resPile == 2);
-        read(prof, Profilo.F_PILE, pile, pi != null, pi == null ? "" : L.s(pi.resPile == 2 ? R.string.p_mg : R.string.p_all)
+        read(prof, Profilo.F_PILE, pile, pi != null, () -> pi == null ? "" : L.s(pi.resPile == 2 ? R.string.p_mg : R.string.p_all)
                 + " · " + L.s(R.string.dg_d_read_only));
         Stato he = best(r, x -> x.heat == 0 || x.heat == 1);
-        read(prof, Profilo.F_HEAT, heat, he != null, he == null ? "" : L.s(he.heat == 0 ? R.string.h_on : R.string.h_off));
+        read(prof, Profilo.F_HEAT, heat, he != null, () -> he == null ? "" : L.s(he.heat == 0 ? R.string.h_on : R.string.h_off));
         // V2L: la configurazione dell'auto (SWI69/SWI132) dice se c'è; altrimenti vale la lettura
         boolean noV2l = false;
         for (Stato x : r) if (Boolean.FALSE.equals(x.v2lPresent)) noV2l = true;
         Stato vv = best(r, x -> x.v2x >= 0 && x.v2xLimitCode >= 1 && x.v2xLimitCode <= 7);
         if (noV2l) {
-            set(v2l, ABSENT, "");
+            set(v2l, ABSENT, () -> "");
             prof.put(Profilo.F_V2L, Profilo.ASSENTE);
         } else {
-            read(prof, Profilo.F_V2L, v2l, vv != null, vv == null ? "" : L.f(R.string.dg_d_v2l_limit, Stato.v2xPercent(vv.v2xLimitCode)));
+            read(prof, Profilo.F_V2L, v2l, vv != null, () -> vv == null ? "" : L.f(R.string.dg_d_v2l_limit, Stato.v2xPercent(vv.v2xLimitCode)));
         }
         Stato co = best(r, x -> !Float.isNaN(x.totStart) || !Float.isNaN(x.totCharge));
-        read(prof, Profilo.F_CONS, cons, co != null, co == null ? "" : String.format(L.locale(), "%.1f kWh",
+        read(prof, Profilo.F_CONS, cons, co != null, () -> co == null ? "" : String.format(L.locale(), "%.1f kWh",
                 Float.isNaN(co.totStart) ? co.totCharge : co.totStart));
         // storico: vuoto non è un errore (si riempie guidando)
         int n = b.history == null ? 0 : b.history.length;
-        set(hist, n > 0 ? OK : WARN, n > 0 ? L.f(R.string.dg_d_values, n) : L.s(R.string.dg_d_empty));
+        set(hist, n > 0 ? OK : WARN, () -> n > 0 ? L.f(R.string.dg_d_values, n) : L.s(R.string.dg_d_empty));
         prof.put(Profilo.F_HIST, n > 0 ? Profilo.OK : Profilo.MANCA);
         Stato ou = best(r, x -> !Float.isNaN(x.outside));
-        read(prof, Profilo.F_OUT, out, ou != null, ou == null ? "" : String.format(L.locale(), "%.0f °C", ou.outside));
+        read(prof, Profilo.F_OUT, out, ou != null, () -> ou == null ? "" : String.format(L.locale(), "%.0f °C", ou.outside));
         Stato sp = best(r, x -> !Float.isNaN(x.speedKmh));
-        read(prof, Profilo.F_SPEED, speed, sp != null, sp == null ? "" : String.format(L.locale(), "%.0f km/h", sp.speedKmh));
+        read(prof, Profilo.F_SPEED, speed, sp != null, () -> sp == null ? "" : String.format(L.locale(), "%.0f km/h", sp.speedKmh));
         Stato ge = best(r, x -> x.gearKnown);
-        read(prof, Profilo.F_GEAR, gear, ge != null, ge == null ? "" : ge.parked ? "P" : "≠ P");
+        read(prof, Profilo.F_GEAR, gear, ge != null, () -> ge == null ? "" : ge.parked ? "P" : "≠ P");
         Stato po = best(r, x -> x.canCommand != null);
-        read(prof, Profilo.F_POWER, power, po != null, "");
+        if (po != null) read(prof, Profilo.F_POWER, power, true, () -> "");
+        else {   // nessuna fonte dell'accensione (alcune SWI69): non è un errore e non blocca i comandi
+            set(power, ABSENT, () -> L.s(R.string.dg_d_not_available));
+            prof.put(Profilo.F_POWER, Profilo.ASSENTE);
+        }
         if (!b.errors.isEmpty()) Store.event(ctx, "autodiagnosi: letture non riuscite " + b.errors);
     }
 
@@ -378,8 +390,8 @@ final class Autodiagnosi {
         return null;
     }
 
-    private static void read(Map<String, String> prof, String key, Passo p, boolean ok, String detail) {
-        set(p, ok ? OK : MISSING, ok ? detail : "");
+    private static void read(Map<String, String> prof, String key, Passo p, boolean ok, L.Txt detail) {
+        set(p, ok ? OK : MISSING, ok ? detail : () -> "");
         prof.put(key, ok ? Profilo.OK : Profilo.MANCA);
     }
 
@@ -405,25 +417,25 @@ final class Autodiagnosi {
         auto.start();
         auto.work().post(() -> {
             Map<String, String> prof = new LinkedHashMap<>();
-            String stopped = null;
+            L.Txt stopped = null;
             try {
-                set(charge, SKIPPED, L.s(R.string.dg_d_manual));
-                set(v2l, SKIPPED, L.s(R.string.dg_d_manual));
+                set(charge, SKIPPED, () -> L.s(R.string.dg_d_manual));
+                set(v2l, SKIPPED, () -> L.s(R.string.dg_d_manual));
                 Stato s = auto.readNow();
                 int why = Comandi.checkCar(s, Cmd.SCHEDULE, 1, 0);
-                if (why != 0) throw new Stop(L.s(why));
+                if (why != 0) throw new Stop(why);
 
                 // limite di ricarica: un passo su o giù
                 s = fresh(auto);
-                if (Boolean.FALSE.equals(s.limitSettable)) set(limit, SKIPPED, L.s(R.string.dg_d_read_only));
-                else if (s.limitCode < 1 || s.limitCode > 7) set(limit, SKIPPED, L.s(R.string.s_no));
+                if (Boolean.FALSE.equals(s.limitSettable)) set(limit, SKIPPED, () -> L.s(R.string.dg_d_read_only));
+                else if (s.limitCode < 1 || s.limitCode > 7) set(limit, SKIPPED, () -> L.s(R.string.s_no));
                 else {
                     int o = s.limitCode;
                     probe(ctx, auto, limit, prof, Cmd.LIMIT, o < 7 ? o + 1 : o - 1, 0, o, 0);
                 }
                 // corrente AC
                 s = fresh(auto);
-                if (s.currentCode < 1 || s.currentCode > 4) set(current, SKIPPED, L.s(R.string.s_no));
+                if (s.currentCode < 1 || s.currentCode > 4) set(current, SKIPPED, () -> L.s(R.string.s_no));
                 else {
                     int o = s.currentCode;
                     probe(ctx, auto, current, prof, Cmd.CURRENT, o < 4 ? o + 1 : o - 1, 0, o, 0);
@@ -434,23 +446,23 @@ final class Autodiagnosi {
                 s = fresh(auto);
                 boolean schedOn = s.resCtrl == 1 || s.resCtrl == 3;
                 if (s.resStH < 0 || s.resStM < 0 || s.resSpH < 0 || s.resSpM < 0 || s.resCtrl < 0 || s.resCtrl > 3) {
-                    set(start, SKIPPED, L.s(R.string.s_no));
-                    set(stop, SKIPPED, L.s(R.string.s_no));
+                    set(start, SKIPPED, () -> L.s(R.string.s_no));
+                    set(stop, SKIPPED, () -> L.s(R.string.s_no));
                 } else if (!schedOn && (s.plugged() || s.discharging())) {
-                    set(start, SKIPPED, L.s(R.string.dg_d_plugged));
-                    set(stop, SKIPPED, L.s(R.string.dg_d_plugged));
+                    set(start, SKIPPED, () -> L.s(R.string.dg_d_plugged));
+                    set(stop, SKIPPED, () -> L.s(R.string.dg_d_plugged));
                 } else {
                     int before = s.resCtrl == 0 ? 2 : s.resCtrl;
                     boolean turnedOn = false;
                     if (!schedOn) {
-                        set(start, WAIT, L.s(R.string.dg_d_sched_on));
+                        set(start, WAIT, () -> L.s(R.string.dg_d_sched_on));
                         turnedOn = sendAndCheck(ctx, auto, Cmd.SCHEDULE, 1, 0);
                     }
                     if (!schedOn && !turnedOn) {
-                        set(start, FAILED, L.s(R.string.dg_d_sched_failed));
-                        set(stop, FAILED, L.s(R.string.dg_d_sched_failed));
-                        prof.put(Profilo.cmdKey(Cmd.SCHEDULE_START), Profilo.NO);
-                        prof.put(Profilo.cmdKey(Cmd.SCHEDULE_STOP), Profilo.NO);
+                        set(start, FAILED, () -> L.s(R.string.dg_d_sched_failed));
+                        set(stop, FAILED, () -> L.s(R.string.dg_d_sched_failed));
+                        Profilo.testResult(ctx, prof, Cmd.SCHEDULE_START, false);
+                        Profilo.testResult(ctx, prof, Cmd.SCHEDULE_STOP, false);
                     } else {
                         try {
                             s = fresh(auto);
@@ -473,32 +485,33 @@ final class Autodiagnosi {
                 }
                 // programmazione accesa/spenta: solo senza cavo (con il cavo potrebbe fermare o far partire la ricarica)
                 s = fresh(auto);
-                if (s.plugged() || s.discharging()) set(sched, SKIPPED, L.s(R.string.dg_d_plugged));
-                else if (s.resCtrl < 0 || s.resCtrl > 3) set(sched, SKIPPED, L.s(R.string.s_no));
+                if (s.plugged() || s.discharging()) set(sched, SKIPPED, () -> L.s(R.string.dg_d_plugged));
+                else if (s.resCtrl < 0 || s.resCtrl > 3) set(sched, SKIPPED, () -> L.s(R.string.s_no));
                 else {
                     int o = s.resCtrl == 0 ? 2 : s.resCtrl;
                     probe(ctx, auto, sched, prof, Cmd.SCHEDULE, o == 1 ? 2 : 1, 0, o, 0);
                 }
                 // riscaldamento della batteria: lettura 0 = acceso; scrittura 1 accende, 2 spegne
                 s = fresh(auto);
-                if (s.heat != 0 && s.heat != 1) set(heat, SKIPPED, L.s(R.string.s_no));
+                if (s.heat != 0 && s.heat != 1) set(heat, SKIPPED, () -> L.s(R.string.s_no));
                 else {
                     boolean wasOn = s.heat == 0;
                     probe(ctx, auto, heat, prof, Cmd.HEAT, wasOn ? 2 : 1, 0, wasOn ? 1 : 2, 0);
                 }
                 // soglia V2L
                 s = fresh(auto);
-                if (Boolean.FALSE.equals(s.v2lPresent) || Profilo.missing(ctx, Profilo.F_V2L)) set(v2lLimit, SKIPPED, L.s(R.string.s_absent));
-                else if (s.v2xLimitCode < 1 || s.v2xLimitCode > 7) set(v2lLimit, SKIPPED, L.s(R.string.s_no));
+                if (Boolean.FALSE.equals(s.v2lPresent) || Profilo.missing(ctx, Profilo.F_V2L)) set(v2lLimit, SKIPPED, () -> L.s(R.string.s_absent));
+                else if (s.v2xLimitCode < 1 || s.v2xLimitCode > 7) set(v2lLimit, SKIPPED, () -> L.s(R.string.s_no));
                 else {
                     int o = s.v2xLimitCode;
                     probe(ctx, auto, v2lLimit, prof, Cmd.V2L_LIMIT, o < 7 ? o + 1 : o - 1, 0, o, 0);
                 }
             } catch (Stop e) {
-                stopped = e.getMessage();
+                stopped = () -> L.s(e.why);
                 for (Passo p : t) if (p.esito == WAIT) set(p, SKIPPED, stopped);
             } catch (Throwable e) {
-                stopped = e.getClass().getSimpleName();
+                String err = e.getClass().getSimpleName();
+                stopped = () -> err;
                 for (Passo p : t) if (p.esito == WAIT) set(p, SKIPPED, stopped);
                 Store.event(ctx, "prova dei comandi: errore " + e);
             }
@@ -511,7 +524,7 @@ final class Autodiagnosi {
                 lg.append(line(p)).append(" · ");
             }
             Profilo.putAll(ctx, prof);
-            testSummary = stopped != null && ok + bad == 0 ? L.f(R.string.dg_sum_stopped, stopped)
+            testSummary = stopped != null && ok + bad == 0 ? L.f(R.string.dg_sum_stopped, stopped.get())
                     : L.f(R.string.dg_sum_test, ok, bad, skip);
             lg.append(ok).append(" riusciti, ").append(bad).append(" non riusciti, ").append(skip).append(" saltati");
             Store.event(ctx, lg.toString());
@@ -525,8 +538,12 @@ final class Autodiagnosi {
     private static final class Stop extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
-        Stop(String m) {
-            super(m);
+        /** Motivo (risorsa): si scrive nella lingua dello schermo e in italiano nel log. */
+        final int why;
+
+        Stop(int why) {
+            super("stop " + why);
+            this.why = why;
         }
     }
 
@@ -534,7 +551,7 @@ final class Autodiagnosi {
     private static Stato fresh(Auto auto) {
         Stato s = auto.readNow();
         int why = Comandi.checkCar(s, Cmd.SCHEDULE, 1, 0);
-        if (why != 0) throw new Stop(L.s(why));
+        if (why != 0) throw new Stop(why);
         return s;
     }
 
@@ -546,15 +563,15 @@ final class Autodiagnosi {
     }
 
     /**
-     * Manda il valore di prova, controlla la rilettura e rimette quello di prima (fino a 3 tentativi). Se nel frattempo
+     * Manda il valore di prova, controlla la rilettura e rimette quello di prima (fino a 2 tentativi, ognuno con una seconda spedizione). Se nel frattempo
      * l'auto si muove non si manda più niente, nemmeno il ripristino: la riga e il log dicono cosa è rimasto cambiato.
      */
     private static void probe(Context ctx, Auto auto, Passo p, Map<String, String> prof, Cmd cmd, int a, int b, int oa, int ob) {
-        set(p, WAIT, "");
+        set(p, WAIT, () -> "");
         boolean ok = false, back = false;
         try {
             ok = sendAndCheck(ctx, auto, cmd, a, b);
-            for (int k = 0; k < 3 && !back; k++) {
+            for (int k = 0; k < 2 && !back; k++) {   // ogni tentativo rilegge 7 s e manda al massimo due volte
                 if (Comandi.expected(auto.readNow(), cmd, oa, ob)) {
                     back = true;   // è già com'era (comando non arrivato o già rimesso)
                     break;
@@ -563,16 +580,16 @@ final class Autodiagnosi {
             }
         } catch (Stop e) {
             boolean same = Comandi.expected(auto.readNow(), cmd, oa, ob);
-            set(p, FAILED, same ? e.getMessage() : L.s(R.string.dg_d_not_restored));
-            prof.put(Profilo.cmdKey(cmd), Profilo.NO);
+            set(p, FAILED, () -> L.s(same ? e.why : R.string.dg_d_not_restored));
+            Profilo.testResult(ctx, prof, cmd, false);
             if (!same) Store.event(ctx, "ATTENZIONE prova " + cmd + " interrotta: valore di prima NON rimesso, "
                     + Comandi.value(auto.readNow(), cmd));
             throw e;
         }
-        if (ok && back) set(p, OK, L.s(R.string.dg_d_restored));
-        else if (!back) set(p, FAILED, L.s(R.string.dg_d_not_restored));
-        else set(p, FAILED, L.s(R.string.dg_d_no_answer));
-        prof.put(Profilo.cmdKey(cmd), ok && back ? Profilo.OK : Profilo.NO);
+        if (ok && back) set(p, OK, () -> L.s(R.string.dg_d_restored));
+        else if (!back) set(p, FAILED, () -> L.s(R.string.dg_d_not_restored));
+        else set(p, FAILED, () -> L.s(R.string.dg_d_no_answer));
+        Profilo.testResult(ctx, prof, cmd, ok && back);
         if (!back) Store.event(ctx, "ATTENZIONE prova " + cmd + ": valore di prima (" + oa + (cmd == Cmd.SCHEDULE_START
                 || cmd == Cmd.SCHEDULE_STOP ? ":" + ob : "") + ") NON rimesso, " + Comandi.value(auto.readNow(), cmd));
     }
@@ -580,21 +597,40 @@ final class Autodiagnosi {
     private static boolean sendAndCheck(Context ctx, Auto auto, Cmd cmd, int a, int b) {
         Stato before = auto.readNow();
         int why = Comandi.checkCar(before, Cmd.SCHEDULE, 1, 0);   // ogni invio: auto ferma in P e accesa
-        if (why != 0) throw new Stop(L.s(why));
+        if (why != 0) throw new Stop(why);
         String err = auto.backend().send(cmd, a, b);
         if (err != null) {
             Store.event(ctx, "prova " + cmd + " " + a + ":" + b + " · invio non riuscito: " + err);
             return false;
         }
-        Stato after = before;
-        boolean ok = false;
-        for (int k = 0; k < 5 && !ok; k++) {
-            SystemClock.sleep(1000);
-            after = auto.readNow();
-            ok = Comandi.expected(after, cmd, a, b);
+        Stato after = waitValue(auto, cmd, a, b);
+        boolean ok = Comandi.expected(after, cmd, a, b);
+        if (!ok) {
+            // a volte l'auto risponde tardi (prova SWI68 del 30/11): si rilegge ancora e si manda una seconda volta
+            Store.event(ctx, "prova " + cmd + " " + a + (b != 0 ? ":" + b : "") + " · nessuna risposta in 7 s ("
+                    + Comandi.value(after, cmd) + "), la mando una seconda volta");
+            why = Comandi.checkCar(auto.readNow(), Cmd.SCHEDULE, 1, 0);
+            if (why != 0) throw new Stop(why);
+            err = auto.backend().send(cmd, a, b);
+            if (err == null) {
+                after = waitValue(auto, cmd, a, b);
+                ok = Comandi.expected(after, cmd, a, b);
+            }
         }
         Store.event(ctx, "prova " + cmd + " " + a + (b != 0 ? ":" + b : "") + " · prima " + Comandi.value(before, cmd)
                 + " · riletto " + Comandi.value(after, cmd) + " · " + (ok ? "ok" : "NON riuscito"));
         return ok;
+    }
+
+    /** Rilettura fino a 5 s, poi ancora una dopo altri 2 s. */
+    private static Stato waitValue(Auto auto, Cmd cmd, int a, int b) {
+        Stato after = auto.readNow();
+        for (int k = 0; k < 5; k++) {
+            SystemClock.sleep(1000);
+            after = auto.readNow();
+            if (Comandi.expected(after, cmd, a, b)) return after;
+        }
+        SystemClock.sleep(2000);
+        return auto.readNow();
     }
 }

@@ -1,7 +1,7 @@
 {
-  "version": "0.1.5",
-  "apk": "releases/MG4Energia-0.1.5.apk",
-  "size": 238894,
-  "sha256": "f5a1f091cddf0341a3e3e9f0027678508aef2de5ad67a1d8c0db0a5e4e9a31cf",
-  "notes": "Impostazioni come il launcher MG4; prova dei comandi automatica dopo ogni aggiornamento (ad auto ferma in P e senza cavo, annullabile)."
+  "version": "0.1.6",
+  "apk": "releases/MG4Energia-0.1.6.apk",
+  "size": 247086,
+  "sha256": "5bdd241065b4f2e63704fa9e7973c4b49c287a8514c7a19d9d89c680d8deffa4",
+  "notes": "Correzioni: accensione sulle SWI69, prova dei comandi più paziente (un comando si spegne solo dopo due prove fallite), log sempre in italiano, errori degli aggiornamenti una volta al giorno."
 }

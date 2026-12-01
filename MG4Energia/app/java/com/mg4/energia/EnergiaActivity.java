@@ -51,7 +51,8 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
         } catch (Throwable ignored) {
         }
         handle(getIntent());
-        if (!Autodiagnosi.firstRun(this)) Guardiano.ensureEnabled(this);   // al primo avvio lo fa l'autodiagnosi
+        if (!Autodiagnosi.firstRun(this)) Guardiano.ensureEnabled(this);
+        Profilo.migrate(this);   // 0.1.6: un solo fallimento non spegne più un comando   // al primo avvio lo fa l'autodiagnosi
         Tema.start(this);
         Tema.listener = () -> {
             if (view != null) view.setDay(Tema.isDay(this));

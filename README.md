@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.5.apk"><img alt="Scarica / Download 0.1.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.6.apk"><img alt="Scarica / Download 0.1.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.5, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.5, first test**:
+> Versione **0.1.6, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.6, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -140,7 +140,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.5.apk
+adb install -r -f MG4Energia-0.1.6.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -177,6 +177,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.6
+- Correzioni: aggiornamenti con una sola riga di errore al giorno nel log; accensione letta anche sulle SWI69 (o «non disponibile» senza errore); prova dei comandi più paziente (rilettura e seconda spedizione), e un comando si spegne solo dopo due prove fallite; log sempre in italiano.
 
 #### 0.1.5
 - Impostazioni rifatte come quelle del launcher MG4: menu a sinistra con Ricarica, App originale, Controlli, Aspetto e lingua, Sistema e la versione in fondo; voci in riquadri, interruttori a destra, scelte come bottoni; lingua scelta con un tocco; Disinstalla in fondo a Sistema.
@@ -268,7 +271,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.5.apk
+adb install -r -f MG4Energia-0.1.6.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -306,6 +309,9 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.6
+- Fixes: updates write a single error line a day in the log; ignition read on SWI69 too (or «not available» without errors); more patient command test (re-read and second send), a command is turned off only after two failed tests; logs always in Italian.
 
 #### 0.1.5
 - Settings redone like the MG4 launcher ones: side menu with Charging, Original app, Checks, Look and language, System and the version at the bottom; items in boxes, switches on the right, choices as buttons; language picked with one tap; Uninstall at the bottom of System.

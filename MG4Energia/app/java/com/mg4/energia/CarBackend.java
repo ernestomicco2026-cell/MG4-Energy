@@ -40,7 +40,7 @@ final class CarBackend implements Backend {
     // servizio stato auto SAIC (caradapter)
     private static final String ADAPTER_PKG = "com.saicmotor.caradapter", ADAPTER_ACTION = "com.saicmotor.caradapter.CarAdapterService";
     private static final String ADAPTER_HUB = "com.saicmotor.carapi.ICarAdapterService", STATE = "com.saicmotor.carapi.carstate.ICarStateService";
-    private static final int HUB_QUERY_CLIENT = 1, BIND_STATE = 11, ST_READY = 3, ST_GEAR = 5, GEAR_P = 1;
+    private static final int HUB_QUERY_CLIENT = 1, BIND_STATE = 11, ST_READY = 3, ST_GEAR = 5, ST_IS_READY = 8, GEAR_P = 1;
 
     private final Context ctx;
     private volatile Object car, bms, aad, info, hvac, sensor, prop;
@@ -84,6 +84,8 @@ final class CarBackend implements Backend {
                 @Override
                 public void onServiceConnected(ComponentName n, IBinder b) {
                     unsupported.clear();
+                    ignitionSource = IGN_UNKNOWN;   // dopo un nuovo collegamento si riprova da capo
+                    ignitionMisses = 0;
                     bms = manager("bms");
                     aad = manager("advanced_assisted_driving");
                     info = manager("info");
@@ -260,17 +262,78 @@ final class CarBackend implements Backend {
         }
     }
 
+    /**
+     * Stato di accensione (2 = quadro acceso, come EvCharge). Sulle SWI69 il sensore 289412477 a volte lancia
+     * un'eccezione (log del 30/11: InvocationTargetException): si prova allora la stessa proprietà dal CarPropertyManager,
+     * poi READY del caradapter (che dice solo "acceso", mai "spento"). Se nessuna fonte risponde l'accensione resta
+     * "non disponibile" (canCommand null): non è un errore e non blocca i comandi. La causa si scrive una volta nel log.
+     */
     private void readIgnition(Stato s) {
+        if (ignitionSource == IGN_NONE) return;
+        String why = null;
         Object m = sensor;
-        if (m == null) return;
-        try {
-            Object ev = m.getClass().getMethod("getLatestSensorEvent", int.class).invoke(m, SENSOR_IGNITION);
-            if (ev == null) return;
-            int[] iv = (int[]) ev.getClass().getField("intValues").get(ev);
-            if (iv != null && iv.length > 0) s.canCommand = iv[0] == 2;
-        } catch (Throwable e) {
-            s.errors.put("accensione", e.getClass().getSimpleName());
+        if (m != null && (ignitionSource == IGN_UNKNOWN || ignitionSource == IGN_SENSOR)) {
+            try {
+                Object ev = m.getClass().getMethod("getLatestSensorEvent", int.class).invoke(m, SENSOR_IGNITION);
+                if (ev != null) {
+                    int[] iv = (int[]) ev.getClass().getField("intValues").get(ev);
+                    if (iv != null && iv.length > 0) {
+                        s.canCommand = iv[0] == 2;
+                        ignitionFound(IGN_SENSOR, "sensore " + SENSOR_IGNITION);
+                        return;
+                    }
+                }
+            } catch (Throwable e) {
+                why = "sensore: " + cause(e);
+            }
         }
+        Object p = prop;
+        if (p != null && (ignitionSource == IGN_UNKNOWN || ignitionSource == IGN_PROPERTY)) {
+            try {
+                Object v = p.getClass().getMethod("getIntProperty", int.class, int.class).invoke(p, SENSOR_IGNITION, 0);
+                if (v instanceof Integer) {
+                    s.canCommand = (Integer) v == 2;
+                    ignitionFound(IGN_PROPERTY, "proprietà " + SENSOR_IGNITION);
+                    return;
+                }
+            } catch (Throwable e) {
+                why = (why == null ? "" : why + " · ") + "proprietà: " + cause(e);
+            }
+        }
+        if (ignitionSource == IGN_UNKNOWN || ignitionSource == IGN_READY) {
+            try {
+                IBinder st = carState;
+                if (st != null && st.isBinderAlive()) {
+                    Boolean ready = Rpc.call(st, STATE, ST_IS_READY, Rpc.NONE, q -> q.readInt() != 0);
+                    if (ready != null) {
+                        if (ready) s.canCommand = true;   // READY = acceso; non READY non vuol dire spento
+                        ignitionFound(IGN_READY, "READY del caradapter");
+                        return;
+                    }
+                }
+            } catch (Throwable e) {
+                why = (why == null ? "" : why + " · ") + "READY: " + cause(e);
+            }
+        }
+        if (ignitionSource == IGN_UNKNOWN && ++ignitionMisses >= 3) {   // tre giri senza nessuna fonte
+            ignitionSource = IGN_NONE;
+            Store.event(ctx, "accensione: non disponibile su questo software (" + (why == null ? "nessuna risposta" : why) + ")");
+        }
+    }
+
+    private static final int IGN_UNKNOWN = 0, IGN_SENSOR = 1, IGN_PROPERTY = 2, IGN_READY = 3, IGN_NONE = 4;
+    private volatile int ignitionSource = IGN_UNKNOWN;
+    private volatile int ignitionMisses;
+
+    private void ignitionFound(int src, String what) {
+        if (ignitionSource == src) return;
+        ignitionSource = src;
+        Store.event(ctx, "accensione: letta da " + what);
+    }
+
+    private static String cause(Throwable e) {
+        Throwable c = e.getCause() != null ? e.getCause() : e;
+        return c.getClass().getSimpleName() + (c.getMessage() == null ? "" : " " + c.getMessage());
     }
 
     private void readSpeed(Stato s) {

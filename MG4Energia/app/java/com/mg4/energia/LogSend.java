@@ -58,8 +58,8 @@ public final class LogSend {
             String r;
             if (!configured()) r = "invio log non configurato in questa versione";
             else {
-                String day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
-                String time = new SimpleDateFormat("HH-mm-ss", Locale.ROOT).format(new Date());
+                String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                String time = new SimpleDateFormat("HH-mm-ss", Locale.US).format(new Date());
                 String path = "ENERGIA-" + Model.get(ctx) + "/" + Store.installId(ctx) + "/" + day + "/" + time + "-" + why + ".txt";
                 byte[] data;
                 try {

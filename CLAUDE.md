@@ -11,7 +11,8 @@
   la fonte che risponde e salva in `Profilo.java` cosa si legge), prova dei comandi ad auto ferma (ogni valore cambiato
   viene rimesso com'era). La prova parte da sola una volta per installazione (scelta di Ernesto del 28/11): schermata
   aperta, autodiagnosi riuscita, auto accesa, ferma in P e senza cavo, 5 secondi con «Annulla»; si spegne in
-  Impostazioni → Controlli. Avvio e stop di ricarica e V2L non si provano mai da soli. Quello che il profilo segna come mancante o non riuscito resta spento.
+  Impostazioni → Controlli. Avvio e stop di ricarica e V2L non si provano mai da soli. Quello che il profilo segna come mancante resta spento; un comando si spegne solo
+  dopo 2 prove fallite di fila ("no1" = una volta, "no" = spento).
 - Sostituisce l'app Energia originale **solo se l'autodiagnosi ha letto i dati principali** sulla versione
   dell'originale di quell'auto (`Guardiano.java`). Se no resta l'originale.
 - In `releases/latest.json` i campi stanno alla radice, come i launcher: `version`, `apk`, `size`, `sha256`, `notes`.
@@ -36,6 +37,8 @@
 - I log passano dal ponte Cloudflare (come MG4 Launcher 1.0.7): chiave del ponte in `tools/log-token.txt` (o
   `MG4_LOG_TOKEN`), indirizzo in `tools/log-relay.txt` (o `MG4_LOG_RELAY`). Mai un token GitHub nell'APK.
 - Nei log nessun dato personale: niente telaio, posizione, indirizzi o contatti.
+- Log sempre in italiano, qualunque sia la lingua dello schermo: per i testi delle risorse `L.it()` o `L.both()`.
+- Date nei log e nei percorsi con `Locale.US`. Errori che si ripetono (es. aggiornamenti 404): una riga al giorno.
 
 ## Comandi all'auto
 - Nessun comando mentre si viaggia. Ogni comando dato a mano: conferma, ricontrollo dello stato subito prima dell'invio (ferma in

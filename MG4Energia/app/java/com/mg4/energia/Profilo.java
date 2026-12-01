@@ -15,6 +15,8 @@ import java.util.Map;
  */
 final class Profilo {
     static final String OK = "ok", MANCA = "manca", ASSENTE = "assente", NO = "no";
+    /** Prova del comando non riuscita una volta sola: il comando resta acceso (serve un secondo fallimento per spegnerlo). */
+    static final String NO_ONCE = "no1";
 
     // dati letti
     static final String F_STATUS = "stato", F_SOC = "soc", F_LIMIT = "limite", F_CURRENT = "corrente", F_CTRL = "avvio",
@@ -65,11 +67,41 @@ final class Profilo {
         return MANCA.equals(v) || ASSENTE.equals(v);
     }
 
+    /**
+     * 0.1.6: fino alla 0.1.5 un solo fallimento spegneva il comando ("no"). Una volta sola, dopo l'aggiornamento, i "no"
+     * vecchi diventano "no1": il comando torna acceso e si spegne solo se fallisce ancora.
+     */
+    static synchronized void migrate(Context c) {
+        if (Store.profileMigrated(c)) return;
+        Map<String, String> m = all(c), ch = new LinkedHashMap<>();
+        for (Map.Entry<String, String> e : m.entrySet())
+            if (e.getKey().startsWith("prova.") && NO.equals(e.getValue())) ch.put(e.getKey(), NO_ONCE);
+        if (!ch.isEmpty()) {
+            putAll(c, ch);
+            Store.event(c, "profilo: " + ch.size() + " comandi da un solo fallimento riaccesi (" + ch.keySet() + ")");
+        }
+        Store.setProfileMigrated(c);
+    }
+
     static String cmdKey(Cmd cmd) {
         return "prova." + cmd.name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** La prova di questo comando non è riuscita: il comando resta spento finché una nuova prova non riesce. */
+    /**
+     * Esito di una prova nel profilo: riuscita = "ok"; non riuscita = "no1" la prima volta (comando ancora acceso), "no"
+     * dalla seconda di fila (comando spento finché una prova non riesce).
+     */
+    static void testResult(Context c, Map<String, String> prof, Cmd cmd, boolean ok) {
+        String k = cmdKey(cmd);
+        if (ok) {
+            prof.put(k, OK);
+            return;
+        }
+        String before = prof.containsKey(k) ? prof.get(k) : get(c, k);
+        prof.put(k, NO.equals(before) || NO_ONCE.equals(before) ? NO : NO_ONCE);
+    }
+
+    /** La prova di questo comando non è riuscita due volte di fila: il comando resta spento finché una prova non riesce. */
     static boolean cmdFailed(Context c, Cmd cmd) {
         return NO.equals(get(c, cmdKey(cmd)));
     }

@@ -47,7 +47,7 @@ final class Comandi {
                 int why = check(ctx, before, cmd, a, b);
                 if (why != 0) {
                     msg = L.s(why);
-                    Store.event(ctx, "comando " + what + " · non inviato: " + msg + " · " + value(before, cmd));
+                    Store.event(ctx, "comando " + what + " · non inviato: " + L.it(why) + " · " + value(before, cmd));
                 } else {
                     String err = auto.backend().send(cmd, a, b);
                     if (err != null) {

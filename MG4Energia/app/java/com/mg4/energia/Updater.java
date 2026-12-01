@@ -128,7 +128,7 @@ final class Updater {
     /** Sul thread di sfondo. */
     private void autoCheck() {
         autoAt = System.currentTimeMillis();
-        String when = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.ITALY).format(new java.util.Date(autoAt));
+        String when = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(autoAt));
         try {
             Release r = latest();
             String mine = BuildInfo.version(ctx);
@@ -146,6 +146,12 @@ final class Updater {
             if (!r.minima.isEmpty() && compare(mine, r.minima) < 0) forced(r, base);
         } catch (Exception e) {
             autoState = "controllo alle " + when + " non riuscito: " + msg(e);
+            // nel registro degli eventi al massimo una riga al giorno (rete assente o 404 si ripetono a ogni giro)
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date(autoAt));
+            if (!day.equals(Store.updateErrorDay(ctx))) {
+                Store.setUpdateErrorDay(ctx, day);
+                Store.event(ctx, "aggiornamenti: " + autoState + " (prossima riga domani, lo stato aggiornato è in testa al log)");
+            }
         }
     }
 

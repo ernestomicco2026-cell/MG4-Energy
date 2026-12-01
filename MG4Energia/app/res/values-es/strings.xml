@@ -190,10 +190,12 @@
     <string name="dg_e_skipped" formatted="false">omitido</string>
     <string name="dg_e_failed" formatted="false">fallido</string>
     <string name="dg_e_tested" formatted="false">probado</string>
+    <string name="dg_e_retry" formatted="false">por repetir</string>
     <string name="dg_e_unknown" formatted="false">sin comprobar</string>
     <string name="dg_d_guess" formatted="false">no reconocido, se usa el más común</string>
     <string name="dg_d_not_system" formatted="false">instala MG4 Energía como app de sistema</string>
     <string name="dg_d_perm_missing">%1$d no concedidos</string>
+    <string name="dg_d_not_available" formatted="false">no disponible en este software</string>
     <string name="dg_d_perm_not_needed">%1$d no concedidos, aquí no hacen falta</string>
     <string name="dg_d_verified" formatted="false">verificada</string>
     <string name="dg_d_not_verified" formatted="false">no verificada: se queda la original</string>

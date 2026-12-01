@@ -190,10 +190,12 @@
     <string name="dg_e_skipped" formatted="false">atlandı</string>
     <string name="dg_e_failed" formatted="false">başarısız</string>
     <string name="dg_e_tested" formatted="false">denendi</string>
+    <string name="dg_e_retry" formatted="false">yeniden denenecek</string>
     <string name="dg_e_unknown" formatted="false">kontrol edilmedi</string>
     <string name="dg_d_guess" formatted="false">tanınmadı, en yaygını seçildi</string>
     <string name="dg_d_not_system" formatted="false">MG4 Enerji\'yi sistem uygulaması olarak yükle</string>
     <string name="dg_d_perm_missing">%1$d izin verilmedi</string>
+    <string name="dg_d_not_available" formatted="false">bu yazılımda yok</string>
     <string name="dg_d_perm_not_needed">%1$d izin verilmedi, burada gerekmez</string>
     <string name="dg_d_verified" formatted="false">doğrulandı</string>
     <string name="dg_d_not_verified" formatted="false">doğrulanmadı: orijinal kalır</string>

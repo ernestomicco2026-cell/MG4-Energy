@@ -17,7 +17,14 @@ public final class L {
     public static final String[] CODES = {"it", "en", "es", "de", "pt", "fr", "tr", "pl"};
     public static final String[] NAMES = {"Italiano", "English", "Español", "Deutsch", "Português", "Français", "Türkçe", "Polski"};
 
-    private static volatile Resources res;
+    private static volatile Resources res, itRes;
+    /** Testi del log: sempre in italiano, qualunque sia la lingua dello schermo (vale solo per il thread che lo chiede). */
+    private static final ThreadLocal<Boolean> italian = new ThreadLocal<>();
+
+    /** Testo costruito con L.s / L.f: si può valutare nella lingua dello schermo e in italiano. */
+    public interface Txt {
+        String get();
+    }
     private static volatile Locale locale = Locale.ITALY;
     private static String systemTag = "";
 
@@ -58,6 +65,11 @@ public final class L {
         cfg.setLocale(l);
         res = c.getApplicationContext().createConfigurationContext(cfg).getResources();
         locale = l;
+        if (itRes == null) {
+            Configuration it = new Configuration(c.getApplicationContext().getResources().getConfiguration());
+            it.setLocale(Locale.ITALY);
+            itRes = c.getApplicationContext().createConfigurationContext(it).getResources();
+        }
         return true;
     }
 
@@ -76,11 +88,41 @@ public final class L {
     }
 
     public static Locale locale() {
-        return locale;
+        return Boolean.TRUE.equals(italian.get()) ? Locale.ITALY : locale;
+    }
+
+    /** { testo per lo schermo, testo in italiano per il log } */
+    public static String[] both(Txt t) {
+        String screen = safe(t);
+        italian.set(Boolean.TRUE);
+        try {
+            return new String[]{screen, safe(t)};
+        } finally {
+            italian.remove();
+        }
+    }
+
+    /** Un testo in italiano, per il log. */
+    public static String it(int id) {
+        italian.set(Boolean.TRUE);
+        try {
+            return s(id);
+        } finally {
+            italian.remove();
+        }
+    }
+
+    private static String safe(Txt t) {
+        try {
+            String v = t.get();
+            return v == null ? "" : v;
+        } catch (Throwable e) {
+            return "";
+        }
     }
 
     public static String s(int id) {
-        Resources r = res;
+        Resources r = Boolean.TRUE.equals(italian.get()) && itRes != null ? itRes : res;
         if (r == null) r = Resources.getSystem();
         try {
             return r.getString(id);
@@ -90,6 +132,6 @@ public final class L {
     }
 
     public static String f(int id, Object... args) {
-        return String.format(locale, s(id), args);
+        return String.format(locale(), s(id), args);
     }
 }

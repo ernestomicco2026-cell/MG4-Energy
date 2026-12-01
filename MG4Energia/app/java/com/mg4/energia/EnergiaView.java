@@ -761,7 +761,7 @@ final class EnergiaView extends FrameLayout {
         for (Map.Entry<String, String> e : pr.entrySet())
             if (e.getKey().startsWith("prova.")) {
                 if (Profilo.OK.equals(e.getValue())) ok++;
-                else if (Profilo.NO.equals(e.getValue())) no++;
+                else if (Profilo.NO.equals(e.getValue()) || Profilo.NO_ONCE.equals(e.getValue())) no++;
             }
         line2(top + 168, 84, L.s(R.string.dg_group_test), ok + no == 0 ? L.s(R.string.s_test_never)
                 : L.f(R.string.s_test_result, ok, no), 1000);
@@ -785,6 +785,7 @@ final class EnergiaView extends FrameLayout {
                     : Profilo.ASSENTE.equals(v) ? L.s(R.string.s_absent) : L.s(R.string.dg_e_missing);
             if (Profilo.OK.equals(t)) val += " · " + L.s(R.string.dg_e_tested);
             else if (Profilo.NO.equals(t)) val += " · " + L.s(R.string.dg_e_failed);
+            else if (Profilo.NO_ONCE.equals(t)) val += " · " + L.s(R.string.dg_e_retry);   // un fallimento: resta acceso
             ui.textR(val, x + colW - 28, y, 21, bad ? ui.warm : Profilo.OK.equals(v) ? ui.battery : ui.sub, Ui.MED);
         }
     }

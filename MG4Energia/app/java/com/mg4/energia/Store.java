@@ -192,6 +192,15 @@ public final class Store {
         sp(c).edit().putInt("aggObbligatorio:" + version, n).apply();
     }
 
+    /** Giorno (yyyy-MM-dd) dell'ultima riga di errore del controllo aggiornamenti nel registro. */
+    public static String updateErrorDay(Context c) {
+        return sp(c).getString("aggErroreGiorno", "");
+    }
+
+    public static void setUpdateErrorDay(Context c, String d) {
+        sp(c).edit().putString("aggErroreGiorno", d).apply();
+    }
+
     /** Versione già proposta con l'avviso all'apertura (per non riproporla a ogni apertura). */
     public static String updateOffered(Context c) {
         return sp(c).getString("aggProposta", "");
@@ -230,6 +239,15 @@ public final class Store {
         sp(c).edit().putString("profilo", v).apply();
     }
 
+    /** 0.1.6: profilo già convertito alla regola dei 2 fallimenti. */
+    public static boolean profileMigrated(Context c) {
+        return sp(c).getBoolean("profilo016", false);
+    }
+
+    public static void setProfileMigrated(Context c) {
+        sp(c).edit().putBoolean("profilo016", true).apply();
+    }
+
     /** Fonte dei dati trovata dall'autodiagnosi: "saic", "car" o "" (scelta dal modello). */
     public static String source(Context c) {
         return sp(c).getString("fonte", "");
@@ -256,7 +274,7 @@ public final class Store {
 
     public static synchronized void event(Context c, String what) {
         eventCount++;
-        String line = new SimpleDateFormat("HH:mm:ss", Locale.ITALY).format(new Date()) + "  " + what;
+        String line = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()) + "  " + what;
         Log.i(TAG, what);
         EVENTS.addLast(line);
         while (EVENTS.size() > 400) EVENTS.removeFirst();
@@ -273,7 +291,7 @@ public final class Store {
     public static synchronized String text(Context c) {
         StringBuilder sb = new StringBuilder();
         sb.append("MG4 Energia ").append(BuildInfo.version(c)).append(" · ")
-                .append(new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.ITALY).format(new Date())).append('\n');
+                .append(new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date())).append('\n');
         sb.append("modello: ").append(Model.get(c)).append(" (riconosciuto: ").append(Model.how(c)).append(")")
                 .append(" · software ").append(Model.software().isEmpty() ? "?" : Model.software()).append('\n');
         sb.append("dati: ").append(Auto.get(c).backendName()).append('\n');
@@ -286,7 +304,7 @@ public final class Store {
                 .append(" · accessibilità: ").append(Guardiano.enabledState(c)).append('\n');
         sb.append("verifica: ").append(verifyResult(c).isEmpty() ? "mai fatta" : verifyResult(c)).append('\n');
         sb.append("autodiagnosi: ").append(diagAt(c) == 0 ? "mai fatta"
-                : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.ITALY).format(new Date(diagAt(c))))
+                : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date(diagAt(c))))
                 .append(" · fonte ").append(source(c).isEmpty() ? "dal modello" : source(c)).append('\n');
         sb.append("profilo: ").append(Profilo.line(c)).append('\n');
         sb.append("aggiornamenti: ").append(Updater.get(c).autoState()).append('\n');
