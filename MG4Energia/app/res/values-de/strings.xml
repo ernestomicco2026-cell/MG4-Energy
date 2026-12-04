@@ -170,6 +170,38 @@
     <string name="dg_car_perm" formatted="false">Fahrzeugberechtigungen</string>
     <string name="dg_original" formatted="false">Original-Energie-App</string>
     <string name="dg_anim" formatted="false">Ladeanimation</string>
+    <string name="tab_stats" formatted="false">Statistik</string>
+    <string name="r_dc_curve" formatted="false">DC-Ladekurve</string>
+    <string name="r_now" formatted="false">Jetzt</string>
+    <string name="r_max" formatted="false">Maximum</string>
+    <string name="r_curve_wait" formatted="false">Die Kurve erscheint nach den ersten Sekunden</string>
+    <string name="t_energy" formatted="false">Geladene Energie</string>
+    <string name="t_days" formatted="false">Tage</string>
+    <string name="t_weeks" formatted="false">Wochen</string>
+    <string name="t_totals">AC %1$s kWh · DC %2$s kWh · gesamt %3$s kWh</string>
+    <string name="t_period_days">letzte %1$d Tage</string>
+    <string name="t_period_weeks">letzte %1$d Wochen</string>
+    <string name="t_last" formatted="false">Letzte Ladevorgänge</string>
+    <string name="t_none" formatted="false">Noch keine Ladevorgänge. Ab jetzt werden sie automatisch erfasst, auch bei geschlossener App.</string>
+    <string name="t_partial" formatted="false">teilweise</string>
+    <string name="t_curve_btn" formatted="false">Kurve</string>
+    <string name="t_curve_missing" formatted="false">Kurve nicht verfügbar</string>
+    <string name="t_loading" formatted="false">Wird geladen…</string>
+    <string name="t_max_kw">max. %1$s kW</string>
+    <string name="t_energy_short" formatted="false">Energie</string>
+    <string name="t_duration" formatted="false">Dauer</string>
+    <string name="g_upd_log" formatted="false">Updates und Logs</string>
+    <string name="g_stats" formatted="false">Ladestatistik</string>
+    <string name="s_stats_row">Gespeicherte Ladevorgänge: %1$d</string>
+    <string name="s_stats_sub" formatted="false">Nur in der App gespeichert; Exportieren legt eine CSV-Datei im Ordner Download an</string>
+    <string name="s_export_btn" formatted="false">Exportieren</string>
+    <string name="s_clear_btn" formatted="false">Löschen</string>
+    <string name="q_clear" formatted="false">Gesamte Ladestatistik löschen?</string>
+    <string name="q_clear_sub" formatted="false">Liste und gespeicherte Kurven werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="u_exported">Statistik exportiert: %1$s</string>
+    <string name="u_export_failed" formatted="false">Export fehlgeschlagen</string>
+    <string name="u_cleared" formatted="false">Statistik gelöscht</string>
+    <string name="dg_kw" formatted="false">Ladeleistung</string>
     <string name="dg_close" formatted="false">Rückkehr beim Schließen</string>
     <string name="dg_log" formatted="false">Log-Versand</string>
     <string name="dg_source" formatted="false">Datenquelle</string>

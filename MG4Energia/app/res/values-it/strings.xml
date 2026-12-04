@@ -170,6 +170,38 @@
     <string name="dg_car_perm" formatted="false">Permessi dell\'auto</string>
     <string name="dg_original" formatted="false">App Energia originale</string>
     <string name="dg_anim" formatted="false">Animazione di ricarica</string>
+    <string name="tab_stats" formatted="false">Statistiche</string>
+    <string name="r_dc_curve" formatted="false">Curva di ricarica DC</string>
+    <string name="r_now" formatted="false">Adesso</string>
+    <string name="r_max" formatted="false">Massima</string>
+    <string name="r_curve_wait" formatted="false">La curva compare dopo i primi secondi di ricarica</string>
+    <string name="t_energy" formatted="false">Energia caricata</string>
+    <string name="t_days" formatted="false">Giorni</string>
+    <string name="t_weeks" formatted="false">Settimane</string>
+    <string name="t_totals">AC %1$s kWh · DC %2$s kWh · totale %3$s kWh</string>
+    <string name="t_period_days">ultimi %1$d giorni</string>
+    <string name="t_period_weeks">ultime %1$d settimane</string>
+    <string name="t_last" formatted="false">Ultime ricariche</string>
+    <string name="t_none" formatted="false">Nessuna ricarica registrata. Da ora si registrano da sole, anche a schermata chiusa.</string>
+    <string name="t_partial" formatted="false">parziale</string>
+    <string name="t_curve_btn" formatted="false">Curva</string>
+    <string name="t_curve_missing" formatted="false">Curva non disponibile</string>
+    <string name="t_loading" formatted="false">Caricamento…</string>
+    <string name="t_max_kw">max %1$s kW</string>
+    <string name="t_energy_short" formatted="false">Energia</string>
+    <string name="t_duration" formatted="false">Durata</string>
+    <string name="g_upd_log" formatted="false">Aggiornamenti e log</string>
+    <string name="g_stats" formatted="false">Statistiche delle ricariche</string>
+    <string name="s_stats_row">Ricariche salvate: %1$d</string>
+    <string name="s_stats_sub" formatted="false">Restano solo nell\'app; Esporta crea un file CSV nella cartella Download</string>
+    <string name="s_export_btn" formatted="false">Esporta</string>
+    <string name="s_clear_btn" formatted="false">Cancella</string>
+    <string name="q_clear" formatted="false">Cancellare tutte le statistiche delle ricariche?</string>
+    <string name="q_clear_sub" formatted="false">Si cancellano l\'elenco e le curve salvate. Non si può annullare.</string>
+    <string name="u_exported">Statistiche esportate: %1$s</string>
+    <string name="u_export_failed" formatted="false">Esportazione non riuscita</string>
+    <string name="u_cleared" formatted="false">Statistiche cancellate</string>
+    <string name="dg_kw" formatted="false">Potenza di ricarica</string>
     <string name="dg_close" formatted="false">Ritorno alla chiusura</string>
     <string name="dg_log" formatted="false">Invio dei log</string>
     <string name="dg_source" formatted="false">Fonte dei dati</string>

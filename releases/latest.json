@@ -1,7 +1,7 @@
 {
-  "version": "0.1.7",
-  "apk": "releases/MG4Energia-0.1.7.apk",
-  "size": 251249,
-  "sha256": "b0e67746e301b8d7e2bd8c02bdbdbbfcb7e63fd79c2748a22cdcb670a20c5359",
-  "notes": "Il limite di ricarica parte appena lo scegli, senza conferma. Nuova X in alto a destra che chiude e torna all'app di prima, come il tasto indietro e lo swipe dal bordo basso."
+  "version": "0.1.8",
+  "apk": "releases/MG4Energia-0.1.8.apk",
+  "size": 279991,
+  "sha256": "94c94dd6f79912ea56bb03b2eef71baa33a63d10a721e7c83841d3ca656eca20",
+  "notes": "Curva della ricarica DC in tempo reale. Statistiche delle ricariche AC e DC per giorno e settimana, con esporta e cancella. Grazie a mailnicolacalabro-ui."
 }

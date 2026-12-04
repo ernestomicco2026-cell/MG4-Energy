@@ -21,7 +21,8 @@ final class Profilo {
     // dati letti
     static final String F_STATUS = "stato", F_SOC = "soc", F_LIMIT = "limite", F_CURRENT = "corrente", F_CTRL = "avvio",
             F_SCHED = "programmata", F_PILE = "caricatori", F_HEAT = "riscaldamento", F_V2L = "v2l", F_CONS = "consumi",
-            F_HIST = "storico", F_OUT = "esterna", F_SPEED = "velocita", F_GEAR = "marcia", F_POWER = "quadro";
+            F_HIST = "storico", F_OUT = "esterna", F_SPEED = "velocita", F_GEAR = "marcia", F_POWER = "quadro",
+            F_KW = "potenza";   // 0.1.8: tensione × corrente del pacco
 
     private Profilo() {
     }

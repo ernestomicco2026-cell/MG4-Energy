@@ -170,6 +170,38 @@
     <string name="dg_car_perm" formatted="false">Araç izinleri</string>
     <string name="dg_original" formatted="false">Orijinal Enerji uygulaması</string>
     <string name="dg_anim" formatted="false">Şarj animasyonu</string>
+    <string name="tab_stats" formatted="false">İstatistik</string>
+    <string name="r_dc_curve" formatted="false">DC şarj eğrisi</string>
+    <string name="r_now" formatted="false">Şimdi</string>
+    <string name="r_max" formatted="false">En yüksek</string>
+    <string name="r_curve_wait" formatted="false">Eğri şarjın ilk saniyelerinden sonra görünür</string>
+    <string name="t_energy" formatted="false">Şarj edilen enerji</string>
+    <string name="t_days" formatted="false">Günler</string>
+    <string name="t_weeks" formatted="false">Haftalar</string>
+    <string name="t_totals">AC %1$s kWh · DC %2$s kWh · toplam %3$s kWh</string>
+    <string name="t_period_days">son %1$d gün</string>
+    <string name="t_period_weeks">son %1$d hafta</string>
+    <string name="t_last" formatted="false">Son şarjlar</string>
+    <string name="t_none" formatted="false">Henüz kayıtlı şarj yok. Bundan sonra ekran kapalıyken bile kendiliğinden kaydedilir.</string>
+    <string name="t_partial" formatted="false">kısmi</string>
+    <string name="t_curve_btn" formatted="false">Eğri</string>
+    <string name="t_curve_missing" formatted="false">Eğri yok</string>
+    <string name="t_loading" formatted="false">Yükleniyor…</string>
+    <string name="t_max_kw">en çok %1$s kW</string>
+    <string name="t_energy_short" formatted="false">Enerji</string>
+    <string name="t_duration" formatted="false">Süre</string>
+    <string name="g_upd_log" formatted="false">Güncellemeler ve kayıtlar</string>
+    <string name="g_stats" formatted="false">Şarj istatistikleri</string>
+    <string name="s_stats_row">Kayıtlı şarjlar: %1$d</string>
+    <string name="s_stats_sub" formatted="false">Yalnızca uygulamada kalır; Dışa aktar, Download klasörüne CSV yazar</string>
+    <string name="s_export_btn" formatted="false">Dışa aktar</string>
+    <string name="s_clear_btn" formatted="false">Sil</string>
+    <string name="q_clear" formatted="false">Tüm şarj istatistikleri silinsin mi?</string>
+    <string name="q_clear_sub" formatted="false">Liste ve kayıtlı eğriler silinir. Geri alınamaz.</string>
+    <string name="u_exported">İstatistikler dışa aktarıldı: %1$s</string>
+    <string name="u_export_failed" formatted="false">Dışa aktarma başarısız</string>
+    <string name="u_cleared" formatted="false">İstatistikler silindi</string>
+    <string name="dg_kw" formatted="false">Şarj gücü</string>
     <string name="dg_close" formatted="false">Kapatınca geri dönüş</string>
     <string name="dg_log" formatted="false">Günlük gönderimi</string>
     <string name="dg_source" formatted="false">Veri kaynağı</string>

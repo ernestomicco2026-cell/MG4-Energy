@@ -32,9 +32,9 @@ final class EnergiaView extends FrameLayout {
 
     static final int W = 1920, H = 720;
     private static final float CL = 252, CR = 1896, CT = 24, CB = 696;
-    static final int TAB_CHARGE = 0, TAB_SCHEDULE = 1, TAB_CONSUMPTION = 2, TAB_V2L = 3, TAB_SETTINGS = 4;
-    private static final String[] ICONS = {"bolt", "clock", "chart", "plug", "gear"};
-    private static final int[] TAB_NAMES = {R.string.tab_charge, R.string.tab_schedule, R.string.tab_consumption, R.string.tab_v2l, R.string.tab_settings};
+    static final int TAB_CHARGE = 0, TAB_SCHEDULE = 1, TAB_CONSUMPTION = 2, TAB_V2L = 3, TAB_STATS = 4, TAB_SETTINGS = 5;
+    private static final String[] ICONS = {"bolt", "clock", "chart", "plug", "bars", "gear"};
+    private static final int[] TAB_NAMES = {R.string.tab_charge, R.string.tab_schedule, R.string.tab_consumption, R.string.tab_v2l, R.string.tab_stats, R.string.tab_settings};
 
     // zone toccabili
     private static final int Z_TAB = 1, Z_LIMIT = 2, Z_CURRENT = 3, Z_CHARGE = 4, Z_SCHED = 5, Z_START_T = 6, Z_STOP_T = 7,
@@ -42,7 +42,8 @@ final class EnergiaView extends FrameLayout {
             Z_ANIM = 16, Z_COLOR = 17, Z_LANG = 18, Z_ORIGINAL = 19, Z_CHECK = 20, Z_LOG = 21, Z_UPDATE = 22,
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
-            Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48;
+            Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48,
+            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54;
 
     private static final class Zone {
         final RectF r;
@@ -89,6 +90,14 @@ final class EnergiaView extends FrameLayout {
     private int dragValue = -1;
     private Zone down;
     private boolean sinceStart = true;
+    // 0.1.8: statistiche (giorni o settimane, pagina dell'elenco) e curva di una ricarica DC salvata
+    private boolean statsWeeks;
+    private int statsPage;
+    private Ricariche.Sessione curveOf;
+    private float[][] curveData;
+    private boolean curveLoading;
+    private final List<Ricariche.Sessione> shown = new ArrayList<>();
+    static final int DAYS = 14, WEEKS = 12, ROWS = 4;
     // finestra dell'autodiagnosi (0 = diagnosi, 1 = prova dei comandi)
     private boolean diagOpen;
     private int diagView;
@@ -146,6 +155,12 @@ final class EnergiaView extends FrameLayout {
 
     /** Back: chiude prima il dialogo, poi la finestra dell'autodiagnosi. True se ha chiuso qualcosa. */
     boolean closeOverlay() {
+        if (curveOf != null && dlgTitle == null && timeEdit == 0 && !diagOpen) {
+            curveOf = null;
+            curveData = null;
+            invalidate();
+            return true;
+        }
         if (dlgTitle != null || timeEdit != 0) {
             dlgTitle = null;
             dlgOk = null;
@@ -282,6 +297,7 @@ final class EnergiaView extends FrameLayout {
         String why = "";
         if (!Store.animation(ctx)) why = "spenta nelle impostazioni";
         else if (tab != TAB_CHARGE) why = "scheda chiusa";
+        else if (dcGraph()) why = "curva DC";
         else if (!ChargePack.complete(ctx, color)) why = "pacchetto assente";
         else if (st.moving()) why = "in movimento";
         anim.update(src, ui.day, st.plugged(), st.done(), why);
@@ -333,6 +349,7 @@ final class EnergiaView extends FrameLayout {
             case TAB_SCHEDULE: schedule(); break;
             case TAB_CONSUMPTION: consumption(); break;
             case TAB_V2L: v2l(); break;
+            case TAB_STATS: stats(); break;
             default: settings(); break;
         }
         canvas.restore();
@@ -356,23 +373,25 @@ final class EnergiaView extends FrameLayout {
 
     private void rail() {
         ui.panel(24, 24, 228, 696);
-        int n = 0;
+        int n = 0, count = v2lTab() ? TAB_NAMES.length : TAB_NAMES.length - 1;
+        float step = Math.min(128, 640f / count), box = step - 12;   // 0.1.8: sei schede con Statistiche
         for (int i = 0; i < TAB_NAMES.length; i++) {
             if (i == TAB_V2L && !v2lTab()) continue;
-            float top = 44 + n * 128;
+            float top = 44 + n * step;
             boolean on = i == tab;
             // come le sezioni delle impostazioni del launcher: icona in un quadrato arrotondato, scelta = riquadro chiaro
             if (on) {
-                ui.rect(36, top, 216, top + 116, 22, ui.chip);
-                ui.rect(32, top + 30, 36, top + 86, 2, ui.text);
+                ui.rect(36, top, 216, top + box, 22, ui.chip);
+                ui.rect(32, top + box / 2 - 28, 36, top + box / 2 + 28, 2, ui.text);
             }
-            ui.rect(100, top + 14, 152, top + 66, 14, on ? ui.text : ui.chip);
-            ui.icon(ICONS[i], 126, top + 40, 30, on ? ui.panel : ui.text);
+            float ic = box >= 110 ? 14 : 8;
+            ui.rect(100, top + ic, 152, top + ic + 52, 14, on ? ui.text : ui.chip);
+            ui.icon(ICONS[i], 126, top + ic + 26, 30, on ? ui.panel : ui.text);
             String name = L.s(TAB_NAMES[i]);
             float size = 22;
             while (size > 16 && ui.width(name, size, Ui.REG) > 176) size -= 1;
-            ui.textC(name, 126, top + 100, size, on ? ui.text : ui.sub, Ui.REG);
-            zones.add(new Zone(36, top, 216, top + 116, Z_TAB, i));
+            ui.textC(name, 126, top + box - 16, size, on ? ui.text : ui.sub, Ui.REG);
+            zones.add(new Zone(36, top, 216, top + box, Z_TAB, i));
             n++;
         }
     }
@@ -392,12 +411,14 @@ final class EnergiaView extends FrameLayout {
     // ---- 1. RICARICA -------------------------------------------------------------------------------------------------
 
     private void charge() {
+        boolean graph = dcGraph();   // 0.1.8: in DC la curva prende il posto dell'auto
         boolean animShown = anim.getVisibility() == VISIBLE && anim.getAlpha() > 0.99f;
-        Bitmap stillB = Store.animation(ctx) && !animShown ? stillBitmap() : null;
+        Bitmap stillB = Store.animation(ctx) && !animShown && !graph ? stillBitmap() : null;
         // riquadro dello stesso colore del bordo dei fotogrammi (sull'auto il video decodificato cambia di qualche tono)
         int edge = anim.getVisibility() == VISIBLE && anim.edgeColor() != 0 ? anim.edgeColor() : stillB != null ? stillEdge : 0;
-        ui.panel(CL, CT, CR, 452, edge != 0 ? edge : ui.panel);
-        if (Store.animation(ctx) && !animShown) {
+        ui.panel(CL, CT, CR, 452, edge != 0 && !graph ? edge : ui.panel);
+        if (graph) liveCurve();
+        else if (Store.animation(ctx) && !animShown) {
             Bitmap b = stillB;
             if (b != null) {
                 float k = Math.min(1324f / b.getWidth(), 412f / b.getHeight());
@@ -467,6 +488,64 @@ final class EnergiaView extends FrameLayout {
         boolean btn = can && prof(Cmd.CHARGE) == 0 && (stop || st.plugged() && !st.discharging());
         ui.button(L.s(stop ? R.string.r_stop : R.string.r_start), 1206, 624, 660, 56, true, btn);
         zones.add(new Zone(1206, 624, 1866, 680, Z_CHARGE, stop ? 2 : 1));
+    }
+
+    // ---- 0.1.8: curva della ricarica DC ------------------------------------------------------------------------------
+
+    /**
+     * Curva DC in tempo reale: solo in DC e solo se l'auto dà davvero tensione, corrente e percentuale (altrimenti resta
+     * la schermata di sempre, senza valori inventati). In AC non serve.
+     */
+    private boolean dcGraph() {
+        return st.dcCharging() && !Float.isNaN(st.powerKw()) && st.soc >= 0 && st.soc <= 100
+                && !Profilo.missing(ctx, Profilo.F_KW);
+    }
+
+    private void liveCurve() {
+        ui.text(L.s(R.string.r_dc_curve), 780, 88, 28, ui.text, Ui.BOLD);
+        float[][] c = Ricariche.liveCurve();
+        float now = st.powerKw(), max = Ricariche.liveMax();   // adesso: la stessa lettura della colonna a sinistra
+        if (!Float.isNaN(now) && (Float.isNaN(max) || now > max)) max = now;
+        curveChart(c, 840, 130, 1470, 390, Float.isNaN(max) ? now : max, L.s(R.string.r_curve_wait));
+        sideValue(1530, 170, L.s(R.string.r_now), now);
+        sideValue(1530, 300, L.s(R.string.r_max), max);
+    }
+
+    private void sideValue(float l, float y, String label, float kw) {
+        ui.text(label, l, y, 24, ui.sub, Ui.REG);
+        ui.text(Float.isNaN(kw) ? "--" : String.format(L.locale(), "%.1f kW", kw), l, y + 62, 52, ui.text, Ui.BOLD);
+    }
+
+    /**
+     * Grafico potenza (kW, verticale) e percentuale della batteria (orizzontale, 0–100 %): la curva classica. Assi
+     * leggeri, linea nel verde della ricarica (palette MG4), pallino sull'ultimo punto.
+     */
+    private void curveChart(float[][] c, float gl, float gt, float gr, float gb, float maxKw, String empty) {
+        float top = Float.isNaN(maxKw) || maxKw < 20 ? 25 : maxKw * 1.1f;
+        float stepKw = top <= 50 ? 10 : top <= 125 ? 25 : 50;
+        top = (float) Math.ceil(top / stepKw) * stepKw;
+        for (float v = 0; v <= top + 0.1f; v += stepKw) {
+            float y = gb - (gb - gt) * v / top;
+            ui.line(gl, y, gr, ui.track);
+            ui.textR(String.format(L.locale(), "%.0f", v), gl - 12, y + 7, 18, ui.sub, Ui.REG);
+        }
+        for (int p = 0; p <= 100; p += 20) {
+            float x = gl + (gr - gl) * p / 100f;
+            ui.textC(p + " %", x, gb + 30, 18, ui.sub, Ui.REG);
+        }
+        ui.textR("kW", gl - 12, gt - 18, 18, ui.sub, Ui.REG);
+        if (c == null || c[0].length < 2) {
+            ui.textC(empty, (gl + gr) / 2, (gt + gb) / 2, 22, ui.sub, Ui.REG);
+            return;
+        }
+        int n = c[0].length;
+        float[] xs = new float[n], ys = new float[n];
+        for (int k = 0; k < n; k++) {
+            xs[k] = gl + (gr - gl) * Math.max(0, Math.min(100, c[0][k])) / 100f;
+            ys[k] = gb - (gb - gt) * Math.max(0, Math.min(top, c[1][k])) / top;
+        }
+        ui.polyline(xs, ys, ui.battery, 4);
+        ui.circle(xs[n - 1], ys[n - 1], 8, ui.battery);
     }
 
     private Bitmap stillBitmap() {
@@ -590,6 +669,171 @@ final class EnergiaView extends FrameLayout {
         ui.textFit(label, l, 162, 24, 360, ui.sub, Ui.REG);
         float w = ui.text(value, l, 228, 60, ui.text, Ui.BOLD);
         ui.textFit(unit, l + w + 10, 228, 24, 340 - w, ui.sub, Ui.REG);
+    }
+
+    // ---- 5. STATISTICHE (0.1.8, issue #1) -------------------------------------------------------------------------
+
+    private void stats() {
+        List<Ricariche.Sessione> all = Ricariche.list(ctx);
+        long now = System.currentTimeMillis();
+        int n = statsWeeks ? WEEKS : DAYS;
+        float[][] b = Ricariche.buckets(all, statsWeeks, n, now);
+        long[] starts = Ricariche.bucketStarts(statsWeeks, n, now);
+        // ---- barre: kWh AC (verde) e DC (arancio) per giorno o settimana
+        ui.panel(CL, CT, CR, 360);
+        float lx = 284 + ui.text(L.s(R.string.t_energy), 284, 82, 30, ui.text, Ui.BOLD) + 40;
+        ui.rect(lx, 64, lx + 20, 84, 6, ui.battery);
+        ui.text("AC", lx + 30, 82, 20, ui.sub, Ui.REG);
+        ui.rect(lx + 86, 64, lx + 106, 84, 6, ui.warm);
+        ui.text("DC", lx + 116, 82, 20, ui.sub, Ui.REG);
+        ui.chip(L.s(R.string.t_days), 1336, 44, 200, 56, !statsWeeks, true);
+        ui.chip(L.s(R.string.t_weeks), 1548, 44, 232, 56, statsWeeks, true);
+        zones.add(new Zone(1336, 44, 1536, 100, Z_ST_MODE, 0));
+        zones.add(new Zone(1548, 44, 1780, 100, Z_ST_MODE, 1));
+        float gl = 340, gr = 1860, gt = 140, gb = 290;
+        float mx = 0, ac = 0, dc = 0;
+        for (int k = 0; k < n; k++) {
+            mx = Math.max(mx, b[0][k] + b[1][k]);
+            ac += b[0][k];
+            dc += b[1][k];
+        }
+        float top = mx < 10 ? 10 : (float) Math.ceil(mx * 1.1f / 10f) * 10f;
+        for (int g = 0; g <= 2; g++) {
+            float y = gb - (gb - gt) * g / 2f;
+            ui.line(gl, y, gr, ui.track);
+            ui.textR(String.format(L.locale(), "%.0f", top * g / 2f), gl - 12, y + 7, 18, ui.sub, Ui.REG);
+        }
+        ui.textR("kWh", gl - 12, gt - 16, 18, ui.sub, Ui.REG);
+        float slot = (gr - gl) / n, bw = Math.min(56, slot * 0.6f);
+        java.text.SimpleDateFormat lab = new java.text.SimpleDateFormat(statsWeeks ? "dd/MM" : "d", L.locale());
+        for (int k = 0; k < n; k++) {
+            float cx = gl + slot * (k + 0.5f);
+            float hAc = (gb - gt) * b[0][k] / top, hDc = (gb - gt) * b[1][k] / top;
+            if (hAc > 0.5f) ui.rect(cx - bw / 2, gb - hAc, cx + bw / 2, gb, 6, ui.battery);
+            if (hDc > 0.5f) ui.rect(cx - bw / 2, gb - hAc - hDc, cx + bw / 2, gb - hAc, 6, ui.warm);
+            ui.textC(lab.format(new java.util.Date(starts[k])), cx, gb + 28, 18, k == n - 1 ? ui.text : ui.sub, Ui.REG);
+        }
+        String per = statsWeeks ? L.f(R.string.t_period_weeks, WEEKS) : L.f(R.string.t_period_days, DAYS);
+        ui.textFit(L.f(R.string.t_totals, kwh(ac), kwh(dc), kwh(ac + dc)) + " · " + per, 284, 346, 22, 1560, ui.text, Ui.MED);
+
+        // ---- elenco delle ultime ricariche
+        ui.panel(CL, 384, CR, CB);
+        ui.text(L.s(R.string.t_last), 284, 432, 28, ui.text, Ui.BOLD);
+        shown.clear();
+        if (all == null) {
+            ui.textC(L.s(R.string.t_loading), (CL + CR) / 2, 560, 24, ui.sub, Ui.REG);
+            return;
+        }
+        if (all.isEmpty()) {
+            ui.wrap(L.s(R.string.t_none), 284, 520, 24, 1500, 34, ui.sub, Ui.REG);
+            return;
+        }
+        int pages = (all.size() + ROWS - 1) / ROWS;
+        statsPage = Math.max(0, Math.min(statsPage, pages - 1));
+        if (pages > 1) {
+            ui.textR((statsPage + 1) + " / " + pages, 1700, 432, 22, ui.sub, Ui.REG);
+            ui.chip("‹", 1716, 396, 64, 52, false, statsPage > 0);
+            ui.chip("›", 1792, 396, 64, 52, false, statsPage < pages - 1);
+            zones.add(new Zone(1716, 392, 1780, 452, Z_ST_PAGE, -1));
+            zones.add(new Zone(1792, 392, 1856, 452, Z_ST_PAGE, 1));
+        }
+        java.text.SimpleDateFormat when = new java.text.SimpleDateFormat("dd/MM HH:mm", L.locale());
+        for (int i = 0; i < ROWS; i++) {
+            int k = statsPage * ROWS + i;
+            if (k >= all.size()) break;
+            Ricariche.Sessione x = all.get(k);
+            shown.add(x);
+            float y = 452 + i * 60;
+            if (i > 0) ui.rect(284, y - 1, 1864, y + 1, 0, ui.bg);
+            float base = y + 40;
+            ui.text(when.format(new java.util.Date(x.start)), 284, base, 22, ui.sub, Ui.REG);
+            ui.rect(470, y + 14, 540, y + 48, 17, x.dc ? ui.warm : ui.battery);
+            ui.textC(x.dc ? "DC" : "AC", 505, y + 39, 20, 0xFFFFFFFF, Ui.BOLD);
+            ui.text(duration(x.minutes()), 570, base, 22, ui.text, Ui.REG);
+            ui.text(kwh(x.kwh) + " kWh", 760, base, 22, ui.text, Ui.MED);
+            ui.text(Ricariche.pct(x.socFrom).replace(" %", "") + " → " + Ricariche.pct(x.socTo), 960, base, 22, ui.text, Ui.REG);
+            ui.text(L.f(R.string.t_max_kw, String.format(L.locale(), "%.1f", x.maxKw)), 1180, base, 22, ui.sub, Ui.REG);
+            if (x.partial) ui.text(L.s(R.string.t_partial), 1420, base, 22, ui.warm, Ui.REG);
+            if (x.dc && x.points >= 2) {
+                ui.chip(L.s(R.string.t_curve_btn), 1700, y + 6, 156, 48, false, true);
+                zones.add(new Zone(1700, y, 1856, y + 60, Z_ST_CURVE, i));
+            }
+        }
+    }
+
+    /**
+     * Esporta le statistiche in CSV nella cartella Download (permesso di scrittura concesso da sola, con la firma di
+     * sistema); se non si può, nella cartella dell'app su /sdcard/Android/data. Thread di lavoro.
+     */
+    private void exportStats() {
+        Auto.get(ctx).work().post(() -> {
+            String name = "MG4Energia-statistiche-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new java.util.Date()) + ".csv";
+            java.io.File dir = null;
+            try {
+                String perm = "android.permission.WRITE_EXTERNAL_STORAGE";
+                if (ctx.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    android.content.pm.PackageManager pm = ctx.getPackageManager();
+                    pm.getClass().getMethod("grantRuntimePermission", String.class, String.class, android.os.UserHandle.class)
+                            .invoke(pm, ctx.getPackageName(), perm, android.os.Process.myUserHandle());
+                }
+                if (ctx.checkSelfPermission(perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+                    if (!dir.isDirectory() && !dir.mkdirs()) dir = null;
+                }
+            } catch (Throwable ignored) {
+                dir = null;
+            }
+            if (dir == null) dir = ctx.getExternalFilesDir(null);
+            int n = dir == null ? -1 : Ricariche.export(ctx, new java.io.File(dir, name));
+            String where = dir == null ? "-" : dir.getAbsolutePath();
+            Store.event(ctx, n >= 0 ? "statistiche: esportate " + n + " ricariche in " + where : "statistiche: esportazione non riuscita (" + where + ")");
+            String msg = n >= 0 ? L.f(R.string.u_exported, where + "/" + name) : L.s(R.string.u_export_failed);
+            post(() -> showBanner(msg));
+        });
+    }
+
+    private static String kwh(float v) {
+        return String.format(L.locale(), v >= 100 ? "%.0f" : "%.1f", v);
+    }
+
+    /** Apre la curva di una ricarica DC salvata (la legge il thread di lavoro). */
+    private void openCurve(Ricariche.Sessione x) {
+        curveOf = x;
+        curveData = null;
+        curveLoading = true;
+        Auto.get(ctx).work().post(() -> {
+            float[][] d = Ricariche.readCurve(ctx, x.start);
+            post(() -> {
+                if (curveOf == x) {
+                    curveData = d;
+                    curveLoading = false;
+                    invalidate();
+                }
+            });
+        });
+        invalidate();
+    }
+
+    /** Curva salvata, sopra la schermata, con la X come quella principale. */
+    private void savedCurve() {
+        Ricariche.Sessione x = curveOf;
+        ui.panel(140, 60, 1780, 660);
+        java.text.SimpleDateFormat when = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", L.locale());
+        ui.text(L.s(R.string.r_dc_curve), 196, 124, 30, ui.text, Ui.BOLD);
+        ui.text(when.format(new java.util.Date(x.start)) + " · " + Ricariche.pct(x.socFrom).replace(" %", "") + " → "
+                + Ricariche.pct(x.socTo) + (x.partial ? " · " + L.s(R.string.t_partial) : ""), 196, 164, 22, ui.sub, Ui.REG);
+        float xl = 1780 - 40 - 72, xt = 84;
+        ui.rect(xl, xt, xl + 72, xt + 72, 22, ui.chip);
+        ui.iconBox("x", xl + 9, xt + 16, 54, 40, ui.sub);
+        zones.add(new Zone(140, 60, 1780, 660, Z_BLOCK, 0));
+        zones.add(new Zone(xl, xt, xl + 72, xt + 72, Z_CURVE_CLOSE, 0));
+        String empty = L.s(curveLoading ? R.string.t_loading : R.string.t_curve_missing);
+        curveChart(curveLoading ? null : curveData, 260, 220, 1360, 570, x.maxKw, empty);
+        sideValue(1430, 260, L.s(R.string.r_max), x.maxKw);
+        ui.text(L.s(R.string.t_energy_short), 1430, 390, 24, ui.sub, Ui.REG);
+        ui.text(kwh(x.kwh) + " kWh", 1430, 452, 52, ui.text, Ui.BOLD);
+        ui.text(L.s(R.string.t_duration), 1430, 520, 24, ui.sub, Ui.REG);
+        ui.text(duration(x.minutes()), 1430, 582, 52, ui.text, Ui.BOLD);
     }
 
     // ---- 4. V2L ------------------------------------------------------------------------------------------------------
@@ -820,15 +1064,28 @@ final class EnergiaView extends FrameLayout {
 
     private void secSystem() {
         Updater u = Updater.get(ctx);
-        float top = group(122, R.string.g_updates, 1, 96);
+        // 0.1.8: aggiornamenti e log in un riquadro solo, per fare posto alle statistiche delle ricariche
+        float top = group(122, R.string.g_upd_log, 2, 96);
         line2(top, 96, L.f(R.string.s_version, BuildInfo.version(ctx)), updateState(), 1000);
         boolean newer = updRelease != null && updRelease.newer || u.last() != null && u.last().newer;
         rowButton(top, 96, L.s(newer ? R.string.s_install_btn : R.string.s_check_btn), Z_UPDATE, 0, !u.busy(), false);
-        float t2 = group(top + 96 + 14, R.string.g_log, 1, 96);
+        float t2 = top + 96;
         line2(t2, 96, L.s(R.string.s_log_row), L.f(R.string.s_model, Model.label(Model.get(ctx)))
                 + (Model.software().isEmpty() ? "" : " · " + Model.software()), 1000);
         rowButton(t2, 96, L.s(R.string.s_send_short), Z_LOG, 0, true, false);
-        float t3 = group(t2 + 96 + 14, R.string.g_uninstall, 1, 96);
+        float ts = group(t2 + 96 + 14, R.string.g_stats, 1, 96);
+        List<Ricariche.Sessione> l = Ricariche.list(ctx);
+        line2(ts, 96, L.f(R.string.s_stats_row, l == null ? 0 : l.size()), L.s(R.string.s_stats_sub), 820);
+        float wc = Math.max(170, ui.width(L.s(R.string.s_clear_btn), 24, Ui.REG) + 56);
+        float we = Math.max(170, ui.width(L.s(R.string.s_export_btn), 24, Ui.REG) + 56);
+        boolean any = l != null && !l.isEmpty();
+        ui.choice(L.s(R.string.s_clear_btn), RR - 28 - wc, ts + 18, wc, 60, false, any, true);
+        ui.choice(L.s(R.string.s_export_btn), RR - 28 - wc - 16 - we, ts + 18, we, 60, false, any, false);
+        if (any) {
+            zones.add(new Zone(RR - 28 - wc, ts, RR, ts + 96, Z_ST_CLEAR, 0));
+            zones.add(new Zone(RR - 28 - wc - 16 - we, ts, RR - 28 - wc - 8, ts + 96, Z_ST_EXPORT, 0));
+        }
+        float t3 = group(ts + 96 + 14, R.string.g_uninstall, 1, 96);
         line2(t3, 96, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
         rowButton(t3, 96, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
     }
@@ -850,8 +1107,10 @@ final class EnergiaView extends FrameLayout {
 
     private void overlays() {
         if (tab != TAB_SETTINGS) closeButton();
-        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || Comandi.busy();
+        if (tab != TAB_STATS) curveOf = null;
+        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || Comandi.busy() || curveOf != null;
         if (modal) dim();
+        if (curveOf != null && !diagOpen) savedCurve();   // 0.1.8: curva di una ricarica DC salvata
         if (diagOpen) diagnosis();
         if (Comandi.busy()) {
             card(L.s(R.string.d_sending), null);
@@ -1215,6 +1474,32 @@ final class EnergiaView extends FrameLayout {
                 break;
             case Z_CLOSE:
                 if (host != null) host.close("X in alto a destra");
+                break;
+            case Z_ST_MODE:
+                statsWeeks = z.arg == 1;
+                invalidate();
+                break;
+            case Z_ST_PAGE:
+                statsPage += z.arg;
+                invalidate();
+                break;
+            case Z_ST_CURVE:
+                if (z.arg >= 0 && z.arg < shown.size()) openCurve(shown.get(z.arg));
+                break;
+            case Z_CURVE_CLOSE:
+                curveOf = null;
+                curveData = null;
+                invalidate();
+                break;
+            case Z_ST_EXPORT:
+                exportStats();
+                break;
+            case Z_ST_CLEAR:
+                confirm(L.s(R.string.q_clear), L.s(R.string.q_clear_sub), () -> Auto.get(ctx).work().post(() -> {
+                    int n = Ricariche.clear(ctx);
+                    Store.event(ctx, "statistiche: cancellate dalle impostazioni (" + n + " file)");
+                    post(() -> showBanner(L.s(R.string.u_cleared)));
+                }));
                 break;
             case Z_SET_CLOSE:
                 tab = lastTab == TAB_SETTINGS ? TAB_CHARGE : lastTab;

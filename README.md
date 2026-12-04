@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.7.apk"><img alt="Scarica / Download 0.1.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.8.apk"><img alt="Scarica / Download 0.1.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.7, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.7, first test**:
+> Versione **0.1.8, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.8, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -46,6 +46,12 @@
 <sub><b>Programma</b>: ricarica programmata e riscaldamento intelligente della batteria · <i><b>Schedule</b>: scheduled charging and smart battery heating</i></sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="docs/13-curva-dc-notte.png" alt="Curva DC" width="100%"><br>
+<sub><b>Curva DC</b> in tempo reale: potenza e percentuale, adesso e massima · <i><b>DC curve</b> in real time: power and percentage, now and peak</i></sub></td>
+<td width="50%" valign="top"><img src="docs/14-statistiche-giorno.png" alt="Statistiche" width="100%"><br>
+<sub><b>Statistiche</b>: kWh in AC e DC per giorno o settimana, ultime ricariche · <i><b>Statistics</b>: AC and DC kWh per day or week, recent charges</i></sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/3-consumi-giorno.png" alt="Consumi" width="100%"><br>
 <sub><b>Consumi</b>: dall'accensione o dall'ultima carica, andamento del consumo · <i><b>Consumption</b>: since start or last charge, consumption trend</i></sub></td>
 <td width="50%" valign="top"><img src="docs/4-v2l-notte.png" alt="V2L" width="100%"><br>
@@ -53,7 +59,7 @@
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/9-impostazioni-controlli-giorno.png" alt="Impostazioni" width="100%"><br>
-<sub><b>Impostazioni</b> come nel launcher: Ricarica, App originale, Controlli, Aspetto e lingua, Sistema · <i><b>Settings</b> as in the launcher: Charging, Original app, Checks, Look and language, System</i></sub></td>
+<sub><b>Impostazioni</b> come nel launcher: Ricarica, App originale, Controlli, Aspetto e lingua, Sistema (con Esporta e Cancella statistiche) · <i><b>Settings</b> as in the launcher: Charging, Original app, Checks, Look and language, System (with Export and Delete statistics)</i></sub></td>
 <td width="50%" valign="top"><img src="docs/6-autodiagnosi-notte.png" alt="Autodiagnosi" width="100%"><br>
 <sub><b>Autodiagnosi</b> al primo avvio: cosa c'è, cosa manca, cosa si è sistemato da solo · <i><b>Self-check</b> on first start: what is there, what is missing, what was fixed by itself</i></sub></td>
 </tr>
@@ -84,6 +90,8 @@ i software: riconosce da sola il modello e usa la stessa fonte dei dati dell'app
   **riscaldamento intelligente della batteria**, con la temperatura esterna.
 - **Consumi**: consumo medio, totale, clima e accessori, energia e km recuperati, dall'accensione o dall'ultima carica,
   con il grafico dell'andamento.
+- **Curva DC** in tempo reale durante la ricarica rapida, e **Statistiche**: kWh caricati in AC e DC per giorno e
+  settimana, elenco delle ultime ricariche (registrate da sole, solo nell'app), esporta in CSV o cancella.
 - **V2L** (solo se l'auto ce l'ha): stato, soglia minima dal 20 all'80 %, tempo e autonomia a fine scarica, avvio e
   stop.
 - **Tema** giorno/notte come il launcher, oppure Chiaro o Scuro. **8 lingue**: italiano, inglese, spagnolo, tedesco,
@@ -140,7 +148,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.7.apk
+adb install -r -f MG4Energia-0.1.8.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -177,6 +185,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.8
+- Curva della ricarica DC in tempo reale: in DC, al posto dell'auto, il grafico della potenza (kW) sulla percentuale della batteria, con la potenza di adesso e la massima. In AC la schermata resta com'era.
+- Statistiche delle ricariche AC e DC per giorno e settimana: nuova scheda con i kWh caricati (barre AC e DC, totali) e l'elenco delle ultime ricariche; per le DC si riapre la curva. Le ricariche si registrano da sole anche a schermata chiusa e restano solo nell'app; in Impostazioni → Sistema si esportano in CSV o si cancellano.
+- Grazie a mailnicolacalabro-ui per l'idea.
 
 #### 0.1.7
 - Il limite di ricarica parte appena lo scegli, senza «Confermi?»: l'app ricontrolla lo stato dell'auto subito prima dell'invio e rilegge il valore dopo, e se l'auto non lo accetta il cursore torna al valore letto.
@@ -221,6 +234,8 @@ every software: it detects the model by itself and uses the same data source as 
   heating**, with the outside temperature.
 - **Consumption**: average, total, climate and accessories, recovered energy and km, since start or since the last
   charge, with the trend chart.
+- Real-time **DC curve** during fast charging, and **Statistics**: AC and DC kWh per day and week, list of recent
+  charges (recorded automatically, only in the app), export as CSV or delete.
 - **V2L** (only if the car has it): status, minimum level from 20 to 80 %, time and range at the end of discharge,
   start and stop.
 - Day/night **theme** like the launcher, or Light or Dark. **8 languages**: Italian, English, Spanish, German,
@@ -276,7 +291,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.7.apk
+adb install -r -f MG4Energia-0.1.8.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -314,6 +329,11 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.8
+- Real-time DC charging curve: during DC charging, in place of the car, a chart of power (kW) against battery percentage, with current and peak power. AC charging keeps the usual screen.
+- AC and DC charging statistics per day and week: new tab with the kWh charged (AC and DC bars, totals) and the list of recent charges; DC charges reopen their curve. Charges are recorded automatically even with the screen closed and stay only in the app; Settings → System exports them as CSV or deletes them.
+- Thanks to mailnicolacalabro-ui for the idea.
 
 #### 0.1.7
 - The charge limit is sent as soon as you choose it, without «Confirm?»: the app re-checks the car state right before sending and reads the value back afterwards; if the car does not accept it, the slider goes back to the value read.

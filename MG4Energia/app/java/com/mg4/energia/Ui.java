@@ -283,7 +283,8 @@ final class Ui {
             case "info": id = R.drawable.ic_info; break;
             case "palette": id = R.drawable.ic_palette; break;
             case "swap": id = R.drawable.ic_swap; break;
-            case "x": id = R.drawable.ic_x; break;   // 0.1.7: la X di MG4 Clima (tratto più spesso)
+            case "x": id = R.drawable.ic_x; break;
+            case "bars": id = R.drawable.ic_bars; break;   // 0.1.8: scheda Statistiche   // 0.1.7: la X di MG4 Clima (tratto più spesso)
             default: return null;
         }
         try {

@@ -170,6 +170,38 @@
     <string name="dg_car_perm" formatted="false">Autorisations de la voiture</string>
     <string name="dg_original" formatted="false">Appli Énergie d\'origine</string>
     <string name="dg_anim" formatted="false">Animation de recharge</string>
+    <string name="tab_stats" formatted="false">Statistiques</string>
+    <string name="r_dc_curve" formatted="false">Courbe de recharge DC</string>
+    <string name="r_now" formatted="false">Maintenant</string>
+    <string name="r_max" formatted="false">Maximum</string>
+    <string name="r_curve_wait" formatted="false">La courbe apparaît après les premières secondes</string>
+    <string name="t_energy" formatted="false">Énergie rechargée</string>
+    <string name="t_days" formatted="false">Jours</string>
+    <string name="t_weeks" formatted="false">Semaines</string>
+    <string name="t_totals">AC %1$s kWh · DC %2$s kWh · total %3$s kWh</string>
+    <string name="t_period_days">%1$d derniers jours</string>
+    <string name="t_period_weeks">%1$d dernières semaines</string>
+    <string name="t_last" formatted="false">Dernières recharges</string>
+    <string name="t_none" formatted="false">Aucune recharge enregistrée. Désormais elles s\'enregistrent seules, même écran fermé.</string>
+    <string name="t_partial" formatted="false">partielle</string>
+    <string name="t_curve_btn" formatted="false">Courbe</string>
+    <string name="t_curve_missing" formatted="false">Courbe indisponible</string>
+    <string name="t_loading" formatted="false">Chargement…</string>
+    <string name="t_max_kw">max %1$s kW</string>
+    <string name="t_energy_short" formatted="false">Énergie</string>
+    <string name="t_duration" formatted="false">Durée</string>
+    <string name="g_upd_log" formatted="false">Mises à jour et journaux</string>
+    <string name="g_stats" formatted="false">Statistiques de recharge</string>
+    <string name="s_stats_row">Recharges enregistrées : %1$d</string>
+    <string name="s_stats_sub" formatted="false">Gardées dans l\'appli ; Exporter crée un CSV dans le dossier Download</string>
+    <string name="s_export_btn" formatted="false">Exporter</string>
+    <string name="s_clear_btn" formatted="false">Effacer</string>
+    <string name="q_clear" formatted="false">Effacer toutes les statistiques de recharge ?</string>
+    <string name="q_clear_sub" formatted="false">La liste et les courbes enregistrées sont effacées. Action irréversible.</string>
+    <string name="u_exported">Statistiques exportées : %1$s</string>
+    <string name="u_export_failed" formatted="false">Échec de l\'exportation</string>
+    <string name="u_cleared" formatted="false">Statistiques effacées</string>
+    <string name="dg_kw" formatted="false">Puissance de recharge</string>
     <string name="dg_close" formatted="false">Retour à la fermeture</string>
     <string name="dg_log" formatted="false">Envoi des journaux</string>
     <string name="dg_source" formatted="false">Source des données</string>

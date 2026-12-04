@@ -170,6 +170,38 @@
     <string name="dg_car_perm" formatted="false">Permisos del coche</string>
     <string name="dg_original" formatted="false">App Energía original</string>
     <string name="dg_anim" formatted="false">Animación de carga</string>
+    <string name="tab_stats" formatted="false">Estadísticas</string>
+    <string name="r_dc_curve" formatted="false">Curva de carga DC</string>
+    <string name="r_now" formatted="false">Ahora</string>
+    <string name="r_max" formatted="false">Máxima</string>
+    <string name="r_curve_wait" formatted="false">La curva aparece tras los primeros segundos de carga</string>
+    <string name="t_energy" formatted="false">Energía cargada</string>
+    <string name="t_days" formatted="false">Días</string>
+    <string name="t_weeks" formatted="false">Semanas</string>
+    <string name="t_totals">AC %1$s kWh · DC %2$s kWh · total %3$s kWh</string>
+    <string name="t_period_days">últimos %1$d días</string>
+    <string name="t_period_weeks">últimas %1$d semanas</string>
+    <string name="t_last" formatted="false">Últimas cargas</string>
+    <string name="t_none" formatted="false">Ninguna carga registrada. A partir de ahora se registran solas, incluso con la pantalla cerrada.</string>
+    <string name="t_partial" formatted="false">parcial</string>
+    <string name="t_curve_btn" formatted="false">Curva</string>
+    <string name="t_curve_missing" formatted="false">Curva no disponible</string>
+    <string name="t_loading" formatted="false">Cargando…</string>
+    <string name="t_max_kw">máx. %1$s kW</string>
+    <string name="t_energy_short" formatted="false">Energía</string>
+    <string name="t_duration" formatted="false">Duración</string>
+    <string name="g_upd_log" formatted="false">Actualizaciones y registros</string>
+    <string name="g_stats" formatted="false">Estadísticas de carga</string>
+    <string name="s_stats_row">Cargas guardadas: %1$d</string>
+    <string name="s_stats_sub" formatted="false">Solo se guardan en la app; Exportar crea un CSV en la carpeta Download</string>
+    <string name="s_export_btn" formatted="false">Exportar</string>
+    <string name="s_clear_btn" formatted="false">Borrar</string>
+    <string name="q_clear" formatted="false">¿Borrar todas las estadísticas de carga?</string>
+    <string name="q_clear_sub" formatted="false">Se borran la lista y las curvas guardadas. No se puede deshacer.</string>
+    <string name="u_exported">Estadísticas exportadas: %1$s</string>
+    <string name="u_export_failed" formatted="false">Exportación fallida</string>
+    <string name="u_cleared" formatted="false">Estadísticas borradas</string>
+    <string name="dg_kw" formatted="false">Potencia de carga</string>
     <string name="dg_close" formatted="false">Volver al cerrar</string>
     <string name="dg_log" formatted="false">Envío de registros</string>
     <string name="dg_source" formatted="false">Fuente de datos</string>

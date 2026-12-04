@@ -5,7 +5,7 @@ import android.content.Context;
 import com.mg4.energia.Backend.Cmd;
 
 /**
- * 0.1.7: controlli automatici delle novità di questa versione, con esito ✓ / ✗ / «non disponibile su questa auto»
+ * 0.1.7 e 0.1.8: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
  * (che non conta come errore). Si scrivono nel log a ogni autodiagnosi e a ogni prova dei comandi, e stanno sempre
  * in cima alla diagnostica. I testi sono in italiano: servono solo per i log.
  */
@@ -60,8 +60,32 @@ final class Verifiche {
         return "";
     }
 
+    /**
+     * 0.1.8: curva DC. Servono tensione e corrente del pacco (potenza) e la percentuale; se l'autodiagnosi le ha segnate
+     * come mancanti il grafico non compare e qui si dice «non disponibile».
+     */
+    static String curva(Context c) {
+        String kw = prof(c, Profilo.F_KW), soc = prof(c, Profilo.F_SOC), status = prof(c, Profilo.F_STATUS);
+        if (Profilo.MANCA.equals(kw) || Profilo.ASSENTE.equals(kw)) return ND + " (tensione o corrente del pacco non lette)";
+        if (Profilo.MANCA.equals(soc)) return ND + " (percentuale non letta)";
+        if (Profilo.MANCA.equals(status)) return ND + " (stato di ricarica non letto: la DC non si riconosce)";
+        String[] curves = new java.io.File(c.getFilesDir(), "ricariche").list((d, n) -> n.startsWith("curva-"));
+        String saved = " · curve salvate " + (curves == null ? 0 : curves.length);
+        if (kw.isEmpty()) {   // aggiornamento da una versione vecchia: il profilo non ha ancora la voce, vale la lettura
+            Auto a = Auto.peek();
+            Stato st = a == null ? null : a.last();
+            if (st == null || st.at == 0) return "… in attesa della prima lettura" + saved;
+            if (Float.isNaN(st.packV) || Float.isNaN(st.packA))
+                return "… tensione o corrente del pacco non lette adesso (si vede alla prossima ricarica)" + saved;
+            return SI + " tensione, corrente e percentuale lette (lettura attuale)" + saved;
+        }
+        int live = Ricariche.livePoints();
+        return SI + " tensione, corrente e percentuale lette" + saved + (live > 0 ? " · DC in corso: " + live + " punti" : "");
+    }
+
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.1.7 · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
+        return "verifica 0.1.8 · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
+                + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }
 }

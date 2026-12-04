@@ -14,7 +14,7 @@ import android.view.WindowManager;
 
 /**
  * Schermata di MG4 Energia. Si apre dall'elenco app, dal launcher MG4 (azione com.mg4.energia.APRI con l'extra
- * "scheda": ricarica, programma, consumi, v2l, impostazioni) o dal Guardiano al posto dell'app Energia originale.
+ * "scheda": ricarica, programma, consumi, v2l, statistiche, impostazioni) o dal Guardiano al posto dell'app Energia originale.
  * Al primo avvio di ogni installazione mostra l'autodiagnosi ({@link Autodiagnosi}); finché l'app originale non è
  * verificata la ripete in silenzio ogni 6 ore.
  */
@@ -90,6 +90,7 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
             case "programma": view.setTab(EnergiaView.TAB_SCHEDULE); break;
             case "consumi": view.setTab(EnergiaView.TAB_CONSUMPTION); break;
             case "v2l": view.setTab(EnergiaView.TAB_V2L); break;
+            case "statistiche": view.setTab(EnergiaView.TAB_STATS); break;
             case "impostazioni": view.setTab(EnergiaView.TAB_SETTINGS); break;
             default: break;
         }

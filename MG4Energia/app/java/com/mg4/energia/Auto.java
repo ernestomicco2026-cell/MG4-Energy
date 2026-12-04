@@ -9,8 +9,9 @@ import java.util.Locale;
 
 /**
  * Lettura dei dati di ricarica in un thread di lavoro, da una sola fonte: quella trovata dall'autodiagnosi (salvata in
- * Store.source) oppure, finché non c'è, quella del modello (servizio SAIC su SWI68/SWI133, CarService su SWI69/SWI132). Ogni 2 s con la schermata aperta, ogni 30 s altrimenti (solo per salvare i consumi sulle
- * SWI69/SWI132, dove l'app originale li tiene nel suo database).
+ * Store.source) oppure, finché non c'è, quella del modello (servizio SAIC su SWI68/SWI133, CarService su SWI69/SWI132). Ogni 2 s con la schermata aperta, ogni 30 s altrimenti (per salvare i consumi sulle
+ * SWI69/SWI132, dove l'app originale li tiene nel suo database); dalla 0.1.8 con la schermata chiusa ogni 2 s in DC e
+ * ogni 10 s in AC, per il registro delle ricariche ({@link Ricariche}).
  */
 final class Auto {
     interface Listener {
@@ -121,7 +122,8 @@ final class Auto {
             } catch (Throwable e) {
                 Store.event(ctx, "lettura: errore " + e);
             }
-            work.postDelayed(this, listener != null ? 2000 : 30_000);
+            // 0.1.8: con la schermata chiusa si legge più spesso solo mentre si carica (registro delle ricariche)
+            work.postDelayed(this, listener != null ? 2000 : Ricariche.pollMs(last));
         }
     };
 
@@ -131,6 +133,11 @@ final class Auto {
         if (s.history == null) s.history = ownHistory(s);
         last = s;
         Store.diag(ctx, s.line());
+        try {
+            Ricariche.onState(ctx, s);   // 0.1.8: registro delle ricariche e curva DC
+        } catch (Throwable e) {
+            Store.event(ctx, "ricariche: errore " + e);
+        }
         return s;
     }
 

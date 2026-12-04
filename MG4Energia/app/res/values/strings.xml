@@ -170,6 +170,38 @@
     <string name="dg_car_perm" formatted="false">Car permissions</string>
     <string name="dg_original" formatted="false">Original Energy app</string>
     <string name="dg_anim" formatted="false">Charging animation</string>
+    <string name="tab_stats" formatted="false">Statistics</string>
+    <string name="r_dc_curve" formatted="false">DC charging curve</string>
+    <string name="r_now" formatted="false">Now</string>
+    <string name="r_max" formatted="false">Peak</string>
+    <string name="r_curve_wait" formatted="false">The curve appears after the first seconds of charging</string>
+    <string name="t_energy" formatted="false">Energy charged</string>
+    <string name="t_days" formatted="false">Days</string>
+    <string name="t_weeks" formatted="false">Weeks</string>
+    <string name="t_totals">AC %1$s kWh · DC %2$s kWh · total %3$s kWh</string>
+    <string name="t_period_days">last %1$d days</string>
+    <string name="t_period_weeks">last %1$d weeks</string>
+    <string name="t_last" formatted="false">Recent charges</string>
+    <string name="t_none" formatted="false">No charges recorded yet. From now on they are recorded automatically, even with the screen closed.</string>
+    <string name="t_partial" formatted="false">partial</string>
+    <string name="t_curve_btn" formatted="false">Curve</string>
+    <string name="t_curve_missing" formatted="false">Curve not available</string>
+    <string name="t_loading" formatted="false">Loading…</string>
+    <string name="t_max_kw">peak %1$s kW</string>
+    <string name="t_energy_short" formatted="false">Energy</string>
+    <string name="t_duration" formatted="false">Duration</string>
+    <string name="g_upd_log" formatted="false">Updates and logs</string>
+    <string name="g_stats" formatted="false">Charging statistics</string>
+    <string name="s_stats_row">Saved charges: %1$d</string>
+    <string name="s_stats_sub" formatted="false">Kept only in the app; Export writes a CSV file to the Download folder</string>
+    <string name="s_export_btn" formatted="false">Export</string>
+    <string name="s_clear_btn" formatted="false">Delete</string>
+    <string name="q_clear" formatted="false">Delete all charging statistics?</string>
+    <string name="q_clear_sub" formatted="false">The list and the saved curves are deleted. This cannot be undone.</string>
+    <string name="u_exported">Statistics exported: %1$s</string>
+    <string name="u_export_failed" formatted="false">Export failed</string>
+    <string name="u_cleared" formatted="false">Statistics deleted</string>
+    <string name="dg_kw" formatted="false">Charging power</string>
     <string name="dg_close" formatted="false">Return when closing</string>
     <string name="dg_log" formatted="false">Log upload</string>
     <string name="dg_source" formatted="false">Data source</string>

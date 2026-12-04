@@ -142,7 +142,8 @@ final class Autodiagnosi {
                 close = add(s, G_SYSTEM, R.string.dg_close), log = add(s, G_SYSTEM, R.string.dg_log);
         Passo source = add(s, G_DATA, R.string.dg_source), status = add(s, G_DATA, R.string.k_status),
                 soc = add(s, G_DATA, R.string.k_soc), limit = add(s, G_DATA, R.string.k_limit),
-                current = add(s, G_DATA, R.string.k_current), ctrl = add(s, G_DATA, R.string.k_charge),
+                current = add(s, G_DATA, R.string.k_current), kw = add(s, G_DATA, R.string.dg_kw),
+                ctrl = add(s, G_DATA, R.string.k_charge),
                 sched = add(s, G_DATA, R.string.k_schedule), pile = add(s, G_DATA, R.string.p_piles),
                 heat = add(s, G_DATA, R.string.k_heat), v2l = add(s, G_DATA, R.string.k_v2l),
                 cons = add(s, G_DATA, R.string.k_consumption), hist = add(s, G_DATA, R.string.dg_history),
@@ -219,7 +220,7 @@ final class Autodiagnosi {
                         SystemClock.sleep(1000);
                         r[k] = auto.readNow();
                     }
-                    data(ctx, r, prof, status, soc, limit, current, ctrl, sched, pile, heat, v2l, cons, hist, out, speed, gear, power);
+                    data(ctx, r, prof, status, soc, limit, current, kw, ctrl, sched, pile, heat, v2l, cons, hist, out, speed, gear, power);
                 }
                 for (Passo p : s) if (p.group == G_DATA) lg.append(line(p)).append(" · ");
 
@@ -329,7 +330,7 @@ final class Autodiagnosi {
 
     /** Valuta i dati letti (vale il migliore delle tre letture) e prepara il profilo. */
     private static void data(Context ctx, Stato[] r, Map<String, String> prof, Passo status, Passo soc, Passo limit,
-                             Passo current, Passo ctrl, Passo sched, Passo pile, Passo heat, Passo v2l, Passo cons,
+                             Passo current, Passo kw, Passo ctrl, Passo sched, Passo pile, Passo heat, Passo v2l, Passo cons,
                              Passo hist, Passo out, Passo speed, Passo gear, Passo power) {
         Stato b = r[r.length - 1];
         Stato st = best(r, x -> x.status >= 0 && x.status <= 16);
@@ -342,6 +343,9 @@ final class Autodiagnosi {
         Stato cu = best(r, x -> x.currentCode >= 0 && x.currentCode <= 4);
         read(prof, Profilo.F_CURRENT, current, cu != null, () -> cu == null ? ""
                 : new String[]{"0", "6 A", "8 A", "16 A", L.s(R.string.r_current_max)}[cu.currentCode]);
+        // 0.1.8: tensione e corrente del pacco (potenza, curva DC e kWh delle statistiche)
+        Stato pw = best(r, x -> !Float.isNaN(x.packV) && !Float.isNaN(x.packA));
+        read(prof, Profilo.F_KW, kw, pw != null, () -> pw == null ? "" : String.format(L.locale(), "%.0f V · %.1f A", pw.packV, pw.packA));
         Stato ct = best(r, x -> x.ctrl >= 0);
         read(prof, Profilo.F_CTRL, ctrl, ct != null, () -> "");
         Stato sc = best(r, x -> x.resCtrl >= 0 && x.resStH >= 0 && x.resStM >= 0 && x.resSpH >= 0 && x.resSpM >= 0);

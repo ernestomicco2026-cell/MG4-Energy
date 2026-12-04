@@ -15,6 +15,10 @@
   dopo 2 prove fallite di fila ("no1" = una volta, "no" = spento).
 - Sostituisce l'app Energia originale **solo se l'autodiagnosi ha letto i dati principali** sulla versione
   dell'originale di quell'auto (`Guardiano.java`). Se no resta l'originale.
+- Dalla 0.1.8 (issue #1) il registro delle ricariche (`Ricariche.java`): lo alimenta `Auto` a ogni lettura, anche a
+  schermata chiusa (ogni 2 s in DC, 10 s in AC, 30 s senza ricarica). kWh integrati da tensione × corrente del pacco
+  (l'auto non dà l'energia caricata); tratti senza letture oltre 90 s non si contano e la ricarica è «parziale».
+  Dati solo nell'app (`files/ricariche/`, 400 giorni, ultime 30 curve DC); nei log solo conteggi, mai orari o elenchi.
 - In `releases/latest.json` i campi stanno alla radice, come i launcher: `version`, `apk`, `size`, `sha256`, `notes`.
 
 ## Come rispondere

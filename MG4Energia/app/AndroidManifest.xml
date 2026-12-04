@@ -29,6 +29,8 @@
     <!-- 0.1.7: X per chiudere, come MG4 Clima: vedere i task delle altre app e riportare davanti quella di prima -->
     <uses-permission android:name="android.permission.REAL_GET_TASKS" />
     <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <!-- 0.1.8: «Esporta statistiche» scrive un CSV nella cartella Download (permesso concesso dall'app stessa) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:label="@string/app_name"
