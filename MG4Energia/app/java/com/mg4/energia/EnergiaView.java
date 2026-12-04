@@ -25,6 +25,9 @@ import java.util.Map;
 final class EnergiaView extends FrameLayout {
     interface Host {
         void openOriginal();
+
+        /** 0.1.7: chiude e torna all'app di prima. */
+        void close(String how);
     }
 
     static final int W = 1920, H = 720;
@@ -39,7 +42,7 @@ final class EnergiaView extends FrameLayout {
             Z_ANIM = 16, Z_COLOR = 17, Z_LANG = 18, Z_ORIGINAL = 19, Z_CHECK = 20, Z_LOG = 21, Z_UPDATE = 22,
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
-            Z_AT_CANCEL = 46, Z_AT_NOW = 47;
+            Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48;
 
     private static final class Zone {
         final RectF r;
@@ -508,16 +511,17 @@ final class EnergiaView extends FrameLayout {
         // riscaldamento intelligente della batteria
         boolean heatOn = st.heat == 0;   // lettura: 0 = acceso
         ui.panel(1204, CT, CR, CB);
-        ui.rect(1236, 56, 1864, 330, 24, ui.warmBg);
-        ui.icon("heat", 1290, 124, ui.warm);
-        ui.wrap(L.s(R.string.h_title), 1340, 112, 30, 380, 36, ui.text, Ui.BOLD);
-        ui.toggle(1748, 96, heatOn, can && st.heat >= 0 && prof(Cmd.HEAT) == 0);
-        zones.add(new Zone(1728, 80, 1852, 160, Z_HEAT, heatOn ? 2 : 1));
-        ui.wrap(L.s(R.string.h_desc), 1268, 222, 23, 570, 32, ui.sub, Ui.REG);
-        ui.text(L.s(R.string.h_outside), 1268, 392, 24, ui.sub, Ui.REG);
-        ui.text(Float.isNaN(st.outside) ? "--" : String.format(L.locale(), "%.0f °C", st.outside), 1268, 446, 48, ui.text, Ui.BOLD);
-        ui.text(L.s(R.string.h_state), 1560, 392, 24, ui.sub, Ui.REG);
-        ui.text(st.heat < 0 ? "--" : L.s(heatOn ? R.string.h_on : R.string.h_off), 1560, 446, 48, heatOn ? ui.warm : ui.text, Ui.BOLD);
+        // 0.1.7: il riquadro parte sotto la X di chiusura (in alto a destra)
+        ui.rect(1236, 128, 1864, 360, 24, ui.warmBg);
+        ui.icon("heat", 1290, 188, ui.warm);
+        ui.wrap(L.s(R.string.h_title), 1340, 176, 30, 380, 36, ui.text, Ui.BOLD);
+        ui.toggle(1748, 160, heatOn, can && st.heat >= 0 && prof(Cmd.HEAT) == 0);
+        zones.add(new Zone(1728, 144, 1852, 224, Z_HEAT, heatOn ? 2 : 1));
+        ui.wrap(L.s(R.string.h_desc), 1268, 270, 23, 570, 30, ui.sub, Ui.REG);
+        ui.text(L.s(R.string.h_outside), 1268, 420, 24, ui.sub, Ui.REG);
+        ui.text(Float.isNaN(st.outside) ? "--" : String.format(L.locale(), "%.0f °C", st.outside), 1268, 474, 48, ui.text, Ui.BOLD);
+        ui.text(L.s(R.string.h_state), 1560, 420, 24, ui.sub, Ui.REG);
+        ui.text(st.heat < 0 ? "--" : L.s(heatOn ? R.string.h_on : R.string.h_off), 1560, 474, 48, heatOn ? ui.warm : ui.text, Ui.BOLD);
         ui.wrap(L.s(R.string.note_commands), 1268, 600, 22, 580, 32, ui.sub, Ui.REG);
     }
 
@@ -612,8 +616,8 @@ final class EnergiaView extends FrameLayout {
         zones.add(new Zone(284, 584, 1008, 656, Z_V2L, stop ? 2 : 1));
 
         ui.panel(1064, CT, CR, CB);
-        ui.textFit(L.s(R.string.v_title), 1096, 84, 30, 760, ui.text, Ui.BOLD);
-        ui.textFit(L.s(R.string.v_sub), 1096, 122, 23, 760, ui.sub, Ui.REG);
+        ui.textFit(L.s(R.string.v_title), 1096, 84, 30, 680, ui.text, Ui.BOLD);   // 0.1.7: spazio per la X
+        ui.textFit(L.s(R.string.v_sub), 1096, 122, 23, 680, ui.sub, Ui.REG);
         int lim = drag != null && drag.id == Z_V2L_LIMIT ? dragValue : Stato.v2xPercent(st.v2xLimitCode);
         int limWhy = can ? prof(Cmd.V2L_LIMIT) : blocked();
         ui.slider(1120, 260, 1840, 20, 80, st.soc, lim, ui.battery, 10, lim + " %", limWhy == 0);
@@ -831,7 +835,21 @@ final class EnergiaView extends FrameLayout {
 
     // ---- dialoghi e messaggi -----------------------------------------------------------------------------------------
 
+    /**
+     * 0.1.7 (issue SWI132 #5): X per chiudere, come in MG4 Clima (stessa misura, posizione e palette): riquadro 72×72
+     * nell'angolo in alto a destra, lontano dal bordo basso che resta libero per lo swipe del launcher. Si disegna sopra
+     * l'animazione di ricarica; nelle impostazioni c'è la loro X, che torna alle schede.
+     */
+    static final float X_L = W - 40 - 72, X_T = 40, X_S = 72;
+
+    private void closeButton() {
+        ui.rect(X_L, X_T, X_L + X_S, X_T + X_S, 22, ui.chip);
+        ui.iconBox("x", X_L + 9, X_T + 16, 54, 40, ui.sub);
+        zones.add(new Zone(X_L, X_T, X_L + X_S, X_T + X_S, Z_CLOSE, 0));
+    }
+
     private void overlays() {
+        if (tab != TAB_SETTINGS) closeButton();
         boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || Comandi.busy();
         if (modal) dim();
         if (diagOpen) diagnosis();
@@ -991,6 +1009,21 @@ final class EnergiaView extends FrameLayout {
         confirm(question, null, () -> send(cmd, a, b));
     }
 
+    /**
+     * 0.1.7 (richiesta di Ernesto del 02/12): il limite di ricarica parte appena si lascia il cursore, senza
+     * «Confermi?». Restano il ricontrollo dello stato subito prima dell'invio e la rilettura dopo ({@link Comandi});
+     * se l'auto non lo accetta compare il messaggio e il cursore torna al valore letto.
+     */
+    private void limitNow(int percent, int code) {
+        int why = Autodiagnosi.busy() ? R.string.dg_busy : Comandi.busy() ? R.string.d_sending : Comandi.check(ctx, st, Cmd.LIMIT, code, 0);
+        if (why != 0) {
+            Comandi.limitLog(ctx, "prima " + Comandi.limitTxt(st.limitCode) + " · scelta " + percent + " % · non inviato: " + L.it(why));
+            showBanner(L.s(why));
+            return;
+        }
+        send(Cmd.LIMIT, code, 0);
+    }
+
     private void send(Cmd cmd, int a, int b) {
         Comandi.run(ctx, cmd, a, b, (ok, msg) -> {
             showBanner(msg);
@@ -1063,7 +1096,7 @@ final class EnergiaView extends FrameLayout {
     private void sliderDone(Zone z, int v) {
         if (z.id == Z_LIMIT) {
             int code = Stato.limitCode(v);
-            if (code > 0 && code != st.limitCode) ask(L.f(R.string.q_limit, v), Cmd.LIMIT, code, 0);
+            if (code > 0 && code != st.limitCode) limitNow(v, code);
         } else if (z.id == Z_V2L_LIMIT) {
             int code = Stato.v2xCode(v);
             if (code > 0 && code != st.v2xLimitCode) ask(L.f(R.string.q_v2l_limit, v), Cmd.V2L_LIMIT, code, 0);
@@ -1179,6 +1212,9 @@ final class EnergiaView extends FrameLayout {
             case Z_SEC:
                 setSec = z.arg;
                 invalidate();
+                break;
+            case Z_CLOSE:
+                if (host != null) host.close("X in alto a destra");
                 break;
             case Z_SET_CLOSE:
                 tab = lastTab == TAB_SETTINGS ? TAB_CHARGE : lastTab;

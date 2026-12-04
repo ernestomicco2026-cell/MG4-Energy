@@ -127,7 +127,6 @@
     <string name="d_sending" formatted="false">Komut gönderiliyor…</string>
     <string name="t_start" formatted="false">Planlı şarj başlangıcı</string>
     <string name="t_end" formatted="false">Planlı şarj bitişi</string>
-    <string name="q_limit">Şarj sınırı %%%1$d olarak ayarlansın mı?</string>
     <string name="q_current">Şarj akımı %1$s olarak ayarlansın mı?</string>
     <string name="q_start" formatted="false">Şarj başlatılsın mı?</string>
     <string name="q_stop" formatted="false">Şarj durdurulsun mu?</string>
@@ -171,6 +170,7 @@
     <string name="dg_car_perm" formatted="false">Araç izinleri</string>
     <string name="dg_original" formatted="false">Orijinal Enerji uygulaması</string>
     <string name="dg_anim" formatted="false">Şarj animasyonu</string>
+    <string name="dg_close" formatted="false">Kapatınca geri dönüş</string>
     <string name="dg_log" formatted="false">Günlük gönderimi</string>
     <string name="dg_source" formatted="false">Veri kaynağı</string>
     <string name="dg_history" formatted="false">Tüketim geçmişi</string>
@@ -195,6 +195,8 @@
     <string name="dg_d_guess" formatted="false">tanınmadı, en yaygını seçildi</string>
     <string name="dg_d_not_system" formatted="false">MG4 Enerji\'yi sistem uygulaması olarak yükle</string>
     <string name="dg_d_perm_missing">%1$d izin verilmedi</string>
+    <string name="dg_d_close_full" formatted="false">önceki uygulamaya döner</string>
+    <string name="dg_d_close_basic" formatted="false">yalnızca basit kapatma (izin eksik)</string>
     <string name="dg_d_not_available" formatted="false">bu yazılımda yok</string>
     <string name="dg_d_perm_not_needed">%1$d izin verilmedi, burada gerekmez</string>
     <string name="dg_d_verified" formatted="false">doğrulandı</string>

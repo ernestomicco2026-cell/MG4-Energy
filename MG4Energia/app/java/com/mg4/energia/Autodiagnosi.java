@@ -139,7 +139,7 @@ final class Autodiagnosi {
         Passo model = add(s, G_SYSTEM, R.string.dg_model), secure = add(s, G_SYSTEM, R.string.dg_secure),
                 access = add(s, G_SYSTEM, R.string.dg_access), perms = add(s, G_SYSTEM, R.string.dg_car_perm),
                 original = add(s, G_SYSTEM, R.string.dg_original), anim = add(s, G_SYSTEM, R.string.dg_anim),
-                log = add(s, G_SYSTEM, R.string.dg_log);
+                close = add(s, G_SYSTEM, R.string.dg_close), log = add(s, G_SYSTEM, R.string.dg_log);
         Passo source = add(s, G_DATA, R.string.dg_source), status = add(s, G_DATA, R.string.k_status),
                 soc = add(s, G_DATA, R.string.k_soc), limit = add(s, G_DATA, R.string.k_limit),
                 current = add(s, G_DATA, R.string.k_current), ctrl = add(s, G_DATA, R.string.k_charge),
@@ -184,6 +184,9 @@ final class Autodiagnosi {
                         set(anim, FIXED, () -> L.f(R.string.dg_d_downloading, col));
                     }
                 }
+                // 0.1.7: X per chiudere, ritorno all'app di prima (permessi dei task)
+                boolean full = Ritorno.full(ctx);
+                set(close, full ? OK : WARN, () -> L.s(full ? R.string.dg_d_close_full : R.string.dg_d_close_basic));
                 if (!LogSend.configured()) set(log, WARN, () -> L.s(R.string.dg_d_not_configured));
                 for (Passo p : s) if (p.group == G_SYSTEM && p.esito != WAIT) lg.append(line(p)).append(" · ");
 
@@ -237,6 +240,7 @@ final class Autodiagnosi {
                 lg.append("errore ").append(e);
             }
             Store.event(ctx, lg.toString());
+            Store.event(ctx, Verifiche.line(ctx));   // 0.1.7: controlli delle novità
             running = false;
             diagDone = true;
             changed();
@@ -528,6 +532,7 @@ final class Autodiagnosi {
                     : L.f(R.string.dg_sum_test, ok, bad, skip);
             lg.append(ok).append(" riusciti, ").append(bad).append(" non riusciti, ").append(skip).append(" saltati");
             Store.event(ctx, lg.toString());
+            Store.event(ctx, Verifiche.line(ctx));   // 0.1.7: limite senza conferma
             testing = false;
             auto.refresh();
             changed();

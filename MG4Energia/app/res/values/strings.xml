@@ -127,7 +127,6 @@
     <string name="d_sending" formatted="false">Sending the command…</string>
     <string name="t_start" formatted="false">Scheduled charging start</string>
     <string name="t_end" formatted="false">Scheduled charging end</string>
-    <string name="q_limit">Set the charge limit to %1$d %%?</string>
     <string name="q_current">Set the charging current to %1$s?</string>
     <string name="q_start" formatted="false">Start charging?</string>
     <string name="q_stop" formatted="false">Stop charging?</string>
@@ -171,6 +170,7 @@
     <string name="dg_car_perm" formatted="false">Car permissions</string>
     <string name="dg_original" formatted="false">Original Energy app</string>
     <string name="dg_anim" formatted="false">Charging animation</string>
+    <string name="dg_close" formatted="false">Return when closing</string>
     <string name="dg_log" formatted="false">Log upload</string>
     <string name="dg_source" formatted="false">Data source</string>
     <string name="dg_history" formatted="false">Consumption history</string>
@@ -195,6 +195,8 @@
     <string name="dg_d_guess" formatted="false">not recognised, using the most common</string>
     <string name="dg_d_not_system" formatted="false">install MG4 Energy as a system app</string>
     <string name="dg_d_perm_missing">%1$d not granted</string>
+    <string name="dg_d_close_full" formatted="false">back to the previous app</string>
+    <string name="dg_d_close_basic" formatted="false">simple close only (permission missing)</string>
     <string name="dg_d_not_available" formatted="false">not available on this software</string>
     <string name="dg_d_perm_not_needed">%1$d not granted, not needed here</string>
     <string name="dg_d_verified" formatted="false">verified</string>

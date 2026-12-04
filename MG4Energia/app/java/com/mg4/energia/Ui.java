@@ -254,33 +254,49 @@ final class Ui {
     }
 
     void icon(String name, float cx, float cy, float size, int color) {
-        if (res == null) return;
-        android.graphics.drawable.Drawable d = icons.get(name);
-        if (d == null) {
-            int id;
-            switch (name) {
-                case "bolt": id = R.drawable.ic_bolt; break;
-                case "clock": id = R.drawable.ic_clock; break;
-                case "chart": id = R.drawable.ic_chart; break;
-                case "plug": id = R.drawable.ic_plug; break;
-                case "gear": id = R.drawable.ic_gear; break;
-                case "heat": id = R.drawable.ic_thermo; break;
-                case "close": id = R.drawable.ic_close; break;
-                case "check": id = R.drawable.ic_check; break;
-                case "info": id = R.drawable.ic_info; break;
-                case "palette": id = R.drawable.ic_palette; break;
-                case "swap": id = R.drawable.ic_swap; break;
-                default: return;
-            }
-            try {
-                d = res.getDrawable(id).mutate();
-            } catch (Throwable e) {
-                return;
-            }
-            icons.put(name, d);
-        }
+        android.graphics.drawable.Drawable d = drawable(name);
+        if (d == null) return;
         int h = Math.round(size / 2);
-        d.setBounds(Math.round(cx) - h, Math.round(cy) - h, Math.round(cx) + h, Math.round(cy) + h);
+        draw(d, Math.round(cx) - h, Math.round(cy) - h, Math.round(cx) + h, Math.round(cy) + h, color);
+    }
+
+    /** 0.1.7: icona in un riquadro w×h (come icon() di MG4 Clima, per la X di chiusura). */
+    void iconBox(String name, float l, float tp, float w, float h, int color) {
+        android.graphics.drawable.Drawable d = drawable(name);
+        if (d != null) draw(d, Math.round(l), Math.round(tp), Math.round(l + w), Math.round(tp + h), color);
+    }
+
+    private static android.graphics.drawable.Drawable drawable(String name) {
+        if (res == null) return null;
+        android.graphics.drawable.Drawable d = icons.get(name);
+        if (d != null) return d;
+        int id;
+        switch (name) {
+            case "bolt": id = R.drawable.ic_bolt; break;
+            case "clock": id = R.drawable.ic_clock; break;
+            case "chart": id = R.drawable.ic_chart; break;
+            case "plug": id = R.drawable.ic_plug; break;
+            case "gear": id = R.drawable.ic_gear; break;
+            case "heat": id = R.drawable.ic_thermo; break;
+            case "close": id = R.drawable.ic_close; break;
+            case "check": id = R.drawable.ic_check; break;
+            case "info": id = R.drawable.ic_info; break;
+            case "palette": id = R.drawable.ic_palette; break;
+            case "swap": id = R.drawable.ic_swap; break;
+            case "x": id = R.drawable.ic_x; break;   // 0.1.7: la X di MG4 Clima (tratto più spesso)
+            default: return null;
+        }
+        try {
+            d = res.getDrawable(id).mutate();
+        } catch (Throwable e) {
+            return null;
+        }
+        icons.put(name, d);
+        return d;
+    }
+
+    private void draw(android.graphics.drawable.Drawable d, int l, int t, int r, int b, int color) {
+        d.setBounds(l, t, r, b);
         d.setTint(color);
         d.draw(c);
     }

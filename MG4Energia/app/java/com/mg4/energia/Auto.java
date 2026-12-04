@@ -18,7 +18,12 @@ final class Auto {
         void onState(Stato s);
     }
 
-    private static Auto instance;
+    private static volatile Auto instance;
+
+    /** 0.1.7: l'istanza se c'è già, senza prendere il lock (per la diagnostica, che si scrive dentro Store). */
+    static Auto peek() {
+        return instance;
+    }
 
     static synchronized Auto get(Context c) {
         if (instance == null) instance = new Auto(c.getApplicationContext());

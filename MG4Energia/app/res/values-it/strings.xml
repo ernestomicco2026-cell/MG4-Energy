@@ -127,7 +127,6 @@
     <string name="d_sending" formatted="false">Invio del comando…</string>
     <string name="t_start" formatted="false">Inizio della ricarica programmata</string>
     <string name="t_end" formatted="false">Fine della ricarica programmata</string>
-    <string name="q_limit">Impostare il limite di ricarica al %1$d %%?</string>
     <string name="q_current">Impostare la corrente di ricarica a %1$s?</string>
     <string name="q_start" formatted="false">Avviare la ricarica?</string>
     <string name="q_stop" formatted="false">Fermare la ricarica?</string>
@@ -171,6 +170,7 @@
     <string name="dg_car_perm" formatted="false">Permessi dell\'auto</string>
     <string name="dg_original" formatted="false">App Energia originale</string>
     <string name="dg_anim" formatted="false">Animazione di ricarica</string>
+    <string name="dg_close" formatted="false">Ritorno alla chiusura</string>
     <string name="dg_log" formatted="false">Invio dei log</string>
     <string name="dg_source" formatted="false">Fonte dei dati</string>
     <string name="dg_history" formatted="false">Storico dei consumi</string>
@@ -195,6 +195,8 @@
     <string name="dg_d_guess" formatted="false">non riconosciuto, scelto il più diffuso</string>
     <string name="dg_d_not_system" formatted="false">installa MG4 Energia come app di sistema</string>
     <string name="dg_d_perm_missing">%1$d non concessi</string>
+    <string name="dg_d_close_full" formatted="false">torna all\'app di prima</string>
+    <string name="dg_d_close_basic" formatted="false">solo chiusura semplice (permesso mancante)</string>
     <string name="dg_d_not_available" formatted="false">non disponibile su questo software</string>
     <string name="dg_d_perm_not_needed">%1$d non concessi, non servono qui</string>
     <string name="dg_d_verified" formatted="false">verificata</string>

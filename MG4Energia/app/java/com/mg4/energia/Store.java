@@ -303,6 +303,7 @@ public final class Store {
         sb.append("sostituzione: ").append(replace(c) ? "attiva" : "spenta").append(bypassed(c) ? " (sospesa: originale aperta apposta)" : "")
                 .append(" · accessibilità: ").append(Guardiano.enabledState(c)).append('\n');
         sb.append("verifica: ").append(verifyResult(c).isEmpty() ? "mai fatta" : verifyResult(c)).append('\n');
+        sb.append(Verifiche.line(c)).append('\n');
         sb.append("autodiagnosi: ").append(diagAt(c) == 0 ? "mai fatta"
                 : new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US).format(new Date(diagAt(c))))
                 .append(" · fonte ").append(source(c).isEmpty() ? "dal modello" : source(c)).append('\n');

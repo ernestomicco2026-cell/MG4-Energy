@@ -127,7 +127,6 @@
     <string name="d_sending" formatted="false">Envoi de la commande…</string>
     <string name="t_start" formatted="false">Début de la recharge programmée</string>
     <string name="t_end" formatted="false">Fin de la recharge programmée</string>
-    <string name="q_limit">Régler la limite de recharge à %1$d %% ?</string>
     <string name="q_current">Régler le courant de recharge sur %1$s ?</string>
     <string name="q_start" formatted="false">Démarrer la recharge ?</string>
     <string name="q_stop" formatted="false">Arrêter la recharge ?</string>
@@ -171,6 +170,7 @@
     <string name="dg_car_perm" formatted="false">Autorisations de la voiture</string>
     <string name="dg_original" formatted="false">Appli Énergie d\'origine</string>
     <string name="dg_anim" formatted="false">Animation de recharge</string>
+    <string name="dg_close" formatted="false">Retour à la fermeture</string>
     <string name="dg_log" formatted="false">Envoi des journaux</string>
     <string name="dg_source" formatted="false">Source des données</string>
     <string name="dg_history" formatted="false">Historique de consommation</string>
@@ -195,6 +195,8 @@
     <string name="dg_d_guess" formatted="false">non reconnu, le plus courant est utilisé</string>
     <string name="dg_d_not_system" formatted="false">installe MG4 Énergie comme appli système</string>
     <string name="dg_d_perm_missing">%1$d non accordées</string>
+    <string name="dg_d_close_full" formatted="false">retour à l\'appli précédente</string>
+    <string name="dg_d_close_basic" formatted="false">fermeture simple (autorisation manquante)</string>
     <string name="dg_d_not_available" formatted="false">non disponible sur ce logiciel</string>
     <string name="dg_d_perm_not_needed">%1$d non accordées, inutiles ici</string>
     <string name="dg_d_verified" formatted="false">vérifiée</string>

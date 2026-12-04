@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.6.apk"><img alt="Scarica / Download 0.1.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.7.apk"><img alt="Scarica / Download 0.1.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.6, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.6, first test**:
+> Versione **0.1.7, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.7, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -101,7 +101,7 @@ Da dove arrivano i dati:
 
 Ogni comando segue sempre gli stessi passi:
 
-1. **conferma** sullo schermo;
+1. **conferma** sullo schermo (il limite di ricarica no: parte appena lo scegli);
 2. subito prima dell'invio si rileggono **marcia, velocità e stato**: l'auto deve essere ferma in **P** e accesa
    (altrimenti la batteria non accetta comandi). Per esempio non si avvia una ricarica durante una scarica V2L;
 3. si manda il comando e si **rilegge** il valore fino a 4 secondi dopo;
@@ -140,7 +140,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.6.apk
+adb install -r -f MG4Energia-0.1.7.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -177,6 +177,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.7
+- Il limite di ricarica parte appena lo scegli, senza «Confermi?»: l'app ricontrolla lo stato dell'auto subito prima dell'invio e rilegge il valore dopo, e se l'auto non lo accetta il cursore torna al valore letto.
+- Nuova X in alto a destra, come in MG4 Clima: chiude e torna all'app da cui eri arrivato, di solito il launcher. Anche il tasto indietro e lo swipe del launcher dal bordo basso tornano lì, mai alla home dell'auto né all'app Energia originale.
+- Controlli automatici di queste novità nell'autodiagnosi e nei log.
 
 #### 0.1.6
 - Correzioni: aggiornamenti con una sola riga di errore al giorno nel log; accensione letta anche sulle SWI69 (o «non disponibile» senza errore); prova dei comandi più paziente (rilettura e seconda spedizione), e un comando si spegne solo dopo due prove fallite; log sempre in italiano.
@@ -233,7 +238,7 @@ Where the data comes from:
 
 Every command follows the same steps:
 
-1. **confirmation** on screen;
+1. **confirmation** on screen (not for the charge limit: it is sent as soon as you choose it);
 2. right before sending, **gear, speed and status** are read again: the car must be stopped in **P** and switched on
    (otherwise the battery takes no commands). For example, charging does not start during a V2L discharge;
 3. the command is sent and the value is **read back** for up to 4 seconds;
@@ -271,7 +276,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.6.apk
+adb install -r -f MG4Energia-0.1.7.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -309,6 +314,11 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.7
+- The charge limit is sent as soon as you choose it, without «Confirm?»: the app re-checks the car state right before sending and reads the value back afterwards; if the car does not accept it, the slider goes back to the value read.
+- New X at the top right, as in MG4 Climate: it closes the app and goes back to the app you came from, usually the launcher. The back key and the launcher swipe from the bottom edge go back there too, never to the car home screen or to the original Energy app.
+- Automatic checks of these changes in the self-diagnosis and in the logs.
 
 #### 0.1.6
 - Fixes: updates write a single error line a day in the log; ignition read on SWI69 too (or «not available» without errors); more patient command test (re-read and second send), a command is turned off only after two failed tests; logs always in Italian.

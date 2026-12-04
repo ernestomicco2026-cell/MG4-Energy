@@ -8,7 +8,7 @@ import android.os.SystemClock;
 import com.mg4.energia.Backend.Cmd;
 
 /**
- * Invio dei comandi all'auto, sempre dopo la conferma nella schermata:
+ * Invio dei comandi all'auto, dopo la conferma nella schermata (0.1.7: il limite di ricarica parte senza conferma):
  * <ol>
  *   <li>subito prima dell'invio si rilegge lo stato (auto ferma in P, BMS disponibile o quadro acceso, condizioni
  *       del comando: per esempio niente avvio della ricarica durante una scarica V2L);</li>
@@ -24,6 +24,12 @@ final class Comandi {
     }
 
     private static volatile boolean busy;
+    /** 0.1.7: esito dell'ultimo limite di ricarica mandato a mano in questa accensione (per {@link Verifiche}). */
+    private static volatile String lastLimit;
+
+    static String lastLimit() {
+        return lastLimit;
+    }
     private static final Handler main = new Handler(Looper.getMainLooper());
 
     private Comandi() {
@@ -48,10 +54,14 @@ final class Comandi {
                 if (why != 0) {
                     msg = L.s(why);
                     Store.event(ctx, "comando " + what + " · non inviato: " + L.it(why) + " · " + value(before, cmd));
+                    if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
+                            + " · scelta " + limitTxt(a) + " · non inviato (stato ricontrollato)");
                 } else {
                     String err = auto.backend().send(cmd, a, b);
                     if (err != null) {
                         msg = L.f(R.string.c_err_send, err);
+                        if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
+                                + " · scelta " + limitTxt(a) + " · invio non riuscito");
                         Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · invio non riuscito: " + err);
                     } else {
                         Stato after = null;
@@ -63,6 +73,9 @@ final class Comandi {
                         msg = ok ? L.s(R.string.c_ok) : L.s(R.string.c_fail_readback);
                         Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · inviato " + what
                                 + " · riletto " + (after == null ? "?" : value(after, cmd)) + " · " + (ok ? "riuscito" : "NON riuscito"));
+                        if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
+                                + " · scelta " + limitTxt(a) + " · dopo "
+                                + (after == null ? "?" : limitTxt(after.limitCode)) + " · " + (ok ? "riuscito" : "NON riuscito"));
                         if (!ok) LogSend.send(ctx, "comando-non-riuscito", null);
                     }
                 }
@@ -76,6 +89,17 @@ final class Comandi {
             final String fMsg = msg;
             main.post(() -> done.done(fOk, fMsg));
         });
+    }
+
+    static void limitLog(Context c, String line) {
+        lastLimit = line;
+        Store.event(c, "comandi.limite: " + line);
+    }
+
+    /** Limite di ricarica per il log comandi.limite: «80 %», oppure «?» se non letto. */
+    static String limitTxt(int code) {
+        int p = Stato.limitPercent(code);
+        return p < 0 ? "? (" + code + ")" : p + " %";
     }
 
     private static boolean needsB(Cmd cmd) {

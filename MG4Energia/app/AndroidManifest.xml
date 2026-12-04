@@ -26,6 +26,9 @@
     <uses-permission android:name="android.car.permission.CAR_SPEED" />
     <!-- aggiornamenti di MG4 Energia dalle impostazioni (chiave di piattaforma) -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <!-- 0.1.7: X per chiudere, come MG4 Clima: vedere i task delle altre app e riportare davanti quella di prima -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
 
     <application
         android:label="@string/app_name"

@@ -51,6 +51,7 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
         } catch (Throwable ignored) {
         }
         handle(getIntent());
+        Ritorno.onOpen(this, getIntent(), fromOriginal);   // 0.1.7: alla chiusura si torna lì
         if (!Autodiagnosi.firstRun(this)) Guardiano.ensureEnabled(this);
         Profilo.migrate(this);   // 0.1.6: un solo fallimento non spegne più un comando   // al primo avvio lo fa l'autodiagnosi
         Tema.start(this);
@@ -76,6 +77,7 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         handle(i);
+        Ritorno.onOpen(this, i, fromOriginal);
     }
 
     private void handle(Intent i) {
@@ -150,13 +152,17 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
     @Override
     public void onBackPressed() {
         if (view.closeOverlay()) return;
-        // aperta al posto dell'originale: si torna alla home, non all'originale che sta sotto
-        if (fromOriginal) {
-            try {
-                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable ignored) {
-            }
-        }
+        close("tasto indietro o swipe dal bordo");
+    }
+
+    /**
+     * 0.1.7: chiusura con la X o con il tasto indietro (anche lo swipe del launcher dal bordo basso). Si torna all'app
+     * di prima, mai all'intent HOME e mai all'app Energia originale che sta sotto quando MG4 Energia l'ha sostituita.
+     */
+    @Override
+    public void close(String how) {
+        if (isFinishing()) return;
+        Store.event(this, Ritorno.back(this, how));
         finish();
     }
 
