@@ -127,19 +127,7 @@
     <string name="d_sending" formatted="false">Invio del comando…</string>
     <string name="t_start" formatted="false">Inizio della ricarica programmata</string>
     <string name="t_end" formatted="false">Fine della ricarica programmata</string>
-    <string name="q_current">Impostare la corrente di ricarica a %1$s?</string>
-    <string name="q_start" formatted="false">Avviare la ricarica?</string>
-    <string name="q_stop" formatted="false">Fermare la ricarica?</string>
-    <string name="q_stop_dc" formatted="false">Fermare la ricarica? Alla colonnina rapida per ripartire può servire riavviarla dalla colonnina.</string>
-    <string name="q_sched_on" formatted="false">Accendere la ricarica programmata?</string>
-    <string name="q_sched_off" formatted="false">Spegnere la ricarica programmata?</string>
-    <string name="q_continue_on" formatted="false">Continuare fino al limite dopo l\'ora di fine?</string>
-    <string name="q_continue_off" formatted="false">Fermare la ricarica all\'ora di fine?</string>
-    <string name="q_heat_on" formatted="false">Accendere il riscaldamento intelligente della batteria?</string>
-    <string name="q_heat_off" formatted="false">Spegnere il riscaldamento intelligente della batteria?</string>
-    <string name="q_v2l_start" formatted="false">Avviare la scarica V2L?</string>
-    <string name="q_v2l_stop" formatted="false">Fermare la scarica V2L?</string>
-    <string name="q_v2l_limit">Fermare la scarica al %1$d %%?</string>
+    <string name="c_limit_ok">Limite di ricarica: %1$d %%</string>
     <string name="c_ok" formatted="false">Comando eseguito</string>
     <string name="c_fail_readback" formatted="false">L\'auto non ha confermato il comando</string>
     <string name="c_err_send">Comando non inviato: %1$s</string>

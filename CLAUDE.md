@@ -45,8 +45,8 @@
 - Date nei log e nei percorsi con `Locale.US`. Errori che si ripetono (es. aggiornamenti 404): una riga al giorno.
 
 ## Comandi all'auto
-- Nessun comando mentre si viaggia. Ogni comando dato a mano: conferma (tranne il limite di ricarica, che dalla 0.1.7
-  parte subito: scelta di Ernesto del 02/12), ricontrollo dello stato subito prima dell'invio (ferma in
+- Nessun comando mentre si viaggia. Ogni comando dato a mano parte subito, senza conferma e senza finestra «Invio»
+  (scelta di Ernesto del 05/12, dalla 0.1.9; esito in un piccolo avviso in alto), con ricontrollo dello stato subito prima dell'invio (ferma in
   P, BMS disponibile o quadro acceso), rilettura dopo l'invio e riga nel log (`Comandi.java`).
 - Attenzione ai valori diversi tra lettura e scrittura: riscaldamento batteria (letto 0 = acceso, si scrive 1 per
   accendere e 2 per spegnere); caricatori della programmazione (il servizio accetta 1 e 2: per ora solo in lettura).

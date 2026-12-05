@@ -8,7 +8,7 @@ import android.os.SystemClock;
 import com.mg4.energia.Backend.Cmd;
 
 /**
- * Invio dei comandi all'auto, dopo la conferma nella schermata (0.1.7: il limite di ricarica parte senza conferma):
+ * Invio dei comandi all'auto (dalla 0.1.9 senza conferma e senza finestra, scelta di Ernesto del 05/12):
  * <ol>
  *   <li>subito prima dell'invio si rilegge lo stato (auto ferma in P, BMS disponibile o quadro acceso, condizioni
  *       del comando: per esempio niente avvio della ricarica durante una scarica V2L);</li>
@@ -38,6 +38,7 @@ final class Comandi {
     static boolean busy() {
         return busy;
     }
+
 
     static void run(Context c, Cmd cmd, int a, int b, Done done) {
         if (busy || Autodiagnosi.busy()) return;
@@ -70,7 +71,8 @@ final class Comandi {
                             after = auto.readNow();
                             ok = expected(after, cmd, a, b);
                         }
-                        msg = ok ? L.s(R.string.c_ok) : L.s(R.string.c_fail_readback);
+                        msg = !ok ? L.s(R.string.c_fail_readback)
+                                : cmd == Cmd.LIMIT ? L.f(R.string.c_limit_ok, Stato.limitPercent(a)) : L.s(R.string.c_ok);
                         Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · inviato " + what
                                 + " · riletto " + (after == null ? "?" : value(after, cmd)) + " · " + (ok ? "riuscito" : "NON riuscito"));
                         if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)

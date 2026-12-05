@@ -127,19 +127,7 @@
     <string name="d_sending" formatted="false">Komut gönderiliyor…</string>
     <string name="t_start" formatted="false">Planlı şarj başlangıcı</string>
     <string name="t_end" formatted="false">Planlı şarj bitişi</string>
-    <string name="q_current">Şarj akımı %1$s olarak ayarlansın mı?</string>
-    <string name="q_start" formatted="false">Şarj başlatılsın mı?</string>
-    <string name="q_stop" formatted="false">Şarj durdurulsun mu?</string>
-    <string name="q_stop_dc" formatted="false">Şarj durdurulsun mu? Hızlı şarj istasyonunda yeniden başlatmak için istasyonu kullanmak gerekebilir.</string>
-    <string name="q_sched_on" formatted="false">Planlı şarj açılsın mı?</string>
-    <string name="q_sched_off" formatted="false">Planlı şarj kapatılsın mı?</string>
-    <string name="q_continue_on" formatted="false">Bitiş saatinden sonra sınıra kadar devam edilsin mi?</string>
-    <string name="q_continue_off" formatted="false">Şarj bitiş saatinde durdurulsun mu?</string>
-    <string name="q_heat_on" formatted="false">Akıllı batarya ısıtma açılsın mı?</string>
-    <string name="q_heat_off" formatted="false">Akıllı batarya ısıtma kapatılsın mı?</string>
-    <string name="q_v2l_start" formatted="false">V2L deşarjı başlatılsın mı?</string>
-    <string name="q_v2l_stop" formatted="false">V2L deşarjı durdurulsun mu?</string>
-    <string name="q_v2l_limit">Deşarj %%%1$d seviyesinde durdurulsun mu?</string>
+    <string name="c_limit_ok">Şarj sınırı: %%%1$d</string>
     <string name="c_ok" formatted="false">Komut uygulandı</string>
     <string name="c_fail_readback" formatted="false">Araç komutu onaylamadı</string>
     <string name="c_err_send">Komut gönderilmedi: %1$s</string>

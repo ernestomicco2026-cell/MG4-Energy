@@ -1,7 +1,7 @@
 {
-  "version": "0.1.8",
-  "apk": "releases/MG4Energia-0.1.8.apk",
-  "size": 279991,
-  "sha256": "94c94dd6f79912ea56bb03b2eef71baa33a63d10a721e7c83841d3ca656eca20",
-  "notes": "Curva della ricarica DC in tempo reale. Statistiche delle ricariche AC e DC per giorno e settimana, con esporta e cancella. Grazie a mailnicolacalabro-ui."
+  "version": "0.1.9",
+  "apk": "releases/MG4Energia-0.1.9.apk",
+  "size": 271799,
+  "sha256": "f33b4cd495a04154370365fd6eb4abdeca9f16d413153f5a879068e53d0c2c67",
+  "notes": "Tutti i comandi sono silenziosi: niente più conferma né finestra di invio, l'esito compare in un piccolo avviso in alto."
 }

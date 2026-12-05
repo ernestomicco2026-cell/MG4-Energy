@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.1.8.apk"><img alt="Scarica / Download 0.1.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.1.9.apk"><img alt="Scarica / Download 0.1.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.1.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.1.8, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.8, first test**:
+> Versione **0.1.9, prima prova**: studiata sui firmware originali, da provare in auto · version **0.1.9, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -41,7 +41,7 @@
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/1-ricarica-giorno.png" alt="Ricarica" width="100%"><br>
-<sub><b>Ricarica</b>: animazione del launcher, potenza, fine prevista, limite e corrente · <i><b>Charging</b>: launcher animation, power, expected end, limit and current</i></sub></td>
+<sub><b>Ricarica</b>: animazione del launcher, potenza, fine prevista, limite e corrente; l'esito dei comandi in un avviso in alto · <i><b>Charging</b>: launcher animation, power, expected end, limit and current; command results in a notice at the top</i></sub></td>
 <td width="50%" valign="top"><img src="docs/2-programma-notte.png" alt="Programma" width="100%"><br>
 <sub><b>Programma</b>: ricarica programmata e riscaldamento intelligente della batteria · <i><b>Schedule</b>: scheduled charging and smart battery heating</i></sub></td>
 </tr>
@@ -109,7 +109,7 @@ Da dove arrivano i dati:
 
 Ogni comando segue sempre gli stessi passi:
 
-1. **conferma** sullo schermo (il limite di ricarica no: parte appena lo scegli);
+1. si sceglie e il comando parte subito, **senza conferma** e senza finestre: l'esito compare in un piccolo avviso in alto;
 2. subito prima dell'invio si rileggono **marcia, velocità e stato**: l'auto deve essere ferma in **P** e accesa
    (altrimenti la batteria non accetta comandi). Per esempio non si avvia una ricarica durante una scarica V2L;
 3. si manda il comando e si **rilegge** il valore fino a 4 secondi dopo;
@@ -148,7 +148,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.1.8.apk
+adb install -r -f MG4Energia-0.1.9.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -185,6 +185,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.1.9
+- Tutti i comandi sono silenziosi: niente più «Confermi?» né finestra «Invio del comando» (limite e corrente di ricarica, avvio e stop, programmazione, riscaldamento della batteria, V2L e sua soglia). Il controllo resta sul valore scelto e l'esito compare in un piccolo avviso in alto. Restano il ricontrollo dell'auto prima dell'invio e la rilettura dopo.
 
 #### 0.1.8
 - Curva della ricarica DC in tempo reale: in DC, al posto dell'auto, il grafico della potenza (kW) sulla percentuale della batteria, con la potenza di adesso e la massima. In AC la schermata resta com'era.
@@ -253,7 +256,8 @@ Where the data comes from:
 
 Every command follows the same steps:
 
-1. **confirmation** on screen (not for the charge limit: it is sent as soon as you choose it);
+1. you choose and the command is sent at once, **without confirmation** and without windows: the result appears in a
+   small notice at the top;
 2. right before sending, **gear, speed and status** are read again: the car must be stopped in **P** and switched on
    (otherwise the battery takes no commands). For example, charging does not start during a V2L discharge;
 3. the command is sent and the value is **read back** for up to 4 seconds;
@@ -291,7 +295,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.1.8.apk
+adb install -r -f MG4Energia-0.1.9.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -329,6 +333,9 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.1.9
+- All commands are silent: no more «Confirm?» or «Sending command» window (charge limit and current, start and stop, schedule, battery heating, V2L and its level). The control stays on the chosen value and the result appears in a small notice at the top. The car is still re-checked before sending and the value read back afterwards.
 
 #### 0.1.8
 - Real-time DC charging curve: during DC charging, in place of the car, a chart of power (kW) against battery percentage, with current and peak power. AC charging keeps the usual screen.

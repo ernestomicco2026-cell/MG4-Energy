@@ -85,6 +85,11 @@ final class EnergiaView extends FrameLayout {
     // messaggio in basso
     private String banner;
     private long bannerUntil;
+    /** 0.1.9: avviso piccolo in alto (esito del limite di ricarica) invece della fascia in basso. */
+    private boolean bannerTop;
+    /** 0.1.9: comando in invio e valore scelto, mostrato sul controllo finché l'auto non risponde. */
+    private Cmd pendCmd;
+    private int pendA;
     // barra trascinata
     private Zone drag;
     private int dragValue = -1;
@@ -467,7 +472,8 @@ final class EnergiaView extends FrameLayout {
         // limite di ricarica
         ui.panel(CL, 476, 1150, CB);
         ui.text(L.s(R.string.r_limit_title), 284, 524, 30, ui.text, Ui.BOLD);
-        int limit = drag != null && drag.id == Z_LIMIT ? dragValue : Stato.limitPercent(st.limitCode);
+        int limit = drag != null && drag.id == Z_LIMIT ? dragValue
+                : Stato.limitPercent(shown(Cmd.LIMIT, st.limitCode));
         String sub = (st.range >= 0 ? st.range + " " + unit() : "--") + " · "
                 + (st.rangeAtLimit >= 0 ? L.f(R.string.r_at_limit, st.rangeAtLimit + " " + unit()) : "");
         ui.textFit(limit > 0 ? sub : L.s(R.string.r_limit_unknown), 284, 560, 24, 830, ui.sub, Ui.REG);
@@ -481,7 +487,7 @@ final class EnergiaView extends FrameLayout {
         ui.text(L.s(R.string.r_current_title), 1206, 524, 30, ui.text, Ui.BOLD);
         String[] cur = {"6 A", "8 A", "16 A", L.s(R.string.r_current_max)};
         for (int i = 0; i < 4; i++) {
-            ui.chip(cur[i], 1206 + i * 166, 548, 150, 56, st.currentCode == i + 1, can && prof(Cmd.CURRENT) == 0);
+            ui.chip(cur[i], 1206 + i * 166, 548, 150, 56, shown(Cmd.CURRENT, st.currentCode) == i + 1, can && prof(Cmd.CURRENT) == 0);
             zones.add(new Zone(1206 + i * 166, 548, 1356 + i * 166, 604, Z_CURRENT, i + 1));
         }
         boolean stop = st.charging() || st.ctrl == 1;
@@ -862,7 +868,7 @@ final class EnergiaView extends FrameLayout {
         ui.panel(1064, CT, CR, CB);
         ui.textFit(L.s(R.string.v_title), 1096, 84, 30, 680, ui.text, Ui.BOLD);   // 0.1.7: spazio per la X
         ui.textFit(L.s(R.string.v_sub), 1096, 122, 23, 680, ui.sub, Ui.REG);
-        int lim = drag != null && drag.id == Z_V2L_LIMIT ? dragValue : Stato.v2xPercent(st.v2xLimitCode);
+        int lim = drag != null && drag.id == Z_V2L_LIMIT ? dragValue : Stato.v2xPercent(shown(Cmd.V2L_LIMIT, st.v2xLimitCode));
         int limWhy = can ? prof(Cmd.V2L_LIMIT) : blocked();
         ui.slider(1120, 260, 1840, 20, 80, st.soc, lim, ui.battery, 10, lim + " %", limWhy == 0);
         zones.add(new Zone(1096, 200, 1864, 330, Z_V2L_LIMIT, limWhy, 1120, 1840, 20, 80));
@@ -1108,13 +1114,12 @@ final class EnergiaView extends FrameLayout {
     private void overlays() {
         if (tab != TAB_SETTINGS) closeButton();
         if (tab != TAB_STATS) curveOf = null;
-        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || Comandi.busy() || curveOf != null;
+        // 0.1.9: i comandi si inviano in silenzio (niente finestra «Invio»), l'esito arriva come avviso in alto
+        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null;
         if (modal) dim();
         if (curveOf != null && !diagOpen) savedCurve();   // 0.1.8: curva di una ricarica DC salvata
         if (diagOpen) diagnosis();
-        if (Comandi.busy()) {
-            card(L.s(R.string.d_sending), null);
-        } else if (timeEdit != 0) {
+        if (timeEdit != 0) {
             timeEditor();
         } else if (dlgTitle != null) {
             if (diagOpen) dim();
@@ -1132,9 +1137,15 @@ final class EnergiaView extends FrameLayout {
             zones.add(new Zone(980, by, 1360, by + 72, Z_DLG_OK, 0));
         }
         if (banner != null && SystemClock.uptimeMillis() < bannerUntil) {
-            float bw = Math.min(1500, ui.width(banner, 26, Ui.MED) + 80);
-            ui.rect((W - bw) / 2, 612, (W + bw) / 2, 680, 34, ui.text);
-            ui.textC(banner, W / 2f, 655, 26, ui.panel, Ui.MED);
+            if (bannerTop) {   // 0.1.9: piccolo avviso in alto, come un popup
+                float bw = Math.min(1100, ui.width(banner, 24, Ui.MED) + 64);
+                ui.rect((W - bw) / 2, 28, (W + bw) / 2, 84, 28, ui.text);
+                ui.textC(banner, W / 2f, 65, 24, ui.panel, Ui.MED);
+            } else {
+                float bw = Math.min(1500, ui.width(banner, 26, Ui.MED) + 80);
+                ui.rect((W - bw) / 2, 612, (W + bw) / 2, 680, 34, ui.text);
+                ui.textC(banner, W / 2f, 655, 26, ui.panel, Ui.MED);
+            }
         } else {
             banner = null;
         }
@@ -1240,6 +1251,7 @@ final class EnergiaView extends FrameLayout {
     }
 
     void showBanner(String text) {
+        bannerTop = false;
         banner = text;
         bannerUntil = SystemClock.uptimeMillis() + 4500;
         invalidate();
@@ -1255,40 +1267,42 @@ final class EnergiaView extends FrameLayout {
     }
 
     /** Chiede conferma e manda il comando (prima controlla lo stato attuale per un messaggio immediato). */
-    private void ask(String question, Cmd cmd, int a, int b) {
-        if (Autodiagnosi.busy()) {
-            showBanner(L.s(R.string.dg_busy));
-            return;
-        }
-        int why = Comandi.check(ctx, st, cmd, a, b);
-        if (why != 0) {
-            showBanner(L.s(why));
-            return;
-        }
-        confirm(question, null, () -> send(cmd, a, b));
-    }
-
     /**
-     * 0.1.7 (richiesta di Ernesto del 02/12): il limite di ricarica parte appena si lascia il cursore, senza
-     * «Confermi?». Restano il ricontrollo dello stato subito prima dell'invio e la rilettura dopo ({@link Comandi});
-     * se l'auto non lo accetta compare il messaggio e il cursore torna al valore letto.
+     * 0.1.9 (richiesta di Ernesto del 05/12): tutti i comandi partono subito, senza «Confermi?» e senza la finestra
+     * «Invio del comando». Restano il ricontrollo dello stato subito prima dell'invio e la rilettura dopo
+     * ({@link Comandi}), nessun comando in marcia; l'esito arriva in un piccolo avviso in alto. Se l'auto non accetta,
+     * il controllo torna al valore letto.
      */
-    private void limitNow(int percent, int code) {
-        int why = Autodiagnosi.busy() ? R.string.dg_busy : Comandi.busy() ? R.string.d_sending : Comandi.check(ctx, st, Cmd.LIMIT, code, 0);
+    private void quiet(Cmd cmd, int a, int b) {
+        int why = Autodiagnosi.busy() ? R.string.dg_busy : Comandi.busy() ? R.string.d_sending : Comandi.check(ctx, st, cmd, a, b);
         if (why != 0) {
-            Comandi.limitLog(ctx, "prima " + Comandi.limitTxt(st.limitCode) + " · scelta " + percent + " % · non inviato: " + L.it(why));
-            showBanner(L.s(why));
+            if (cmd == Cmd.LIMIT) Comandi.limitLog(ctx, "prima " + Comandi.limitTxt(st.limitCode) + " · scelta "
+                    + Comandi.limitTxt(a) + " · non inviato: " + L.it(why));
+            else Store.event(ctx, "comando " + cmd + " " + a + " · non inviato: " + L.it(why));
+            topBanner(L.s(why));
             return;
         }
-        send(Cmd.LIMIT, code, 0);
-    }
-
-    private void send(Cmd cmd, int a, int b) {
+        pendCmd = cmd;
+        pendA = a;
         Comandi.run(ctx, cmd, a, b, (ok, msg) -> {
-            showBanner(msg);
-            invalidate();
+            pendCmd = null;
+            topBanner(msg);
         });
         invalidate();
+    }
+
+    /** Valore in invio da mostrare sul controllo finché l'auto non risponde, altrimenti quello letto. */
+    private int shown(Cmd cmd, int read) {
+        return pendCmd == cmd && Comandi.busy() ? pendA : read;
+    }
+
+    /** 0.1.9: avviso piccolo in alto, per 3 secondi. */
+    private void topBanner(String text) {
+        banner = text;
+        bannerTop = true;
+        bannerUntil = SystemClock.uptimeMillis() + 3000;
+        invalidate();
+        postDelayed(this::invalidate, 3100);
     }
 
     // ---- tocchi ------------------------------------------------------------------------------------------------------
@@ -1355,10 +1369,10 @@ final class EnergiaView extends FrameLayout {
     private void sliderDone(Zone z, int v) {
         if (z.id == Z_LIMIT) {
             int code = Stato.limitCode(v);
-            if (code > 0 && code != st.limitCode) limitNow(v, code);
+            if (code > 0 && code != st.limitCode) quiet(Cmd.LIMIT, code, 0);
         } else if (z.id == Z_V2L_LIMIT) {
             int code = Stato.v2xCode(v);
-            if (code > 0 && code != st.v2xLimitCode) ask(L.f(R.string.q_v2l_limit, v), Cmd.V2L_LIMIT, code, 0);
+            if (code > 0 && code != st.v2xLimitCode) quiet(Cmd.V2L_LIMIT, code, 0);
         }
     }
 
@@ -1373,17 +1387,17 @@ final class EnergiaView extends FrameLayout {
             case Z_CURRENT:
                 if (z.arg != st.currentCode) {
                     String[] cur = {"6 A", "8 A", "16 A", L.s(R.string.r_current_max)};
-                    ask(L.f(R.string.q_current, cur[z.arg - 1]), Cmd.CURRENT, z.arg, 0);
+                    quiet(Cmd.CURRENT, z.arg, 0);
                 }
                 break;
             case Z_CHARGE:
-                ask(L.s(z.arg == 1 ? R.string.q_start : st.dcCharging() ? R.string.q_stop_dc : R.string.q_stop), Cmd.CHARGE, z.arg, 0);
+                quiet(Cmd.CHARGE, z.arg, 0);
                 break;
             case Z_SCHED:
-                ask(L.s(z.arg == 2 ? R.string.q_sched_off : R.string.q_sched_on), Cmd.SCHEDULE, z.arg, 0);
+                quiet(Cmd.SCHEDULE, z.arg, 0);
                 break;
             case Z_CONTINUE:
-                if (st.resCtrl == 1 || st.resCtrl == 3) ask(L.s(z.arg == 3 ? R.string.q_continue_on : R.string.q_continue_off), Cmd.SCHEDULE, z.arg, 0);
+                if (st.resCtrl == 1 || st.resCtrl == 3) quiet(Cmd.SCHEDULE, z.arg, 0);
                 break;
             case Z_START_T:
             case Z_STOP_T:
@@ -1403,14 +1417,14 @@ final class EnergiaView extends FrameLayout {
                 invalidate();
                 break;
             case Z_HEAT:
-                if (st.heat >= 0) ask(L.s(z.arg == 1 ? R.string.q_heat_on : R.string.q_heat_off), Cmd.HEAT, z.arg, 0);
+                if (st.heat >= 0) quiet(Cmd.HEAT, z.arg, 0);
                 break;
             case Z_SINCE:
                 sinceStart = z.arg == 1;
                 invalidate();
                 break;
             case Z_V2L:
-                ask(L.s(z.arg == 1 ? R.string.q_v2l_start : R.string.q_v2l_stop), Cmd.V2L, z.arg, 0);
+                quiet(Cmd.V2L, z.arg, 0);
                 break;
             case Z_THEME:
                 Store.setThemeMode(ctx, z.arg);
@@ -1569,7 +1583,7 @@ final class EnergiaView extends FrameLayout {
                 if (timeEdit != 0) {
                     int which = timeEdit;
                     timeEdit = 0;
-                    send(which == 1 ? Cmd.SCHEDULE_START : Cmd.SCHEDULE_STOP, editH, editM);
+                    quiet(which == 1 ? Cmd.SCHEDULE_START : Cmd.SCHEDULE_STOP, editH, editM);
                 } else {
                     Runnable r = dlgOk;
                     dlgTitle = null;

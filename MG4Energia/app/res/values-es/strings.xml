@@ -127,19 +127,7 @@
     <string name="d_sending" formatted="false">Enviando la orden…</string>
     <string name="t_start" formatted="false">Inicio de la carga programada</string>
     <string name="t_end" formatted="false">Fin de la carga programada</string>
-    <string name="q_current">¿Fijar la corriente de carga en %1$s?</string>
-    <string name="q_start" formatted="false">¿Iniciar la carga?</string>
-    <string name="q_stop" formatted="false">¿Detener la carga?</string>
-    <string name="q_stop_dc" formatted="false">¿Detener la carga? En un cargador rápido puede que haya que reiniciarla desde el cargador.</string>
-    <string name="q_sched_on" formatted="false">¿Activar la carga programada?</string>
-    <string name="q_sched_off" formatted="false">¿Desactivar la carga programada?</string>
-    <string name="q_continue_on" formatted="false">¿Seguir hasta el límite tras la hora de fin?</string>
-    <string name="q_continue_off" formatted="false">¿Detener la carga a la hora de fin?</string>
-    <string name="q_heat_on" formatted="false">¿Activar el calentamiento inteligente de la batería?</string>
-    <string name="q_heat_off" formatted="false">¿Desactivar el calentamiento inteligente de la batería?</string>
-    <string name="q_v2l_start" formatted="false">¿Iniciar la descarga V2L?</string>
-    <string name="q_v2l_stop" formatted="false">¿Detener la descarga V2L?</string>
-    <string name="q_v2l_limit">¿Detener la descarga al %1$d %%?</string>
+    <string name="c_limit_ok">Límite de carga: %1$d %%</string>
     <string name="c_ok" formatted="false">Orden ejecutada</string>
     <string name="c_fail_readback" formatted="false">El coche no ha confirmado la orden</string>
     <string name="c_err_send">Orden no enviada: %1$s</string>
