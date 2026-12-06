@@ -43,7 +43,7 @@ final class EnergiaView extends FrameLayout {
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
             Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48,
-            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54;
+            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55;
 
     private static final class Zone {
         final RectF r;
@@ -80,6 +80,12 @@ final class EnergiaView extends FrameLayout {
     private String dlgTitle;
     private String dlgText;
     private Runnable dlgOk;
+    /** 0.2.0: azione di «Più tardi»/Annulla, etichette dei due pulsanti, stile (0 normale, 1 «Più tardi» di serie, 2 rosso). */
+    private Runnable dlgNo;
+    private String dlgNoLabel, dlgYesLabel;
+    private int dlgStyle;
+    /** 0.2.0: domanda della rete dati mostrata adesso. */
+    private Rete.Ask dlgAsk;
     // editor dell'orario (0 = chiuso, 1 = inizio, 2 = fine)
     private int timeEdit, editH, editM;
     // messaggio in basso
@@ -145,6 +151,16 @@ final class EnergiaView extends FrameLayout {
                 || Comandi.busy() || Autodiagnosi.busy()) return;
         Store.setUpdateOffered(ctx, r.version);
         Store.event(ctx, "aggiornamenti: proposta la " + r.version);
+        if (Rete.mustAsk(ctx)) {   // 0.2.0: con la connessione dati una sola finestra, con il peso
+            Store.event(ctx, "aggiornamento.rete: dati · app " + r.version + " · " + Rete.mb(r.size) + " MB · chiesto (proposta)");
+            dialog(L.f(R.string.n_title_app, r.version), L.f(R.string.n_text, String.format(L.locale(), "%.1f", Math.max(0.1, r.size / 1048576.0))),
+                    L.s(R.string.n_later), L.s(R.string.n_download), 1, () -> {
+                        Store.event(ctx, "aggiornamento.rete: dati · app " + r.version + " · accettato");
+                        if (st.moving()) showBanner(L.s(R.string.c_err_moving));
+                        else u.install(r, true);
+                    }, () -> Store.event(ctx, "aggiornamento.rete: dati · app " + r.version + " · rifiutato (Più tardi)"));
+            return;
+        }
         confirm(L.f(R.string.u_q_title, r.version), L.s(R.string.u_q_text), () -> {
             if (st.moving()) showBanner(L.s(R.string.c_err_moving));
             else u.install(r);
@@ -167,9 +183,10 @@ final class EnergiaView extends FrameLayout {
             return true;
         }
         if (dlgTitle != null || timeEdit != 0) {
-            dlgTitle = null;
-            dlgOk = null;
+            Runnable no = dlgNo;
+            closeDialog();
             timeEdit = 0;
+            if (no != null) no.run();
             invalidate();
             return true;
         }
@@ -1070,30 +1087,34 @@ final class EnergiaView extends FrameLayout {
 
     private void secSystem() {
         Updater u = Updater.get(ctx);
-        // 0.1.8: aggiornamenti e log in un riquadro solo, per fare posto alle statistiche delle ricariche
-        float top = group(122, R.string.g_upd_log, 2, 96);
-        line2(top, 96, L.f(R.string.s_version, BuildInfo.version(ctx)), updateState(), 1000);
+        // 0.1.8: aggiornamenti e log in un riquadro solo; 0.2.0: righe da 84 per la voce della rete dati
+        final float h = 84;
+        float top = group(122, R.string.g_upd_log, 3, h);
+        line2(top, h, L.f(R.string.s_version, BuildInfo.version(ctx)), updateState(), 1000);
         boolean newer = updRelease != null && updRelease.newer || u.last() != null && u.last().newer;
-        rowButton(top, 96, L.s(newer ? R.string.s_install_btn : R.string.s_check_btn), Z_UPDATE, 0, !u.busy(), false);
-        float t2 = top + 96;
-        line2(t2, 96, L.s(R.string.s_log_row), L.f(R.string.s_model, Model.label(Model.get(ctx)))
+        rowButton(top, h, L.s(newer ? R.string.s_install_btn : R.string.s_check_btn), Z_UPDATE, 0, !u.busy(), false);
+        toggleRow(top + h, h, L.s(R.string.n_setting), L.s(R.string.n_setting_sub), Store.askOnData(ctx), Z_ASK_DATA, 0, true);
+        float t2 = top + 2 * h;
+        line2(t2, h, L.s(R.string.s_log_row), L.f(R.string.s_model, Model.label(Model.get(ctx)))
                 + (Model.software().isEmpty() ? "" : " · " + Model.software()), 1000);
-        rowButton(t2, 96, L.s(R.string.s_send_short), Z_LOG, 0, true, false);
-        float ts = group(t2 + 96 + 14, R.string.g_stats, 1, 96);
+        rowButton(t2, h, L.s(R.string.s_send_short), Z_LOG, 0, true, false);
+        float ts = group(t2 + h + 14, R.string.g_stats, 1, h);
         List<Ricariche.Sessione> l = Ricariche.list(ctx);
-        line2(ts, 96, L.f(R.string.s_stats_row, l == null ? 0 : l.size()), L.s(R.string.s_stats_sub), 820);
+        line2(ts, h, L.f(R.string.s_stats_row, l == null ? 0 : l.size()), L.s(R.string.s_stats_sub), 820);
         float wc = Math.max(170, ui.width(L.s(R.string.s_clear_btn), 24, Ui.REG) + 56);
         float we = Math.max(170, ui.width(L.s(R.string.s_export_btn), 24, Ui.REG) + 56);
         boolean any = l != null && !l.isEmpty();
-        ui.choice(L.s(R.string.s_clear_btn), RR - 28 - wc, ts + 18, wc, 60, false, any, true);
-        ui.choice(L.s(R.string.s_export_btn), RR - 28 - wc - 16 - we, ts + 18, we, 60, false, any, false);
+        float by = ts + (h - 60) / 2;
+        ui.choice(L.s(R.string.s_clear_btn), RR - 28 - wc, by, wc, 60, false, any, true);
+        ui.choice(L.s(R.string.s_export_btn), RR - 28 - wc - 16 - we, by, we, 60, false, any, false);
         if (any) {
-            zones.add(new Zone(RR - 28 - wc, ts, RR, ts + 96, Z_ST_CLEAR, 0));
-            zones.add(new Zone(RR - 28 - wc - 16 - we, ts, RR - 28 - wc - 8, ts + 96, Z_ST_EXPORT, 0));
+            zones.add(new Zone(RR - 28 - wc, ts, RR, ts + h, Z_ST_CLEAR, 0));
+            zones.add(new Zone(RR - 28 - wc - 16 - we, ts, RR - 28 - wc - 8, ts + h, Z_ST_EXPORT, 0));
         }
-        float t3 = group(ts + 96 + 14, R.string.g_uninstall, 1, 96);
-        line2(t3, 96, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
-        rowButton(t3, 96, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
+        // Disinstalla in fondo, rosso della palette (0.2.0)
+        float t3 = group(ts + h + 14, R.string.g_uninstall, 1, h);
+        line2(t3, h, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
+        rowButton(t3, h, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
     }
 
     // ---- dialoghi e messaggi -----------------------------------------------------------------------------------------
@@ -1114,6 +1135,9 @@ final class EnergiaView extends FrameLayout {
     private void overlays() {
         if (tab != TAB_SETTINGS) closeButton();
         if (tab != TAB_STATS) curveOf = null;
+        Rete.Ask ask = Rete.pending();   // 0.2.0: domanda della rete dati in attesa
+        if (ask != null && dlgTitle == null && timeEdit == 0 && !diagOpen && curveOf == null) askData(ask);
+        else if (ask == null && dlgAsk != null) closeDialog();   // risolta da sola (tornato il Wi-Fi)
         // 0.1.9: i comandi si inviano in silenzio (niente finestra «Invio»), l'esito arriva come avviso in alto
         boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null;
         if (modal) dim();
@@ -1131,8 +1155,10 @@ final class EnergiaView extends FrameLayout {
                 card(dlgTitle, dlgText);
             }
             float by = dlgTall ? 516 : 420;
-            ui.button(L.s(R.string.d_cancel), 560, by, 380, 72, false, true);
-            ui.button(L.s(R.string.d_confirm), 980, by, 380, 72, true, true);
+            String no = dlgNoLabel != null ? dlgNoLabel : L.s(R.string.d_cancel), yes = dlgYesLabel != null ? dlgYesLabel : L.s(R.string.d_confirm);
+            ui.button(no, 560, by, 380, 72, dlgStyle == 1, true);   // «Più tardi» è la scelta di serie
+            if (dlgStyle == 2) ui.dangerButton(yes, 980, by, 380, 72);
+            else ui.button(yes, 980, by, 380, 72, dlgStyle != 1, true);
             zones.add(new Zone(560, by, 940, by + 72, Z_DLG_CANCEL, 0));
             zones.add(new Zone(980, by, 1360, by + 72, Z_DLG_OK, 0));
         }
@@ -1259,11 +1285,42 @@ final class EnergiaView extends FrameLayout {
     }
 
     private void confirm(String title, String text, Runnable ok) {
-        dlgTall = false;
+        dialog(title, text, null, null, 0, ok, null);
+    }
+
+    /** 0.2.0: finestra con etichette e stile scelti; no = cosa fare con il pulsante di sinistra o con Indietro. */
+    private void dialog(String title, String text, String noLabel, String yesLabel, int style, Runnable ok, Runnable no) {
+        dlgTall = style == 1;
         dlgTitle = title;
         dlgText = text;
         dlgOk = ok;
+        dlgNo = no;
+        dlgNoLabel = noLabel;
+        dlgYesLabel = yesLabel;
+        dlgStyle = style;
         invalidate();
+    }
+
+    private void closeDialog() {
+        dlgTitle = null;
+        dlgOk = null;
+        dlgNo = null;
+        dlgNoLabel = null;
+        dlgYesLabel = null;
+        dlgStyle = 0;
+        dlgAsk = null;
+    }
+
+    /**
+     * 0.2.0: domanda della rete dati (aggiornamento o animazione): «Sei collegato con la connessione dati dell'auto,
+     * che ha pochi MB. Scarico lo stesso N MB?», «Più tardi» di serie e «Scarica».
+     */
+    private void askData(Rete.Ask a) {
+        String title = a.app ? L.f(R.string.n_title_app, a.what.replace("app ", "")) : L.s(R.string.n_title_anim);
+        dialog(title, L.f(R.string.n_text, String.format(L.locale(), "%.1f", Math.max(0.1, a.bytes / 1048576.0))),
+                L.s(R.string.n_later), L.s(R.string.n_download), 1,
+                () -> Rete.answer(ctx, a, true), () -> Rete.answer(ctx, a, false));
+        dlgAsk = a;
     }
 
     /** Chiede conferma e manda il comando (prima controlla lo stato attuale per un messaggio immediato). */
@@ -1509,15 +1566,20 @@ final class EnergiaView extends FrameLayout {
                 exportStats();
                 break;
             case Z_ST_CLEAR:
-                confirm(L.s(R.string.q_clear), L.s(R.string.q_clear_sub), () -> Auto.get(ctx).work().post(() -> {
+                dialog(L.s(R.string.q_clear), L.s(R.string.q_clear_sub), null, L.s(R.string.s_clear_btn), 2, () -> Auto.get(ctx).work().post(() -> {
                     int n = Ricariche.clear(ctx);
                     Store.event(ctx, "statistiche: cancellate dalle impostazioni (" + n + " file)");
                     post(() -> showBanner(L.s(R.string.u_cleared)));
-                }));
+                }), null);
                 break;
             case Z_SET_CLOSE:
                 tab = lastTab == TAB_SETTINGS ? TAB_CHARGE : lastTab;
                 updateAnim();
+                invalidate();
+                break;
+            case Z_ASK_DATA:
+                Store.setAskOnData(ctx, !Store.askOnData(ctx));
+                Store.event(ctx, "aggiornamento.rete: «con la connessione dati chiedi prima» " + (Store.askOnData(ctx) ? "accesa" : "spenta"));
                 invalidate();
                 break;
             case Z_AUTOTEST:
@@ -1526,8 +1588,10 @@ final class EnergiaView extends FrameLayout {
                 invalidate();
                 break;
             case Z_UNINSTALL:
-                confirm(L.s(R.string.q_uninstall), L.s(R.string.s_uninstall_sub), () -> {
+                dialog(L.s(R.string.q_uninstall), L.s(R.string.s_uninstall_sub), null, L.s(R.string.s_uninstall_btn), 2, () -> {
                     Store.event(ctx, "disinstallazione chiesta dalle impostazioni");
+                    // 0.2.0: prima si rimette tutto com'era (accessibilità tolta, l'originale torna a aprirsi da solo)
+                    Store.event(ctx, "disinstallazione: " + Guardiano.restoreForUninstall(ctx));
                     try {
                         Intent i = new Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + ctx.getPackageName()));
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1535,7 +1599,7 @@ final class EnergiaView extends FrameLayout {
                     } catch (Throwable e) {
                         showBanner(L.f(R.string.u_failed, e.getClass().getSimpleName()));
                     }
-                });
+                }, null);
                 break;
             case Z_AT_CANCEL:
                 autoTestAt = 0;
@@ -1573,12 +1637,14 @@ final class EnergiaView extends FrameLayout {
                     u.check();
                 }
                 break;
-            case Z_DLG_CANCEL:
-                dlgTitle = null;
-                dlgOk = null;
+            case Z_DLG_CANCEL: {
+                Runnable no = dlgNo;
+                closeDialog();
                 timeEdit = 0;
+                if (no != null) no.run();
                 invalidate();
                 break;
+            }
             case Z_DLG_OK:
                 if (timeEdit != 0) {
                     int which = timeEdit;
@@ -1586,8 +1652,7 @@ final class EnergiaView extends FrameLayout {
                     quiet(which == 1 ? Cmd.SCHEDULE_START : Cmd.SCHEDULE_STOP, editH, editM);
                 } else {
                     Runnable r = dlgOk;
-                    dlgTitle = null;
-                    dlgOk = null;
+                    closeDialog();
                     if (r != null) r.run();
                 }
                 invalidate();

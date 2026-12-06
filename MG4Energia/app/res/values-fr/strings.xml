@@ -158,6 +158,15 @@
     <string name="dg_car_perm" formatted="false">Autorisations de la voiture</string>
     <string name="dg_original" formatted="false">Appli Énergie d\'origine</string>
     <string name="dg_anim" formatted="false">Animation de recharge</string>
+    <string name="n_title_app">Mise à jour MG4 Énergie %1$s</string>
+    <string name="n_title_anim" formatted="false">Animation de recharge</string>
+    <string name="n_text">Tu es sur la connexion de données de la voiture, qui a peu de Mo. Je télécharge quand même %1$s Mo ?</string>
+    <string name="n_later" formatted="false">Plus tard</string>
+    <string name="n_download" formatted="false">Télécharger</string>
+    <string name="n_setting" formatted="false">Avec la connexion de données : demander avant</string>
+    <string name="n_setting_sub" formatted="false">En Wi-Fi les mises à jour et animations se téléchargent seules</string>
+    <string name="u_wait_data">Connexion de données : j\'attends l\'accord ou le Wi-Fi (%1$s Mo)</string>
+    <string name="u_paused_data">En pause sur la connexion de données (%1$s sur %2$s Mo)</string>
     <string name="tab_stats" formatted="false">Statistiques</string>
     <string name="r_dc_curve" formatted="false">Courbe de recharge DC</string>
     <string name="r_now" formatted="false">Maintenant</string>

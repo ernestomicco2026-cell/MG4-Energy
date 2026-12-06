@@ -158,6 +158,15 @@
     <string name="dg_car_perm" formatted="false">Car permissions</string>
     <string name="dg_original" formatted="false">Original Energy app</string>
     <string name="dg_anim" formatted="false">Charging animation</string>
+    <string name="n_title_app">MG4 Energy update %1$s</string>
+    <string name="n_title_anim" formatted="false">Charging animation</string>
+    <string name="n_text">You are on the car\'s data connection, which has only a few MB. Download %1$s MB anyway?</string>
+    <string name="n_later" formatted="false">Later</string>
+    <string name="n_download" formatted="false">Download</string>
+    <string name="n_setting" formatted="false">On the data connection: ask first</string>
+    <string name="n_setting_sub" formatted="false">On Wi-Fi updates and animations download by themselves</string>
+    <string name="u_wait_data">Data connection: waiting for your OK or Wi-Fi (%1$s MB)</string>
+    <string name="u_paused_data">Paused on the data connection (%1$s of %2$s MB)</string>
     <string name="tab_stats" formatted="false">Statistics</string>
     <string name="r_dc_curve" formatted="false">DC charging curve</string>
     <string name="r_now" formatted="false">Now</string>

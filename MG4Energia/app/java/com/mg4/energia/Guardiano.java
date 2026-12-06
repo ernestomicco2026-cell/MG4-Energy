@@ -114,12 +114,48 @@ public final class Guardiano extends AccessibilityService {
             }
             if (Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0) != 1) {
                 Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+                Store.setA11yTurnedOn(c, true);   // 0.2.0: per rimetterla com'era alla disinstallazione
                 changed = true;
             }
         } catch (Throwable e) {
             Store.event(c, "accessibilità: errore " + e);
         }
         return changed;
+    }
+
+    /**
+     * 0.2.0: prima della disinstallazione si rimette tutto com'era: il servizio si toglie dall'elenco dell'accessibilità
+     * (gli altri restano), l'accessibilità generale si spegne solo se l'aveva accesa MG4 Energia e non resta nessun
+     * altro servizio; così l'app Energia originale torna a aprirsi da sola. L'originale non viene mai disattivata, quindi
+     * non c'è altro da riattivare. Restituisce la riga per il log.
+     */
+    static String restoreForUninstall(Context c) {
+        StringBuilder out = new StringBuilder();
+        try {
+            String me = new ComponentName(c, Guardiano.class).flattenToString();
+            String cur = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            StringBuilder keep = new StringBuilder();
+            boolean removed = false;
+            if (!TextUtils.isEmpty(cur)) for (String x : cur.split(":")) {
+                if (x.equalsIgnoreCase(me)) {
+                    removed = true;
+                    continue;
+                }
+                if (x.isEmpty()) continue;
+                if (keep.length() > 0) keep.append(':');
+                keep.append(x);
+            }
+            if (removed) Settings.Secure.putString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, keep.toString());
+            out.append(removed ? "accessibilità di MG4 Energia tolta" : "accessibilità già tolta");
+            if (keep.length() == 0 && Store.a11yTurnedOn(c)) {
+                Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0);
+                out.append(", accessibilità generale rispenta (l'aveva accesa MG4 Energia)");
+            }
+            out.append(", app Energia originale mai disattivata: torna a aprirsi da sola");
+        } catch (Throwable e) {
+            out.append("ripristino non riuscito: ").append(e.getClass().getSimpleName());
+        }
+        return out.toString();
     }
 
     static String enabledState(Context c) {

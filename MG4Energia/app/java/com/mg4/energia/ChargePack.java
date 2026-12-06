@@ -85,6 +85,14 @@ public final class ChargePack {
      * tra un controllo e l'altro (cambio di colore).
      */
     public static synchronized void ensure(Context ctx, String color, boolean force) {
+        ensure(ctx, color, force, false);
+    }
+
+    /** Colore il cui scaricamento è in pausa o aspetta l'ok per la rete dati (0.2.0). */
+    private static volatile String waiting;
+
+    /** 0.2.0: dataOk = l'utente ha detto «Scarica» con la connessione dati. */
+    public static synchronized void ensure(Context ctx, String color, boolean force, boolean dataOk) {
         Context c = ctx.getApplicationContext();
         SharedPreferences sp = c.getSharedPreferences("mg4energia_animazione", Context.MODE_PRIVATE);
         if (busy) return;
@@ -106,7 +114,7 @@ public final class ChargePack {
                 }
                 if (!due) return;
                 sp.edit().putLong("animControllo." + slug(color), System.currentTimeMillis()).apply();
-                download(c, color);
+                download(c, color, dataOk);
                 if (complete(c, color)) buildFrames(c, color);
                 generation++;
             } finally {
@@ -206,7 +214,13 @@ public final class ChargePack {
         return true;
     }
 
-    private static void download(Context c, String color) {
+    /** Riprende lo scaricamento in pausa (lavoro pianificato quando torna il Wi-Fi). */
+    static void resumePaused(Context c) {
+        String col = waiting;
+        if (col != null) ensure(c, col, true, false);
+    }
+
+    private static void download(Context c, String color, boolean dataOk) {
         JSONObject entry;
         try {
             entry = entry(color);
@@ -226,10 +240,25 @@ public final class ChargePack {
         //noinspection ResultOfMethodCallIgnored
         root.mkdirs();
         File part = new File(root, slug(color) + ".zip.part");
+        long have = part.isFile() ? part.length() : 0;
+        String what = "animazione " + color, key = "anim-" + slug(color);
+        long left = size > 0 ? Math.max(0, size - have) : 0;
+        // 0.2.0: con la connessione dati prima si chiede l'ok (la domanda la mostra la schermata)
+        if (!dataOk && Rete.mustAsk(c)) {
+            waiting = color;
+            state = "pacchetto " + color + " in attesa dell'ok: rete dati (" + Rete.mb(left) + " MB)";
+            Diag.put("ricarica.pacchetto", state);
+            Rete.request(c, key, what, left, false, () -> ensure(c, color, true, true));
+            Rete.scheduleWifi(c);
+            return;
+        }
+        waiting = null;
+        Rete.clear(key);
+        Rete.log(c, what, left, (dataOk ? "scarico con l'ok" : "scarico da solo") + (have > 0 ? " (riprendo da " + Rete.mb(have) + " MB)" : ""));
         state = "pacchetto " + color + " in download";
         Diag.put("ricarica.pacchetto", state);
         try {
-            fetch(url, part, size);
+            fetch(c, url, part, size, dataOk);
             String got = sha256(part);
             if (!got.equals(sha) || size > 0 && part.length() != size) {
                 //noinspection ResultOfMethodCallIgnored
@@ -247,6 +276,15 @@ public final class ChargePack {
             part.delete();
             failed = !complete(c, color);
             state = failed ? "pacchetto " + color + " incompleto" : "pacchetto " + color + " presente (scaricato ora)";
+        } catch (Rete.Paused p) {
+            // 0.2.0: la rete è passata ai dati a metà: la parte resta, si chiede e si riprende in Wi-Fi
+            waiting = color;
+            long got = part.length();
+            state = "pacchetto " + color + " in pausa: rete dati (" + Rete.mb(got) + " di " + Rete.mb(size) + " MB)";
+            Store.event(c, "aggiornamento.rete: passata ai dati a metà · " + what + " · in pausa (" + Rete.mb(got) + " di "
+                    + Rete.mb(size) + " MB)");
+            Rete.scheduleWifi(c);
+            Rete.request(c, key, what, size > 0 ? Math.max(0, size - got) : 0, false, () -> ensure(c, color, true, true));
         } catch (Exception e) {
             failed = true;
             state = "pacchetto " + color + " · errore di download: " + e.getClass().getSimpleName()
@@ -256,7 +294,7 @@ public final class ChargePack {
     }
 
     /** Download con ripresa: se c'è già una parte del file si chiede solo il resto (Range). */
-    private static void fetch(String url, File part, long size) throws Exception {
+    private static void fetch(Context ctx, String url, File part, long size, boolean dataOk) throws Exception {
         long have = part.isFile() ? part.length() : 0;
         if (size > 0 && have > size) {
             //noinspection ResultOfMethodCallIgnored
@@ -292,7 +330,15 @@ public final class ChargePack {
             try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(part, append)) {
                 byte[] buf = new byte[64 * 1024];
                 int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                long nextNet = 0;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    long now = System.nanoTime() / 1_000_000L;
+                    if (!dataOk && now >= nextNet) {   // 0.2.0: passata ai dati a metà → pausa
+                        nextNet = now + 1000;
+                        if (Rete.mustAsk(ctx)) throw new Rete.Paused();
+                    }
+                }
             } finally {
                 con.disconnect();
             }

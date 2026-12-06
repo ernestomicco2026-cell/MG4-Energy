@@ -158,6 +158,15 @@
     <string name="dg_car_perm" formatted="false">Permessi dell\'auto</string>
     <string name="dg_original" formatted="false">App Energia originale</string>
     <string name="dg_anim" formatted="false">Animazione di ricarica</string>
+    <string name="n_title_app">Aggiornamento MG4 Energia %1$s</string>
+    <string name="n_title_anim" formatted="false">Animazione di ricarica</string>
+    <string name="n_text">Sei collegato con la connessione dati dell\'auto, che ha pochi MB. Scarico lo stesso %1$s MB?</string>
+    <string name="n_later" formatted="false">Più tardi</string>
+    <string name="n_download" formatted="false">Scarica</string>
+    <string name="n_setting" formatted="false">Con la connessione dati: chiedi prima</string>
+    <string name="n_setting_sub" formatted="false">In Wi-Fi aggiornamenti e animazioni si scaricano da soli</string>
+    <string name="u_wait_data">Connessione dati: aspetto l\'ok o il Wi-Fi (%1$s MB)</string>
+    <string name="u_paused_data">In pausa con la connessione dati (%1$s di %2$s MB)</string>
     <string name="tab_stats" formatted="false">Statistiche</string>
     <string name="r_dc_curve" formatted="false">Curva di ricarica DC</string>
     <string name="r_now" formatted="false">Adesso</string>

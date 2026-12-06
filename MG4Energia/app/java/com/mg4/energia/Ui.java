@@ -16,6 +16,9 @@ final class Ui {
     final boolean day;
     final int bg, panel, chip, track, text, sub, glow, shadow, battery, warm, warmBg, overlay;
 
+    /** 0.2.0: rosso per le azioni che cancellano (Disinstalla, Cancella), Confirm.DANGER del launcher SWI68. */
+    static final int DANGER = 0xFFE5484D;
+
     Ui(boolean day) {
         this.day = day;
         if (day) {
@@ -145,6 +148,14 @@ final class Ui {
         textC(s, l + w / 2, tp + h / 2 + size * 0.36f, size, col, MED);
     }
 
+    /** 0.2.0: pulsante pieno rosso (conferma di Disinstalla e Cancella). */
+    void dangerButton(String s, float l, float tp, float w, float h) {
+        float size = 30;
+        while (size > 20 && width(s, size, BOLD) > w - 32) size -= 1;
+        rect(l, tp, l + w, tp + h, h / 2, DANGER);
+        textC(s, l + w / 2, tp + h / 2 + size * 0.36f, size, 0xFFFFFFFF, BOLD);
+    }
+
     void button(String s, float l, float tp, float w, float h, boolean filled, boolean enabled) {
         float size = 30;
         while (size > 20 && width(s, size, BOLD) > w - 32) size -= 1;
@@ -159,11 +170,18 @@ final class Ui {
 
     /**
      * Bottone di scelta come nelle impostazioni del launcher: angoli arrotondati, scelto = pieno scuro (chiaro di notte),
-     * gli altri del colore del riquadro. danger = testo caldo (Disinstalla).
+     * gli altri del colore del riquadro. danger = pieno rosso DANGER (Disinstalla, Cancella; 0.2.0).
      */
     void choice(String s, float l, float tp, float w, float h, boolean sel, boolean enabled, boolean danger) {
         rect(l, tp, l + w, tp + h, 14, sel ? (enabled ? text : sub) : panel);
-        int col = sel ? panel : !enabled ? sub : danger ? warm : text;
+        if (danger && enabled && !sel) {   // 0.2.0: pieno rosso con il testo bianco, come nel launcher
+            rect(l, tp, l + w, tp + h, 14, DANGER);
+            float sz = 24;
+            while (sz > 16 && width(s, sz, REG) > w - 24) sz -= 1;
+            textC(s, l + w / 2, tp + h / 2 + sz * 0.36f, sz, 0xFFFFFFFF, MED);
+            return;
+        }
+        int col = sel ? panel : !enabled ? sub : text;
         float size = 24;
         while (size > 16 && width(s, size, REG) > w - 24) size -= 1;
         textC(s, l + w / 2, tp + h / 2 + size * 0.36f, size, col, REG);

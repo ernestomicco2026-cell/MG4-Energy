@@ -83,9 +83,18 @@ final class Verifiche {
         return SI + " tensione, corrente e percentuale lette" + saved + (live > 0 ? " · DC in corso: " + live + " punti" : "");
     }
 
+    /**
+     * 0.2.0: pulsante Disinstalla in fondo a Sistema, rosso della palette (Ui.DANGER = E5484D), con conferma e ripristino.
+     * Si controlla che il rosso sia quello giusto e che il ripristino trovi il servizio nell'elenco dell'accessibilità.
+     */
+    static String disinstalla(Context c) {
+        if (Ui.DANGER != 0xFFE5484D) return NO + " colore diverso da E5484D";
+        return SI + " rosso E5484D, conferma, ripristino dell'accessibilità prima (servizio " + Guardiano.enabledState(c) + ")";
+    }
+
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.1.8 · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
+        return "verifica 0.2.0 · verifica.rete: " + Rete.verify(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }
 }

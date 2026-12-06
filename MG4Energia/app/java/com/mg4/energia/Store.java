@@ -166,6 +166,33 @@ public final class Store {
     }
 
     /** Prova dei comandi automatica dopo ogni aggiornamento (di serie accesa, scelta di Ernesto del 28/11). */
+    /** 0.2.0: con la connessione dati dell'auto chiedere prima di scaricare (accesa di serie). */
+    public static boolean askOnData(Context c) {
+        return sp(c).getBoolean("datiChiediPrima", true);
+    }
+
+    public static void setAskOnData(Context c, boolean v) {
+        sp(c).edit().putBoolean("datiChiediPrima", v).apply();
+    }
+
+    /** 0.2.0: quando si è risposto «Più tardi» per questa cosa (0 = mai). */
+    public static long askLater(Context c, String key) {
+        return sp(c).getLong("datiPiuTardi." + key, 0);
+    }
+
+    public static void setAskLater(Context c, String key, long at) {
+        sp(c).edit().putLong("datiPiuTardi." + key, at).apply();
+    }
+
+    /** 0.2.0: l'accessibilità generale l'ha accesa MG4 Energia (per rimetterla com'era alla disinstallazione). */
+    public static boolean a11yTurnedOn(Context c) {
+        return sp(c).getBoolean("accessibilitaAccesaDaNoi", false);
+    }
+
+    public static void setA11yTurnedOn(Context c, boolean v) {
+        sp(c).edit().putBoolean("accessibilitaAccesaDaNoi", v).apply();
+    }
+
     public static boolean autoTest(Context c) {
         return sp(c).getBoolean("provaAutomatica", true);
     }

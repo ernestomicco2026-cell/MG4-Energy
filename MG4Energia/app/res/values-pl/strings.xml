@@ -158,6 +158,15 @@
     <string name="dg_car_perm" formatted="false">Uprawnienia auta</string>
     <string name="dg_original" formatted="false">Oryginalna aplikacja Energia</string>
     <string name="dg_anim" formatted="false">Animacja ładowania</string>
+    <string name="n_title_app">Aktualizacja MG4 Energia %1$s</string>
+    <string name="n_title_anim" formatted="false">Animacja ładowania</string>
+    <string name="n_text">Jesteś na połączeniu danych auta, które ma mało MB. Pobrać mimo to %1$s MB?</string>
+    <string name="n_later" formatted="false">Później</string>
+    <string name="n_download" formatted="false">Pobierz</string>
+    <string name="n_setting" formatted="false">Na połączeniu danych: najpierw zapytaj</string>
+    <string name="n_setting_sub" formatted="false">W Wi-Fi aktualizacje i animacje pobierają się same</string>
+    <string name="u_wait_data">Połączenie danych: czekam na zgodę lub Wi-Fi (%1$s MB)</string>
+    <string name="u_paused_data">Wstrzymane na połączeniu danych (%1$s z %2$s MB)</string>
     <string name="tab_stats" formatted="false">Statystyki</string>
     <string name="r_dc_curve" formatted="false">Krzywa ładowania DC</string>
     <string name="r_now" formatted="false">Teraz</string>

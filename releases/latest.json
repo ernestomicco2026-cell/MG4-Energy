@@ -1,7 +1,7 @@
 {
-  "version": "0.1.9",
-  "apk": "releases/MG4Energia-0.1.9.apk",
-  "size": 271799,
-  "sha256": "f33b4cd495a04154370365fd6eb4abdeca9f16d413153f5a879068e53d0c2c67",
-  "notes": "Tutti i comandi sono silenziosi: niente più conferma né finestra di invio, l'esito compare in un piccolo avviso in alto."
+  "version": "0.2.0",
+  "apk": "releases/MG4Energia-0.2.0.apk",
+  "size": 284087,
+  "sha256": "d1e15c815b975fd8db02a8edba61c39b4db4c767ef6f4ed3cadbe8c61d827c61",
+  "notes": "In Wi-Fi aggiornamenti e animazioni si scaricano da soli; con la connessione dati l'app chiede prima. Disinstalla rosso, che prima rimette tutto com'era."
 }

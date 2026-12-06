@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- log nel repository privato, aggiornamenti, pacchetti dell'animazione -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 0.2.0: Wi-Fi o connessione dati dell'auto (gli scaricamenti con i dati chiedono prima l'ok) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- dati di ricarica, consumi, temperatura e velocità dal CarService (SWI69/SWI132), come l'app EvCharge originale
          e il launcher SWI69 (permessi di firma: concessi con la chiave di piattaforma; CAR_SPEED si concede da sola) -->
     <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
@@ -87,5 +89,10 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- 0.2.0: riprende gli scaricamenti in pausa quando torna il Wi-Fi (NETWORK_TYPE_UNMETERED) -->
+        <service
+            android:name=".ReteJob"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

@@ -173,10 +173,16 @@ final class Updater {
             bg.postDelayed(this::autoCheck, RETRY_MS);
             return;
         }
+        // 0.2.0: con la connessione dati anche l'aggiornamento obbligatorio aspetta l'ok (alla prossima apertura)
+        if (Rete.mustAsk(ctx)) {
+            autoState = base + " · obbligatoria: rete dati, in attesa dell'ok o del Wi-Fi (" + Rete.mb(r.size) + " MB)";
+            main.post(() -> install(r, false));   // chiede l'ok e pianifica la ripresa in Wi-Fi
+            return;
+        }
         Store.setForcedTries(ctx, r.version, tries + 1);
         autoState = base + " · obbligatoria: tentativo " + (tries + 1) + "/3 ad auto ferma";
         Store.event(ctx, "aggiornamento obbligatorio alla " + r.version + " (minima " + r.minima + "): tentativo " + (tries + 1) + "/3");
-        main.post(() -> install(r));
+        main.post(() -> install(r, false));
     }
 
     /** Controlla se c'è una versione nuova. */
@@ -199,19 +205,55 @@ final class Updater {
         });
     }
 
-    /** Scarica e installa la versione trovata. */
+    /** Versione in pausa perché la rete è passata ai dati (si riprende in Wi-Fi o con l'ok). */
+    private volatile Release paused;
+
+    private static String key(Release r) {
+        return "app-" + r.version;
+    }
+
+    private static String what(Release r) {
+        return "app " + r.version;
+    }
+
+    /** 0.2.0: dalla schermata (pulsante o avviso). Con la connessione dati prima si chiede l'ok. */
     void install(Release r) {
+        install(r, false);
+    }
+
+    /**
+     * Scarica e installa la versione trovata. dataOk = l'utente ha già detto «Scarica» con i dati; senza, sulla rete
+     * dati si chiede prima (Rete) e se la rete passa ai dati a metà lo scaricamento va in pausa e si chiede.
+     */
+    void install(Release r, boolean dataOk) {
         if (busy || r == null || r.apk.isEmpty()) return;
+        File f = new File(ctx.getCacheDir(), "aggiornamento-" + r.version + ".apk");
+        long have = f.isFile() ? f.length() : 0;
+        if (!dataOk && Rete.mustAsk(ctx)) {
+            status(L.f(R.string.u_wait_data, Rete.mb(r.size)), r, false);
+            paused = r;   // se torna il Wi-Fi parte da sola
+            Rete.scheduleWifi(ctx);
+            Rete.request(ctx, key(r), what(r), Math.max(0, r.size - have), true, () -> install(r, true));
+            return;
+        }
+        Rete.clear(key(r));
+        paused = null;
+        Rete.log(ctx, what(r), Math.max(0, r.size - have), (dataOk ? "scarico con l'ok" : "scarico da solo")
+                + (have > 0 ? " (riprendo da " + Rete.mb(have) + " MB)" : ""));
         status(L.s(R.string.u_downloading), r, true);
         bg.post(() -> {
-            File f = new File(ctx.getCacheDir(), "aggiornamento.apk");
             try {
+                cleanOld(f);
                 try {
-                    download(RAW + r.apk, "application/octet-stream", f, r);
+                    download(RAW + r.apk, "application/octet-stream", f, r, dataOk);
                     if (!good(f, r)) throw new Exception("file diverso");
+                } catch (Rete.Paused p) {
+                    throw p;
                 } catch (Exception first) {
                     Store.event(ctx, "aggiornamenti: download diretto non riuscito (" + first.getMessage() + "), provo l'API");
-                    download(API + r.apk, "application/vnd.github.raw", f, r);
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                    download(API + r.apk, "application/vnd.github.raw", f, r, dataOk);
                 }
                 if (!good(f, r)) throw new Exception(L.s(R.string.u_bad_file));
                 PackageInfo pi = ctx.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
@@ -220,6 +262,15 @@ final class Updater {
                 status(L.f(R.string.u_installing, pi.versionName), r, true);
                 Store.event(ctx, "aggiornamenti: installo " + pi.versionName);
                 installApk(f);
+            } catch (Rete.Paused p) {
+                // 0.2.0: la rete è passata ai dati a metà: la parte scaricata resta, si chiede e si riprende in Wi-Fi
+                paused = r;
+                long got = f.length();
+                status(L.f(R.string.u_paused_data, Rete.mb(got), Rete.mb(r.size)), r, false);
+                Store.event(ctx, "aggiornamento.rete: passata ai dati a metà · " + what(r) + " · in pausa ("
+                        + Rete.mb(got) + " di " + Rete.mb(r.size) + " MB)");
+                Rete.scheduleWifi(ctx);
+                Rete.request(ctx, key(r), what(r), Math.max(0, r.size - got), true, () -> install(r, true));
             } catch (Exception e) {
                 status(L.f(R.string.u_failed, msg(e)), r, false);
                 Store.event(ctx, "aggiornamenti: non riuscito " + e);
@@ -227,6 +278,19 @@ final class Updater {
                 f.delete();
             }
         });
+    }
+
+    /** Riprende lo scaricamento in pausa (dal lavoro pianificato quando torna il Wi-Fi). */
+    void resumePaused() {
+        Release r = paused;
+        if (r != null) main.post(() -> install(r, false));
+    }
+
+    /** Toglie gli APK scaricati per altre versioni (resta solo la parte di quella in corso). */
+    private void cleanOld(File keep) {
+        File[] l = ctx.getCacheDir().listFiles((d, n) -> n.startsWith("aggiornamento") && n.endsWith(".apk"));
+        if (l != null) for (File x : l) if (!x.equals(keep)) //noinspection ResultOfMethodCallIgnored
+            x.delete();
     }
 
     private static boolean good(File f, Release r) {
@@ -320,21 +384,44 @@ final class Updater {
         }
     }
 
-    private void download(String url, String accept, File out, Release r) throws Exception {
+    /**
+     * Scaricamento con ripresa (Range) nel file out. Senza dataOk, ogni secondo si guarda la rete: se è passata ai dati
+     * (e la voce «chiedi prima» è accesa) si ferma con {@link Rete.Paused} e la parte scaricata resta.
+     */
+    private void download(String url, String accept, File out, Release r, boolean dataOk) throws Exception {
+        long have = out.isFile() ? out.length() : 0;
+        if (r.size > 0 && have > r.size) {
+            //noinspection ResultOfMethodCallIgnored
+            out.delete();
+            have = 0;
+        }
+        if (r.size > 0 && have == r.size) return;
         HttpURLConnection c = open(url, accept);
+        if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
         int code = c.getResponseCode();
-        if (code != 200) {
+        if (code == 416) {
+            c.disconnect();
+            return;   // già tutto: decide good()
+        }
+        if (code != 200 && code != 206) {
             c.disconnect();
             throw new Exception(code == 404 ? L.s(R.string.u_apk_missing) : "HTTP " + code);
         }
-        long total = r.size > 0 ? r.size : c.getContentLengthLong();
-        try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
+        boolean append = code == 206;
+        long done = append ? have : 0;
+        long total = r.size > 0 ? r.size : c.getContentLengthLong() + done;
+        long nextNet = 0;
+        try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out, append)) {
             byte[] buf = new byte[65536];
-            long done = 0;
             int last = -1, n;
             while ((n = in.read(buf)) > 0) {
                 os.write(buf, 0, n);
                 done += n;
+                long now = System.nanoTime() / 1_000_000L;
+                if (!dataOk && now >= nextNet) {
+                    nextNet = now + 1000;
+                    if (Rete.mustAsk(ctx)) throw new Rete.Paused();
+                }
                 if (total > 0) {
                     int pct = (int) Math.min(100, done * 100 / total);
                     if (pct / 10 != last / 10) {

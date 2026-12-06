@@ -112,6 +112,10 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
         u.startAuto();
         u.checkIfOld();
         view.offerUpdate();   // versione nuova già trovata dal controllo automatico
+        Rete.onAsk = view::invalidate;   // 0.2.0: domanda della rete dati in attesa
+        view.invalidate();
+        // 0.2.0: se si era chiesta la disinstallazione e poi la si è annullata, l'accessibilità torna attiva
+        if (!Autodiagnosi.firstRun(this)) Guardiano.ensureEnabled(this);
     }
 
     @Override
@@ -135,6 +139,7 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
         Autodiagnosi.listener = null;
         Updater.screenOpen = false;
         Updater.get(this).onNewer = null;
+        Rete.onAsk = null;
         view.pauseAnim();
         super.onPause();
     }

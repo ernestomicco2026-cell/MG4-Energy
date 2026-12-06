@@ -158,6 +158,15 @@
     <string name="dg_car_perm" formatted="false">Araç izinleri</string>
     <string name="dg_original" formatted="false">Orijinal Enerji uygulaması</string>
     <string name="dg_anim" formatted="false">Şarj animasyonu</string>
+    <string name="n_title_app">MG4 Enerji güncellemesi %1$s</string>
+    <string name="n_title_anim" formatted="false">Şarj animasyonu</string>
+    <string name="n_text">Aracın az MB\'lık veri bağlantısındasın. Yine de %1$s MB indireyim mi?</string>
+    <string name="n_later" formatted="false">Sonra</string>
+    <string name="n_download" formatted="false">İndir</string>
+    <string name="n_setting" formatted="false">Veri bağlantısında: önce sor</string>
+    <string name="n_setting_sub" formatted="false">Wi-Fi\'de güncellemeler ve animasyonlar kendiliğinden iner</string>
+    <string name="u_wait_data">Veri bağlantısı: onay ya da Wi-Fi bekleniyor (%1$s MB)</string>
+    <string name="u_paused_data">Veri bağlantısında duraklatıldı (%1$s / %2$s MB)</string>
     <string name="tab_stats" formatted="false">İstatistik</string>
     <string name="r_dc_curve" formatted="false">DC şarj eğrisi</string>
     <string name="r_now" formatted="false">Şimdi</string>

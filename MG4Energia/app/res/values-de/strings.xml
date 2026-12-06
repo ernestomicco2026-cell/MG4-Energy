@@ -158,6 +158,15 @@
     <string name="dg_car_perm" formatted="false">Fahrzeugberechtigungen</string>
     <string name="dg_original" formatted="false">Original-Energie-App</string>
     <string name="dg_anim" formatted="false">Ladeanimation</string>
+    <string name="n_title_app">MG4 Energie Update %1$s</string>
+    <string name="n_title_anim" formatted="false">Ladeanimation</string>
+    <string name="n_text">Du bist mit der Datenverbindung des Autos verbunden, die nur wenige MB hat. Trotzdem %1$s MB herunterladen?</string>
+    <string name="n_later" formatted="false">Später</string>
+    <string name="n_download" formatted="false">Herunterladen</string>
+    <string name="n_setting" formatted="false">Mit der Datenverbindung: vorher fragen</string>
+    <string name="n_setting_sub" formatted="false">Im WLAN laden Updates und Animationen von selbst</string>
+    <string name="u_wait_data">Datenverbindung: warte auf OK oder WLAN (%1$s MB)</string>
+    <string name="u_paused_data">Pausiert bei Datenverbindung (%1$s von %2$s MB)</string>
     <string name="tab_stats" formatted="false">Statistik</string>
     <string name="r_dc_curve" formatted="false">DC-Ladekurve</string>
     <string name="r_now" formatted="false">Jetzt</string>

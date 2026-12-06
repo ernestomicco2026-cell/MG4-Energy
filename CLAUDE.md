@@ -19,6 +19,14 @@
   schermata chiusa (ogni 2 s in DC, 10 s in AC, 30 s senza ricarica). kWh integrati da tensione × corrente del pacco
   (l'auto non dà l'energia caricata); tratti senza letture oltre 90 s non si contano e la ricarica è «parziale».
   Dati solo nell'app (`files/ricariche/`, 400 giorni, ultime 30 curve DC); nei log solo conteggi, mai orari o elenchi.
+- Dalla 0.2.0 (regola di Ernesto del 06/12, tutte le app MG4): aggiornamenti e pacchetti delle animazioni in Wi-Fi si
+  scaricano da soli; con la connessione dati (`Rete.java`: NOT_METERED o TRANSPORT_WIFI = Wi-Fi, tutto il resto e il
+  dubbio = dati) prima si chiede l'ok con il peso in MB, «Più tardi» di serie, anche per gli obbligatori. Cambio di rete a
+  metà: pausa e domanda, ripresa in Wi-Fi con `ReteJob` (NETWORK_TYPE_UNMETERED). Voce «Con la connessione dati: chiedi
+  prima» in Sistema. Log `aggiornamento.rete`, verifica `verifica.rete`.
+- Disinstalla in fondo a Sistema, rosso `Ui.DANGER` E5484D (mai arancione: l'arancione solo per calore e ricarica), con
+  conferma; prima di disinstallare `Guardiano.restoreForUninstall` toglie l'accessibilità e la rispegne se l'aveva accesa
+  l'app. L'originale non viene mai disattivata.
 - In `releases/latest.json` i campi stanno alla radice, come i launcher: `version`, `apk`, `size`, `sha256`, `notes`.
 
 ## Come rispondere
