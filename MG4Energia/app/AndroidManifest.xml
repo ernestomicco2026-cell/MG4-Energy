@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 0.2.0: Wi-Fi o connessione dati dell'auto (gli scaricamenti con i dati chiedono prima l'ok) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 0.2.1: ripiego quando ACCESS_NETWORK_STATE non è concesso (una SWI69 R40): Wi-Fi riconosciuto con WifiManager -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- dati di ricarica, consumi, temperatura e velocità dal CarService (SWI69/SWI132), come l'app EvCharge originale
          e il launcher SWI69 (permessi di firma: concessi con la chiave di piattaforma; CAR_SPEED si concede da sola) -->
     <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />

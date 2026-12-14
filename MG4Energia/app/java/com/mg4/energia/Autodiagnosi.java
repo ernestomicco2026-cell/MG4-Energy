@@ -171,6 +171,7 @@ final class Autodiagnosi {
                 set(access, on ? (fixed ? FIXED : OK) : MISSING, () -> on ? "" : L.s(R.string.dg_d_not_system));
 
                 carPermissions(ctx, perms);
+                Rete.diagnose(ctx, installKey(ctx));   // 0.2.1: permessi della rete nel log
 
                 boolean has = Guardiano.hasOriginal(ctx);
                 set(original, has ? WAIT : ABSENT, () -> has ? Guardiano.originalVersion(ctx) : "");

@@ -210,6 +210,15 @@ public final class Store {
         sp(c).edit().putString("provaFatta", key).apply();
     }
 
+    /** 0.2.1: installazione per cui si è già provato a concedersi ACCESS_NETWORK_STATE ("versionCode|ora"). */
+    public static String netGrantTried(Context c) {
+        return sp(c).getString("reteConcessione", "");
+    }
+
+    public static void setNetGrantTried(Context c, String key) {
+        sp(c).edit().putString("reteConcessione", key).apply();
+    }
+
     /** Tentativi di installazione obbligatoria ("minima") per versione. */
     public static int forcedTries(Context c, String version) {
         return sp(c).getInt("aggObbligatorio:" + version, 0);

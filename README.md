@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.2.0.apk"><img alt="Scarica / Download 0.2.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.2.1.apk"><img alt="Scarica / Download 0.2.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.2.0, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.0, first test**:
+> Versione **0.2.1, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.1, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -148,7 +148,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.2.0.apk
+adb install -r -f MG4Energia-0.2.1.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -185,6 +185,10 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.2.1
+- Rete: il Wi-Fi viene riconosciuto anche sulle auto dove risultava sempre come connessione dati.
+- Animazioni e aggiornamenti: in Wi-Fi tornano a scaricarsi da soli, senza chiedere l'ok.
 
 #### 0.2.0
 - Aggiornamenti e animazioni di ricarica: in Wi-Fi si scaricano da soli come prima; con la connessione dati dell'auto, che ha pochi MB, l'app chiede prima («Più tardi» o «Scarica», con il peso in MB), anche per gli aggiornamenti obbligatori. Se a metà la rete passa ai dati lo scaricamento si ferma e chiede; quando torna il Wi-Fi riprende da dove era. Voce in Impostazioni → Sistema: «Con la connessione dati: chiedi prima» (accesa di serie).
@@ -299,7 +303,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.2.0.apk
+adb install -r -f MG4Energia-0.2.1.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -337,6 +341,10 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.2.1
+- Network: Wi-Fi is recognised also on cars where it always showed up as a data connection.
+- Animations and updates: on Wi-Fi they download by themselves again, without asking.
 
 #### 0.2.0
 - Updates and charging animations: on Wi-Fi they download by themselves as before; on the car's data connection, which has only a few MB, the app asks first («Later» or «Download», with the size in MB), also for mandatory updates. If the network switches to data halfway, the download pauses and asks; when Wi-Fi is back it resumes where it stopped. Setting in Settings → System: «On the data connection: ask first» (on by default).

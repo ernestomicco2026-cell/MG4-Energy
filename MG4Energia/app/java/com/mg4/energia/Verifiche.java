@@ -5,7 +5,7 @@ import android.content.Context;
 import com.mg4.energia.Backend.Cmd;
 
 /**
- * 0.1.7 e 0.1.8: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
+ * 0.1.7, 0.1.8, 0.2.0 e 0.2.1: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
  * (che non conta come errore). Si scrivono nel log a ogni autodiagnosi e a ogni prova dei comandi, e stanno sempre
  * in cima alla diagnostica. I testi sono in italiano: servono solo per i log.
  */
@@ -94,7 +94,7 @@ final class Verifiche {
 
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.0 · verifica.rete: " + Rete.verify(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
+        return "verifica 0.2.1 · verifica.rete: " + Rete.verify(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }
 }
