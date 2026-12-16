@@ -97,6 +97,14 @@
     <string name="s_replace_ok">Sprawdzenie udane · oryginał %1$s</string>
     <string name="s_replace_no" formatted="false">Sprawdzenie jeszcze nieudane: otwiera się oryginał</string>
     <string name="s_anim" formatted="false">Animacja ładowania</string>
+    <string name="s_wheels" formatted="false">Felgi</string>
+    <string name="s_wheels_sub" formatted="false">Do animacji ładowania</string>
+    <string name="s_wheels_launcher" formatted="false">Wybrane w launcherze</string>
+    <string name="s_wheel_launcher" formatted="false">Felgi zmienia się w ustawieniach launchera MG4</string>
+    <string name="w_nero16" formatted="false">16\" czarne</string>
+    <string name="w_aero17" formatted="false">17\" Aero</string>
+    <string name="w_luxury18" formatted="false">18\" Luxury</string>
+    <string name="w_xpower18" formatted="false">18\" XPower</string>
     <string name="s_color_launcher" formatted="false">Kolor auta zmienia się w ustawieniach launchera MG4</string>
     <string name="dg_d_color_launcher">%1$s, z launchera</string>
     <string name="dg_d_color_manual">%1$s, wybrany ręcznie</string>
@@ -132,6 +140,7 @@
     <string name="c_fail_readback" formatted="false">Auto nie potwierdziło polecenia</string>
     <string name="c_err_send">Polecenie niewysłane: %1$s</string>
     <string name="c_err_service" formatted="false">Usługa auta niedostępna</string>
+    <string name="c_pending_cancelled" formatted="false">Godzina nie wysłana: auto już nie stoi</string>
     <string name="c_err_moving" formatted="false">Tylko gdy auto stoi</string>
     <string name="c_err_unknown_state" formatted="false">Bieg i prędkość nieodczytane: polecenie niewysłane</string>
     <string name="c_err_not_park" formatted="false">Ustaw bieg P</string>
@@ -265,7 +274,7 @@
     <string name="sec_checks" formatted="false">Kontrole</string>
     <string name="sec_checks_sub" formatted="false">Autodiagnostyka, test poleceń</string>
     <string name="sec_look" formatted="false">Wygląd i język</string>
-    <string name="sec_look_sub" formatted="false">Motyw, język</string>
+    <string name="sec_look_sub" formatted="false">Motyw, język, felgi</string>
     <string name="sec_system" formatted="false">System</string>
     <string name="sec_system_sub" formatted="false">Aktualizacje, dzienniki, odinstaluj</string>
     <string name="g_anim" formatted="false">Animacja</string>

@@ -37,7 +37,8 @@ final class Tema {
             K_UI_LAST = "temaUiUltimo", K_UI_CHANGED_AT = "temaUiCambiatoAlle", K_UI_ON_MS = "temaUiAccesoMs",
             K_UI_STUCK = "temaUiBloccato", K_UI_STUCK_WHY = "temaUiBloccatoPerche";
 
-    private static Boolean applied, pending;
+    private static volatile Boolean applied;
+    private static Boolean pending;
     private static long pendingSince;
     private static String source = "—", detail = "", lastChange = "—";
     private static int lastUiNight = -1;
@@ -54,6 +55,14 @@ final class Tema {
 
     private static SharedPreferences sp(Context c) {
         return c.getSharedPreferences("mg4energia_tema", Context.MODE_PRIVATE);
+    }
+
+    /**
+     * 0.2.2: tema già applicato (true = giorno), senza calcolarlo e senza il lock: per le righe di verifica, che si
+     * scrivono dentro Store. null = non ancora calcolato.
+     */
+    static Boolean appliedNow() {
+        return applied;
     }
 
     /** Tema da usare adesso (true = giorno). Alla prima chiamata si calcola subito. */

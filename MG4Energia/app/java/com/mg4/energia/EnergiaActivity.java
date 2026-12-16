@@ -48,6 +48,8 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
         setContentView(view);
         try {
             getContentResolver().registerContentObserver(Settings.Global.getUriFor(Store.LAUNCHER_COLOR_KEY), false, colorObserver);
+            // 0.2.2: anche il cerchio scritto dal launcher (stesso controllo del colore)
+            getContentResolver().registerContentObserver(Settings.Global.getUriFor(Store.LAUNCHER_WHEEL_KEY), false, colorObserver);
         } catch (Throwable ignored) {
         }
         handle(getIntent());

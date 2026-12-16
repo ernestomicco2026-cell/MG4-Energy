@@ -43,7 +43,7 @@ final class EnergiaView extends FrameLayout {
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
             Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48,
-            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55;
+            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55, Z_WHEEL = 56;
 
     private static final class Zone {
         final RectF r;
@@ -300,13 +300,18 @@ final class EnergiaView extends FrameLayout {
     private String shownColor;
     private int stillEdge;
 
-    /** Il colore dell'auto è cambiato (nel launcher): scarica il pacchetto e ridisegna. */
+    /** Il colore o il cerchio dell'auto sono cambiati (nel launcher o a mano): scarica il pacchetto e ridisegna. */
     void checkColor() {
-        String c = Store.color(ctx);
-        if (c.equals(shownColor)) return;
-        if (shownColor != null) Store.event(ctx, "colore dell'auto: " + c + (Store.launcherColor(ctx) != null ? " (dal launcher)" : ""));
-        shownColor = c;
-        ChargePack.ensure(ctx, c, false);
+        String c = Store.color(ctx), w = Store.wheel(ctx), cw = c + "|" + w;
+        if (cw.equals(shownColor)) return;
+        boolean wheelChanged = shownColor != null && !shownColor.endsWith("|" + w);
+        boolean changed = shownColor != null;
+        if (shownColor != null && !shownColor.startsWith(c + "|"))
+            Store.event(ctx, "colore dell'auto: " + c + (Store.launcherColor(ctx) != null ? " (dal launcher)" : ""));
+        if (wheelChanged) Store.event(ctx, "cerchio dell'auto: " + w + (Store.launcherWheel(ctx) != null ? " (dal launcher)" : " (scelto a mano)"));
+        shownColor = cw;
+        // un cambio vero si controlla subito (anche un pacchetto cancellato da poco, che altrimenti aspetterebbe 12 ore)
+        ChargePack.ensure(ctx, c, w, changed);
         stillKey = "";
         updateAnim();
         invalidate();
@@ -315,12 +320,13 @@ final class EnergiaView extends FrameLayout {
     /** Animazione solo nella scheda Ricarica, con il pacchetto pronto e l'auto ferma. */
     void updateAnim() {
         String color = Store.color(ctx);
-        ChargeAnimView.Source src = (d, ph) -> ChargePack.clip(ctx, color, d, ph);
+        String used = usedWheel(color);   // 0.2.2: il cerchio scelto, o il ripiego Aero 17"
+        ChargeAnimView.Source src = (d, ph) -> used == null ? null : ChargePack.clip(ctx, color, used, d, ph);
         String why = "";
         if (!Store.animation(ctx)) why = "spenta nelle impostazioni";
         else if (tab != TAB_CHARGE) why = "scheda chiusa";
         else if (dcGraph()) why = "curva DC";
-        else if (!ChargePack.complete(ctx, color)) why = "pacchetto assente";
+        else if (used == null) why = "pacchetto assente";
         else if (st.moving()) why = "in movimento";
         anim.update(src, ui.day, st.plugged(), st.done(), why);
     }
@@ -571,12 +577,28 @@ final class EnergiaView extends FrameLayout {
         ui.circle(xs[n - 1], ys[n - 1], 8, ui.battery);
     }
 
+    private String usedKey, usedValue;
+
+    /**
+     * 0.2.2: cerchio del pacchetto da usare (ChargePack.use), ricalcolato solo quando cambiano colore, cerchio o
+     * pacchetti (generation): onDraw non guarda i file a ogni disegno.
+     */
+    private String usedWheel(String color) {
+        String wheel = Store.wheel(ctx), k = color + "|" + wheel + "|" + ChargePack.generation + "|" + ChargePack.busy();
+        if (!k.equals(usedKey)) {
+            usedKey = k;
+            usedValue = ChargePack.use(ctx, color, wheel);
+        }
+        return usedValue;
+    }
+
     private Bitmap stillBitmap() {
         String color = Store.color(ctx);
-        String key = color + (ui.day ? "g" : "n") + ChargePack.generation;
+        String used = usedWheel(color);
+        String key = color + "|" + used + (ui.day ? "g" : "n") + ChargePack.generation;
         if (!key.equals(stillKey)) {
             stillKey = key;
-            still = ChargeAnimView.still((d, ph) -> ChargePack.clip(ctx, color, d, ph), ui.day);
+            still = used == null ? null : ChargeAnimView.still((d, ph) -> ChargePack.clip(ctx, color, used, d, ph), ui.day);
             stillEdge = still == null ? 0 : ChargeAnimView.edgeOf(still);
         }
         return still;
@@ -594,10 +616,13 @@ final class EnergiaView extends FrameLayout {
         ui.toggle(1060, 54, on, can && st.resCtrl >= 0 && prof(Cmd.SCHEDULE) == 0);
         zones.add(new Zone(1040, 40, 1164, 116, Z_SCHED, on ? 2 : 1));
 
-        timeBox(284, 160, L.s(R.string.p_start), hm(st.resStH, st.resStM), on);
+        // 0.2.2: durante l'invio (o l'attesa) si vede l'orario scelto; se non riesce si torna a quello letto
+        int[] sSt = Comandi.orarioScelto(Cmd.SCHEDULE_START), sSp = Comandi.orarioScelto(Cmd.SCHEDULE_STOP);
+        timeBox(284, 160, L.s(R.string.p_start), sSt != null ? hm(sSt[0], sSt[1]) : hm(st.resStH, st.resStM), on);
         zones.add(new Zone(284, 160, 664, 356, Z_START_T, 0));
         ui.textC("→", 716, 270, 56, ui.sub, Ui.REG);
-        timeBox(776, 160, L.s(R.string.p_end), cont ? L.s(R.string.p_until_limit) : hm(st.resSpH, st.resSpM), on && !cont);
+        timeBox(776, 160, L.s(R.string.p_end), cont ? L.s(R.string.p_until_limit)
+                : sSp != null ? hm(sSp[0], sSp[1]) : hm(st.resSpH, st.resSpM), on && !cont);
         zones.add(new Zone(776, 160, 1156, 356, Z_STOP_T, 0));
 
         ui.textFit(L.s(R.string.p_continue), 284, 410, 28, 740, on ? ui.text : ui.sub, Ui.MED);
@@ -1083,6 +1108,18 @@ final class EnergiaView extends FrameLayout {
             ui.choice(label, x, t2 + 18, w, 60, code.equals(lang), true, false);
             zones.add(new Zone(x, t2, x + w, t2 + 96, Z_LANG, i));
         }
+        // 0.2.2: cerchi dell'animazione; se il launcher scrive mg4_car_wheel si vede il suo con «scelto nel launcher»
+        float t3 = group(t2 + 96 + 20, R.string.g_anim, 1, 96);
+        boolean fromLauncher = Store.launcherWheel(ctx) != null;
+        String wheel = Store.wheel(ctx);
+        line2(t3, 96, L.s(R.string.s_wheels), L.s(fromLauncher ? R.string.s_wheels_launcher : R.string.s_wheels_sub), 560);
+        int[] wn = {R.string.w_nero16, R.string.w_aero17, R.string.w_luxury18, R.string.w_xpower18};
+        for (int i = 0; i < wn.length; i++) {
+            float x = RR - 28 - (wn.length - i) * 182 + 12;
+            boolean sel = ChargePackLogic.WHEELS[i].equals(wheel);
+            ui.choice(L.s(wn[i]), x, t3 + 18, 170, 60, sel, !fromLauncher || sel, false);
+            zones.add(new Zone(x, t3, x + 170, t3 + 96, Z_WHEEL, i));
+        }
     }
 
     private void secSystem() {
@@ -1331,7 +1368,11 @@ final class EnergiaView extends FrameLayout {
      * il controllo torna al valore letto.
      */
     private void quiet(Cmd cmd, int a, int b) {
-        int why = Autodiagnosi.busy() ? R.string.dg_busy : Comandi.busy() ? R.string.d_sending : Comandi.check(ctx, st, cmd, a, b);
+        // 0.2.2: un orario scelto mentre un altro comando è in corso va in attesa (Comandi), non si perde; «inizio e
+        // fine uguali» si controlla sui valori riletti quando il comando parte, non qui su quelli di adesso
+        boolean time = Comandi.orario(cmd);
+        int why = Autodiagnosi.busy() ? R.string.dg_busy : Comandi.busy() && !time ? R.string.d_sending : Comandi.check(ctx, st, cmd, a, b);
+        if (time && why == R.string.c_err_same_time) why = 0;
         if (why != 0) {
             if (cmd == Cmd.LIMIT) Comandi.limitLog(ctx, "prima " + Comandi.limitTxt(st.limitCode) + " · scelta "
                     + Comandi.limitTxt(a) + " · non inviato: " + L.it(why));
@@ -1339,12 +1380,19 @@ final class EnergiaView extends FrameLayout {
             topBanner(L.s(why));
             return;
         }
-        pendCmd = cmd;
-        pendA = a;
-        Comandi.run(ctx, cmd, a, b, (ok, msg) -> {
-            pendCmd = null;
-            topBanner(msg);
-        });
+        if (time) {
+            Comandi.run(ctx, cmd, a, b, (ok, msg) -> {
+                topBanner(msg);
+                invalidate();
+            });
+        } else {
+            pendCmd = cmd;
+            pendA = a;
+            Comandi.run(ctx, cmd, a, b, (ok, msg) -> {
+                pendCmd = null;
+                topBanner(msg);
+            });
+        }
         invalidate();
     }
 
@@ -1464,13 +1512,15 @@ final class EnergiaView extends FrameLayout {
                 }
                 if (z.id == Z_STOP_T && st.resCtrl == 3) break;
                 int why = Comandi.check(ctx, st, Cmd.SCHEDULE_START, 0, 0);
+                if (why == R.string.c_err_same_time) why = 0;   // 0.2.2: qui l'orario non è ancora scelto (si controlla all'invio)
                 if (why != 0) {
                     showBanner(L.s(why));
                     break;
                 }
                 timeEdit = z.id == Z_START_T ? 1 : 2;
-                editH = Math.max(0, timeEdit == 1 ? st.resStH : st.resSpH);
-                editM = Math.max(0, timeEdit == 1 ? st.resStM : st.resSpM);
+                int[] chosen = Comandi.orarioScelto(timeEdit == 1 ? Cmd.SCHEDULE_START : Cmd.SCHEDULE_STOP);
+                editH = chosen != null ? chosen[0] : Math.max(0, timeEdit == 1 ? st.resStH : st.resSpH);
+                editM = chosen != null ? chosen[1] : Math.max(0, timeEdit == 1 ? st.resStM : st.resSpM);
                 invalidate();
                 break;
             case Z_HEAT:
@@ -1505,10 +1555,18 @@ final class EnergiaView extends FrameLayout {
                     break;
                 }
                 Store.setColorIndex(ctx, Math.max(0, Math.min(Store.CAR_COLORS.length - 1, z.arg)));
-                ChargePack.ensure(ctx, Store.color(ctx), true);
+                ChargePack.ensure(ctx, Store.color(ctx), Store.wheel(ctx), true);
                 stillKey = "";
                 updateAnim();
                 invalidate();
+                break;
+            case Z_WHEEL:
+                if (Store.launcherWheel(ctx) != null) {   // 0.2.2: il cerchio lo decide il launcher
+                    showBanner(L.s(R.string.s_wheel_launcher));
+                    break;
+                }
+                Store.setWheelIndex(ctx, Math.max(0, Math.min(ChargePackLogic.WHEELS.length - 1, z.arg)));
+                checkColor();
                 break;
             case Z_LANG:
                 String next = z.arg == 0 ? L.AUTO : L.CODES[Math.min(L.CODES.length, z.arg) - 1];

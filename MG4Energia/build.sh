@@ -11,6 +11,21 @@ ANDROID_JAR="$T/android.jar"
 KEYSTORE="${KEYSTORE:-$ROOT/../keys/platform.p12}"
 KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-platform}"
+# 0.2.2: la chiave di firma NON sta più nel repository (decisione del 16/12): si prende dall'Occorrente.
+# Mai generarne una nuova: con una firma diversa l'app non si aggiorna più sulle auto.
+KEYSTORE_SHA256="aba9e0b85fc8a87c50d0d37df6dd18eebbabd0764273337f435b99b783f7c18c"
+if [ ! -f "$KEYSTORE" ]; then
+  echo "ERRORE: manca la chiave di firma $KEYSTORE" >&2
+  echo "  Copiala da ProgettiMG4/Launcher/SWI68/Occorrente/segreti/platform.p12" >&2
+  echo "  (o da ProgettiMG4/Energia/Occorrente/segreti/platform.p12) in keys/platform.p12 nella radice del repository." >&2
+  echo "  Non generarne una nuova: con una firma diversa l'app non si aggiorna più sulle auto." >&2
+  exit 1
+fi
+KEYSTORE_GOT="$( (sha256sum "$KEYSTORE" 2>/dev/null || shasum -a 256 "$KEYSTORE") | cut -c1-64)"
+if [ "$KEYSTORE_GOT" != "$KEYSTORE_SHA256" ]; then
+  echo "ERRORE: $KEYSTORE non è la chiave giusta (SHA-256 diverso). Prendi quella dell'Occorrente (vedi sopra)." >&2
+  exit 1
+fi
 
 source "$ROOT/version.properties"   # VERSION_CODE, VERSION_NAME
 OUT_NAME="MG4Energia-$VERSION_NAME.apk"

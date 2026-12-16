@@ -13,7 +13,8 @@ import com.mg4.energia.Backend.Cmd;
  *   <li>subito prima dell'invio si rilegge lo stato (auto ferma in P, BMS disponibile o quadro acceso, condizioni
  *       del comando: per esempio niente avvio della ricarica durante una scarica V2L);</li>
  *   <li>si invia;</li>
- *   <li>si rilegge fino a 4 volte (ogni secondo) e si controlla che il valore sia quello atteso;</li>
+ *   <li>si rilegge fino a 4 volte (ogni secondo) e si controlla che il valore sia quello atteso; 0.2.2: gli orari
+ *       della programmata con l'attesa della prova automatica e un secondo invio ({@link Orari});</li>
  *   <li>tutto va nel log: comando, valore prima, valore inviato, valore riletto, esito.</li>
  * </ol>
  */
@@ -40,57 +41,199 @@ final class Comandi {
     }
 
 
-    static void run(Context c, Cmd cmd, int a, int b, Done done) {
-        if (busy || Autodiagnosi.busy()) return;
-        busy = true;
+    /** 0.2.2: orari scelti mentre un altro comando era in corso (l'ultima scelta per l'inizio e per la fine). */
+    private static final Orari.Coda coda = new Orari.Coda();
+    /** 0.2.2: orario in invio adesso (per la schermata), null se nessuno. */
+    private static volatile int[] curOrario;
+    private static volatile Cmd curOrarioCmd;
+    /** 0.2.2: esito dell'ultimo orario mandato a mano in questa accensione (per {@link Verifiche#orari}). */
+    private static volatile String lastOrari;
+
+    /** Orologio vero: System.nanoTime (SystemClock.uptimeMillis non avanza nelle prove Robolectric). */
+    static final Orari.Orologio OROLOGIO = new Orari.Orologio() {
+        @Override
+        public long ms() {
+            return System.nanoTime() / 1_000_000L;
+        }
+
+        @Override
+        public void dormi(long ms) {
+            SystemClock.sleep(ms);
+        }
+    };
+
+    static String lastOrari() {
+        return lastOrari;
+    }
+
+    static boolean orario(Cmd cmd) {
+        return cmd == Cmd.SCHEDULE_START || cmd == Cmd.SCHEDULE_STOP;
+    }
+
+    /** 0.2.2: orario scelto da mostrare (in invio o in attesa) come {ore, minuti}; null = si mostra quello letto. */
+    static int[] orarioScelto(Cmd cmd) {
+        int[] q = coda.mostra(cmd);
+        if (q != null) return q;
+        int[] cur = curOrario;
+        return cur != null && curOrarioCmd == cmd ? cur : null;
+    }
+
+    /**
+     * Manda il comando. Restituisce false se non è partito (autodiagnosi o un altro comando in corso). 0.2.2: un orario
+     * scelto mentre un altro comando è in corso non si perde: resta in attesa (l'ultima scelta) e parte subito dopo.
+     */
+    static boolean run(Context c, Cmd cmd, int a, int b, Done done) {
+        if (Autodiagnosi.busy()) return false;
+        synchronized (Comandi.class) {
+            if (busy) {
+                if (!orario(cmd)) return false;
+                Orari.Coda.Voce old = coda.metti(cmd, a, b, done);
+                Store.event(c, "comando " + cmd + " " + a + ":" + b + " · in attesa del comando in corso"
+                        + (old != null ? " (sostituisce " + old.a + ":" + old.b + ")" : ""));
+                return true;
+            }
+            busy = true;
+        }
         Context ctx = c.getApplicationContext();
         Auto auto = Auto.get(ctx);
         auto.work().post(() -> {
-            String msg;
-            boolean ok = false;
-            String what = cmd + " " + a + (needsB(cmd) ? ":" + b : "");
             try {
-                Stato before = auto.readNow();
-                int why = check(ctx, before, cmd, a, b);
-                if (why != 0) {
-                    msg = L.s(why);
-                    Store.event(ctx, "comando " + what + " · non inviato: " + L.it(why) + " · " + value(before, cmd));
-                    if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
-                            + " · scelta " + limitTxt(a) + " · non inviato (stato ricontrollato)");
-                } else {
-                    String err = auto.backend().send(cmd, a, b);
-                    if (err != null) {
-                        msg = L.f(R.string.c_err_send, err);
-                        if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
-                                + " · scelta " + limitTxt(a) + " · invio non riuscito");
-                        Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · invio non riuscito: " + err);
-                    } else {
-                        Stato after = null;
-                        for (int k = 0; k < 4 && !ok; k++) {
-                            SystemClock.sleep(1000);
-                            after = auto.readNow();
-                            ok = expected(after, cmd, a, b);
+                exec(ctx, auto, cmd, a, b, false, done);
+                while (true) {
+                    Orari.Coda.Voce v;
+                    synchronized (Comandi.class) {
+                        v = coda.prendi();
+                        if (v == null) {
+                            busy = false;
+                            break;
                         }
-                        msg = !ok ? L.s(R.string.c_fail_readback)
-                                : cmd == Cmd.LIMIT ? L.f(R.string.c_limit_ok, Stato.limitPercent(a)) : L.s(R.string.c_ok);
-                        Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · inviato " + what
-                                + " · riletto " + (after == null ? "?" : value(after, cmd)) + " · " + (ok ? "riuscito" : "NON riuscito"));
-                        if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
-                                + " · scelta " + limitTxt(a) + " · dopo "
-                                + (after == null ? "?" : limitTxt(after.limitCode)) + " · " + (ok ? "riuscito" : "NON riuscito"));
-                        if (!ok) LogSend.send(ctx, "comando-non-riuscito", null);
+                    }
+                    exec(ctx, auto, v.cmd, v.a, v.b, true, (Done) v.chi);
+                }
+            } finally {
+                // un errore imprevisto non deve lasciare i comandi bloccati fino al riavvio
+                synchronized (Comandi.class) {
+                    if (busy) {
+                        for (Orari.Coda.Voce v : coda.svuota()) post((Done) v.chi, false, L.f(R.string.c_err_send, "?"));
+                        busy = false;
                     }
                 }
-            } catch (Throwable e) {
-                msg = L.f(R.string.c_err_send, e.getClass().getSimpleName());
-                Store.event(ctx, "comando " + what + " · errore " + e);
+                auto.refresh();
             }
-            busy = false;
-            auto.refresh();
-            final boolean fOk = ok;
-            final String fMsg = msg;
-            main.post(() -> done.done(fOk, fMsg));
         });
+        return true;
+    }
+
+    /** Un comando: ricontrollo, invio, rilettura, log. Sul thread di lavoro; l'esito va a done sul thread principale. */
+    private static void exec(Context ctx, Auto auto, Cmd cmd, int a, int b, boolean waited, Done done) {
+        String msg;
+        boolean ok = false;
+        String what = cmd + " " + a + (needsB(cmd) ? ":" + b : "");
+        try {
+            Stato before = auto.readNow();
+            int why = check(ctx, before, cmd, a, b);   // 0.2.2: anche «inizio e fine uguali» sui valori riletti adesso
+            if (why != 0) {
+                if (waited && leftPark(why)) {
+                    // l'auto è partita mentre l'orario aspettava: si annullano tutte le scelte in attesa, con un avviso
+                    msg = L.s(R.string.c_pending_cancelled);
+                    Store.event(ctx, "comando " + what + " · in attesa, annullato: " + L.it(why));
+                    for (Orari.Coda.Voce v : coda.svuota()) {
+                        Store.event(ctx, "comando " + v.cmd + " " + v.a + ":" + v.b + " · in attesa, annullato: " + L.it(why));
+                        post((Done) v.chi, false, msg);
+                    }
+                } else {
+                    msg = L.s(why);
+                    Store.event(ctx, "comando " + what + " · non inviato: " + L.it(why) + " · " + value(before, cmd)
+                            + (waited ? " · era in attesa" : ""));
+                }
+                if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
+                        + " · scelta " + limitTxt(a) + " · non inviato (stato ricontrollato)");
+            } else if (orario(cmd) && waited && !(before.resCtrl == 1 || before.resCtrl == 3)) {
+                // la programmata è stata spenta mentre l'orario aspettava: come nella schermata, gli orari valgono a programmata accesa
+                msg = L.s(R.string.p_need_on);
+                Store.event(ctx, "comando " + what + " · in attesa, non inviato: programmata spenta (" + value(before, Cmd.SCHEDULE) + ")");
+            } else if (orario(cmd)) {
+                Orari.Esito e = sendTime(ctx, auto, before, cmd, a, b, waited);
+                ok = e.ok;
+                msg = ok ? L.s(R.string.c_ok) : e.invii == 0 && e.errore != null ? L.f(R.string.c_err_send, e.errore)
+                        : L.s(R.string.c_fail_readback);
+            } else {
+                String err = auto.backend().send(cmd, a, b);
+                if (err != null) {
+                    msg = L.f(R.string.c_err_send, err);
+                    if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
+                            + " · scelta " + limitTxt(a) + " · invio non riuscito");
+                    Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · invio non riuscito: " + err);
+                } else {
+                    Stato after = null;
+                    for (int k = 0; k < 4 && !ok; k++) {
+                        SystemClock.sleep(1000);
+                        after = auto.readAndShow();
+                        ok = expected(after, cmd, a, b);
+                    }
+                    msg = !ok ? L.s(R.string.c_fail_readback)
+                            : cmd == Cmd.LIMIT ? L.f(R.string.c_limit_ok, Stato.limitPercent(a)) : L.s(R.string.c_ok);
+                    Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · inviato " + what
+                            + " · riletto " + (after == null ? "?" : value(after, cmd)) + " · " + (ok ? "riuscito" : "NON riuscito"));
+                    if (cmd == Cmd.LIMIT) limitLog(ctx, "prima " + limitTxt(before.limitCode)
+                            + " · scelta " + limitTxt(a) + " · dopo "
+                            + (after == null ? "?" : limitTxt(after.limitCode)) + " · " + (ok ? "riuscito" : "NON riuscito"));
+                    if (!ok) LogSend.send(ctx, "comando-non-riuscito", null);
+                }
+            }
+        } catch (Throwable e) {
+            msg = L.f(R.string.c_err_send, e.getClass().getSimpleName());
+            Store.event(ctx, "comando " + what + " · errore " + e);
+        }
+        post(done, ok, msg);
+    }
+
+    /**
+     * 0.2.2: un orario con l'attesa della prova automatica (fino a 7 s) e, se l'auto non risponde, un secondo invio
+     * dopo aver ricontrollato lo stato. Durante l'attesa le letture continuano e arrivano alla schermata.
+     */
+    private static Orari.Esito sendTime(Context ctx, Auto auto, Stato before, Cmd cmd, int a, int b, boolean waited) {
+        String what = cmd + " " + a + ":" + b;
+        curOrarioCmd = cmd;
+        curOrario = new int[]{a, b};
+        Orari.Esito e;
+        try {
+            e = Orari.invia(cmd, a, b, auto.backend()::send, auto::readAndShow,
+                    s -> checkCar(s, Cmd.SCHEDULE, 1, 0), OROLOGIO, s -> expected(s, cmd, a, b));
+        } finally {
+            curOrario = null;
+            curOrarioCmd = null;
+        }
+        String sec = String.format(java.util.Locale.US, "%.1f s", e.ms / 1000.0);
+        String tail = " · " + sec + " · invii " + e.invii + " · in attesa " + (waited ? "sì" : "no");
+        if (e.errore != null && e.invii == 0) {
+            Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · invio non riuscito: " + e.errore + tail);
+            lastOrari = Verifiche.NO + " invio non riuscito: " + e.errore;
+            return e;
+        }
+        String extra = e.fermato != 0 ? " · secondo invio non fatto: " + L.it(e.fermato)
+                : e.errore != null ? " · secondo invio non riuscito: " + e.errore : "";
+        Store.event(ctx, "comando " + what + " · prima " + value(before, cmd) + " · inviato " + what + " · riletto "
+                + (e.dopo == null ? "?" : value(e.dopo, cmd)) + " · " + (e.ok ? "riuscito" : "NON riuscito") + tail + extra);
+        if (e.ok) {
+            lastOrari = Verifiche.SI + " ultimo orario accettato (" + sec + ", " + (e.invii == 1 ? "1 invio" : "2 invii") + ")";
+        } else if (e.invii == 2 || e.errore != null) {
+            // secondo invio fatto e non accettato, oppure secondo invio non riuscito: il secondo tentativo è fallito
+            lastOrari = Verifiche.NO + " non accettato dopo 2 invii (" + sec + ")" + extra;
+            LogSend.send(ctx, "comando-non-riuscito", null);   // solo dopo il secondo invio fallito
+        } else {
+            lastOrari = Verifiche.NO + " non accettato dopo 1 invio" + extra;
+        }
+        return e;
+    }
+
+    /** L'auto non è più ferma in P (o non si sa): una scelta in attesa si annulla. */
+    private static boolean leftPark(int why) {
+        return why == R.string.c_err_moving || why == R.string.c_err_not_park || why == R.string.c_err_unknown_state;
+    }
+
+    private static void post(Done done, boolean ok, String msg) {
+        if (done != null) main.post(() -> done.done(ok, msg));
     }
 
     static void limitLog(Context c, String line) {

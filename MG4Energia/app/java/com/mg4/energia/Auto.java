@@ -142,6 +142,17 @@ final class Auto {
     }
 
     /**
+     * 0.2.2: lettura durante l'attesa di un comando (dal thread di lavoro): come readNow, e in più il valore va subito
+     * alla schermata, che così non resta ferma mentre il comando aspetta la risposta dell'auto.
+     */
+    Stato readAndShow() {
+        Stato s = readNow();
+        Listener l = listener;
+        if (l != null) main.post(() -> l.onState(s));
+        return s;
+    }
+
+    /**
      * SWI69/SWI132: l'app originale salva il consumo al km nel suo database a ogni nuovo valore; qui si fa lo stesso
      * (al massimo 50 valori, come il servizio SAIC della SWI68).
      */

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icona: fulmine su fondo chiaro (palette MG4 del giorno: simbolo 111318, fondo E3E8F0, batteria 34C77B) -->
+<!-- 0.2.2: versione chiara, generata da tools/icona_giorno_vettoriale.py (non modificare a mano) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#FFE3E8F0" android:pathData="M20,0h56a20,20 0 0 1 20,20v56a20,20 0 0 1 -20,20h-56a20,20 0 0 1 -20,-20v-56a20,20 0 0 1 20,-20z" />
+    <path android:fillColor="#FF111318" android:pathData="M54,14 L28,54 L46,54 L40,82 L68,40 L50,40 Z" />
+    <path android:fillColor="#FF34C77B" android:pathData="M20,86h56v4h-56z" />
+</vector>

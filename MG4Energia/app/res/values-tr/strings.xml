@@ -97,6 +97,14 @@
     <string name="s_replace_ok">Kontrol başarılı · orijinal %1$s</string>
     <string name="s_replace_no" formatted="false">Kontrol henüz başarılı değil: orijinal açılır</string>
     <string name="s_anim" formatted="false">Şarj animasyonu</string>
+    <string name="s_wheels" formatted="false">Jantlar</string>
+    <string name="s_wheels_sub" formatted="false">Şarj animasyonu için</string>
+    <string name="s_wheels_launcher" formatted="false">Launcher\'da seçildi</string>
+    <string name="s_wheel_launcher" formatted="false">Jantlar MG4 launcher ayarlarından değiştirilir</string>
+    <string name="w_nero16" formatted="false">16\" siyah</string>
+    <string name="w_aero17" formatted="false">17\" Aero</string>
+    <string name="w_luxury18" formatted="false">18\" Luxury</string>
+    <string name="w_xpower18" formatted="false">18\" XPower</string>
     <string name="s_color_launcher" formatted="false">Araç rengi MG4 launcher ayarlarından değiştirilir</string>
     <string name="dg_d_color_launcher">%1$s, launcher\'dan</string>
     <string name="dg_d_color_manual">%1$s, elle seçildi</string>
@@ -132,6 +140,7 @@
     <string name="c_fail_readback" formatted="false">Araç komutu onaylamadı</string>
     <string name="c_err_send">Komut gönderilmedi: %1$s</string>
     <string name="c_err_service" formatted="false">Araç hizmeti kullanılamıyor</string>
+    <string name="c_pending_cancelled" formatted="false">Saat gönderilmedi: araç artık durmuyor</string>
     <string name="c_err_moving" formatted="false">Yalnızca araç dururken</string>
     <string name="c_err_unknown_state" formatted="false">Vites ve hız okunamadı: komut gönderilmedi</string>
     <string name="c_err_not_park" formatted="false">Vitesi P\'ye al</string>
@@ -265,7 +274,7 @@
     <string name="sec_checks" formatted="false">Kontroller</string>
     <string name="sec_checks_sub" formatted="false">Otomatik kontrol, komut testi</string>
     <string name="sec_look" formatted="false">Görünüm ve dil</string>
-    <string name="sec_look_sub" formatted="false">Tema, dil</string>
+    <string name="sec_look_sub" formatted="false">Tema, dil, jantlar</string>
     <string name="sec_system" formatted="false">Sistem</string>
     <string name="sec_system_sub" formatted="false">Güncellemeler, günlükler, kaldır</string>
     <string name="g_anim" formatted="false">Animasyon</string>

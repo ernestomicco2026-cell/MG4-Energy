@@ -130,6 +130,34 @@ public final class Store {
         return l != null ? l : CAR_COLORS[colorIndex(c)];
     }
 
+    /** 0.2.2: chiave di sistema in cui il launcher MG4 (SWI68 1.4.4 e seguenti) scrive il cerchio dell'auto. */
+    public static final String LAUNCHER_WHEEL_KEY = "mg4_car_wheel";
+
+    /** Cerchio scritto dal launcher MG4 (nero16 / aero17 / luxury18 / xpower18), null se manca o è sconosciuto. */
+    public static String launcherWheel(Context c) {
+        try {
+            String v = android.provider.Settings.Global.getString(c.getContentResolver(), LAUNCHER_WHEEL_KEY);
+            if (v != null && ChargePackLogic.known(v.trim())) return v.trim();
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /** Cerchio scelto a mano in MG4 Energia (indice di ChargePackLogic.WHEELS, di serie 17" Aero): vale solo senza il launcher. */
+    public static int wheelIndex(Context c) {
+        return Math.max(0, Math.min(ChargePackLogic.WHEELS.length - 1, sp(c).getInt("cerchio", 1)));
+    }
+
+    public static void setWheelIndex(Context c, int i) {
+        sp(c).edit().putInt("cerchio", i).apply();
+    }
+
+    /** Cerchio dell'animazione: quello del launcher MG4 se lo scrive, altrimenti quello scelto a mano. */
+    public static String wheel(Context c) {
+        String l = launcherWheel(c);
+        return l != null ? l : ChargePackLogic.WHEELS[wheelIndex(c)];
+    }
+
     /** Animazione di ricarica accesa. */
     public static boolean animation(Context c) {
         return sp(c).getBoolean("animazione", true);

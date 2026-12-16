@@ -178,11 +178,11 @@ final class Autodiagnosi {
 
                 if (!Store.animation(ctx)) set(anim, SKIPPED, () -> L.s(R.string.dg_d_off));
                 else {
-                    String col = Store.color(ctx);
+                    String col = Store.color(ctx), wh = Store.wheel(ctx);
                     String from = L.f(Store.launcherColor(ctx) != null ? R.string.dg_d_color_launcher : R.string.dg_d_color_manual, col);
-                    if (ChargePack.complete(ctx, col)) set(anim, OK, () -> from);
+                    if (ChargePack.complete(ctx, col, wh)) set(anim, OK, () -> from);
                     else {
-                        ChargePack.ensure(ctx, col, false);
+                        ChargePack.ensure(ctx, col, wh, false);
                         set(anim, FIXED, () -> L.f(R.string.dg_d_downloading, col));
                     }
                 }
@@ -632,15 +632,8 @@ final class Autodiagnosi {
         return ok;
     }
 
-    /** Rilettura fino a 5 s, poi ancora una dopo altri 2 s. */
+    /** Rilettura fino a 5 s, poi ancora una dopo altri 2 s (0.2.2: la stessa attesa dei comandi a mano, {@link Orari}). */
     private static Stato waitValue(Auto auto, Cmd cmd, int a, int b) {
-        Stato after = auto.readNow();
-        for (int k = 0; k < 5; k++) {
-            SystemClock.sleep(1000);
-            after = auto.readNow();
-            if (Comandi.expected(after, cmd, a, b)) return after;
-        }
-        SystemClock.sleep(2000);
-        return auto.readNow();
+        return Orari.attendi(auto::readNow, Comandi.OROLOGIO, s -> Comandi.expected(s, cmd, a, b));
     }
 }

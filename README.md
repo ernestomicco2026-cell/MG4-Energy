@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.2.1.apk"><img alt="Scarica / Download 0.2.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.2.2.apk"><img alt="Scarica / Download 0.2.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.2.1, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.1, first test**:
+> Versione **0.2.2, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.2, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -83,8 +83,8 @@ MG4 Energia rifà l'app Energia dell'auto (ricarica e consumi) con la grafica de
 i software: riconosce da sola il modello e usa la stessa fonte dei dati dell'app originale.
 
 - **Ricarica**: percentuale, stato della ricarica, potenza in kW, ora di fine prevista e tempo che manca, autonomia.
-  Sopra c'è l'animazione di ricarica del launcher (aggancio, carica, finita, sgancio), con il colore della tua auto:
-  lo stesso scelto nel launcher MG4 (dalla versione che lo comunica), altrimenti si sceglie nelle impostazioni.
+  Sopra c'è l'animazione di ricarica del launcher (aggancio, carica, finita, sgancio), con il colore e i cerchi della
+  tua auto: gli stessi scelti nel launcher MG4 (dalla versione che li comunica), altrimenti si scelgono nelle impostazioni.
 - **Limite di ricarica** dal 40 al 100 %, **corrente AC** (6, 8, 16 A o massima), **avvio e stop** della ricarica.
 - **Programma**: ricarica programmata con inizio e fine, «continua fino al limite dopo la fine» e
   **riscaldamento intelligente della batteria**, con la temperatura esterna.
@@ -148,7 +148,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.2.1.apk
+adb install -r -f MG4Energia-0.2.2.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -185,6 +185,12 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.2.2
+- Animazione di ricarica: segue anche i cerchi dell'auto (16" nero, 17" Aero, 18" Luxury, 18" XPower), presi dal launcher MG4 o dalla nuova voce «Cerchi» in Aspetto e lingua.
+- Ricarica programmata: gli orari di inizio e fine vengono confermati anche quando l'auto risponde in ritardo.
+- Ricarica programmata: un orario cambiato mentre è in corso un altro comando non va più perso.
+- Icona: chiara con il tema giorno, scura con il tema notte.
 
 #### 0.2.1
 - Rete: il Wi-Fi viene riconosciuto anche sulle auto dove risultava sempre come connessione dati.
@@ -238,8 +244,8 @@ MG4 Energy rebuilds the car's Energy app (charging and consumption) with the MG4
 every software: it detects the model by itself and uses the same data source as the original app.
 
 - **Charging**: battery level, charging status, power in kW, expected end time and time left, range. On top there is
-  the launcher's charging animation (plug in, charging, done, unplug) in your car's colour: the same one chosen in the
-  MG4 launcher (from the version that shares it), otherwise it is chosen in the settings.
+  the launcher's charging animation (plug in, charging, done, unplug) with your car's colour and wheels: the same ones
+  chosen in the MG4 launcher (from the version that shares them), otherwise they are chosen in the settings.
 - **Charge limit** from 40 to 100 %, **AC current** (6, 8, 16 A or maximum), charging **start and stop**.
 - **Schedule**: scheduled charging with start and end, «continue to the limit after the end» and **smart battery
   heating**, with the outside temperature.
@@ -303,7 +309,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.2.1.apk
+adb install -r -f MG4Energia-0.2.2.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -341,6 +347,12 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.2.2
+- Charging animation: it now also follows the car's wheels (16" black, 17" Aero, 18" Luxury, 18" XPower), taken from the MG4 launcher or from the new «Wheels» setting in Look and language.
+- Scheduled charging: start and end times are confirmed even when the car answers late.
+- Scheduled charging: a time changed while another command is running is no longer lost.
+- Icon: light with the day theme, dark with the night theme.
 
 #### 0.2.1
 - Network: Wi-Fi is recognised also on cars where it always showed up as a data connection.

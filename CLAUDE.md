@@ -20,14 +20,26 @@
   (l'auto non dà l'energia caricata); tratti senza letture oltre 90 s non si contano e la ricarica è «parziale».
   Dati solo nell'app (`files/ricariche/`, 400 giorni, ultime 30 curve DC); nei log solo conteggi, mai orari o elenchi.
 - Dalla 0.2.0 (regola di Ernesto del 06/12, tutte le app MG4): aggiornamenti e pacchetti delle animazioni in Wi-Fi si
-  scaricano da soli; con la connessione dati (`Rete.java`: NOT_METERED o TRANSPORT_WIFI = Wi-Fi, tutto il resto e il
+  scaricano da soli; con la connessione dati (`Rete.java` + `ReteScelta.java`: NOT_METERED o TRANSPORT_WIFI = Wi-Fi;
+  dalla 0.2.1, se ACCESS_NETWORK_STATE non è concesso, WifiManager acceso + COMPLETED + IP = Wi-Fi; tutto il resto e il
   dubbio = dati) prima si chiede l'ok con il peso in MB, «Più tardi» di serie, anche per gli obbligatori. Cambio di rete a
   metà: pausa e domanda, ripresa in Wi-Fi con `ReteJob` (NETWORK_TYPE_UNMETERED). Voce «Con la connessione dati: chiedi
-  prima» in Sistema. Log `aggiornamento.rete`, verifica `verifica.rete`.
+  prima» in Sistema. Log `aggiornamento.rete` e (0.2.1, nell'autodiagnosi) `rete.permessi`, verifica `verifica.rete` con
+  la strada usata.
 - Disinstalla in fondo a Sistema, rosso `Ui.DANGER` E5484D (mai arancione: l'arancione solo per calore e ricarica), con
   conferma; prima di disinstallare `Guardiano.restoreForUninstall` toglie l'accessibilità e la rispegne se l'aveva accesa
   l'app. L'originale non viene mai disattivata.
 - In `releases/latest.json` i campi stanno alla radice, come i launcher: `version`, `apk`, `size`, `sha256`, `notes`.
+
+- Dalla 0.2.2 l'animazione segue anche il **cerchio**: `mg4_car_wheel` scritto dal launcher (nero16 / aero17 /
+  luxury18 / xpower18), altrimenti la voce «Cerchi» in Aspetto e lingua (di serie 17" Aero). Pacchetti per colore e
+  cerchio con le regole di `ChargePackLogic.java` (copiato dal launcher SWI68 1.4.4): Aero 17" dalla voce "colori",
+  gli altri da "cerchi"/<cerchio>/<colore>; se il pacchetto del cerchio manca si usa l'Aero 17" già scaricato,
+  altrimenti niente animazione. Gli altri pacchetti si cancellano solo dopo che quello scelto è scaricato e controllato.
+  Log `animazione.pacchetto`, verifica `verifica.animazione`.
+- Icona chiara e scura (0.2.2, regola di tutte le app MG4): scura `ic_energia.xml` (android:icon), chiara
+  `ic_energia_giorno.xml` (meta-data `mg4.icona_giorno`), generata con `python3 tools/icona_giorno_vettoriale.py`
+  (metodo dello Store 0.4.5 e del launcher). Non modificarla a mano. Verifica `verifica.icona`.
 
 ## Come rispondere
 - Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.
@@ -58,6 +70,11 @@
   P, BMS disponibile o quadro acceso), rilettura dopo l'invio e riga nel log (`Comandi.java`).
 - Attenzione ai valori diversi tra lettura e scrittura: riscaldamento batteria (letto 0 = acceso, si scrive 1 per
   accendere e 2 per spegnere); caricatori della programmazione (il servizio accetta 1 e 2: per ora solo in lettura).
+- Orari della ricarica programmata (0.2.2, `Orari.java`): stessa attesa della prova automatica (fino a 7 s, si esce
+  appena ore E minuti sono giusti) e, solo per gli orari, un secondo invio dopo aver ricontrollato che l'auto sia ferma
+  in P. Un orario scelto mentre un altro comando è in corso resta in attesa (l'ultima scelta per inizio e per fine) e
+  parte dopo; se l'auto parte si annulla con un avviso. «comando-non-riuscito» solo dopo il secondo invio fallito.
+  Avvio e stop della ricarica e del V2L non si rimandano mai da soli. Verifica `verifica.orari`.
 - Da non toccare: wallbox MG via Bluetooth (`CHRG_STTN_MCHNG`), `ELEC_MANAGEMENT_STATUS`, unità km/miglia del quadro.
 
 ## README
@@ -85,13 +102,21 @@ cd MG4Energia && ./build.sh
 ```
 - Serve Java (JDK 17 o più recente), `python3`, `zip`, `unzip`, `curl`.
 - La versione viene letta da `MG4Energia/version.properties`.
-- La cartella `tools/` è nella radice del repository (da `build.sh` è `../tools`); la chiave di firma è
-  `keys/platform.p12`, anche questa nella radice.
+- La cartella `tools/` è nella radice del repository (da `build.sh` è `../tools`).
+- **La chiave di firma `keys/platform.p12` NON è nel repository** (dalla 0.2.2, decisione del 16/12 per tutti i
+  progetti; esclusa da `.gitignore`). Si copia da `ProgettiMG4/Launcher/SWI68/Occorrente/segreti/platform.p12` (copia
+  anche in `ProgettiMG4/Energia/Occorrente/segreti/`) in `keys/platform.p12` nella radice. SHA-256 giusto:
+  `aba9e0b85fc8a87c50d0d37df6dd18eebbabd0764273337f435b99b783f7c18c`. Se manca o è diversa `build.sh` si ferma.
+  Se non si trova, chiedere a Ernesto: **mai generarne una nuova** (con un'altra firma l'app non si aggiorna più).
 - Se mancano `tools/android.jar` o `tools/d8.jar`, `build.sh` li scarica da dl.google.com
   (piattaforma Android API 28 `platform-28_r06` e R8/D8 8.5.35 da Google Maven) e controlla l'hash SHA-256.
   Se d8.jar non contiene la libreria di firma, scarica anche `tools/apksig.jar` (apksig 8.5.2, Google Maven).
 - Se mancano la chiave o l'indirizzo del ponte, compila lo stesso ma avvisa che l'APK non invierà i log.
   Il sorgente generato (LogConfig) viene cancellato subito dopo la compilazione.
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
+- Prove senza Android: `cd MG4Energia && test/prove.sh` (regola Wi-Fi/dati, orari, pacchetti per cerchio; Java semplice). Prove Robolectric sulle
+  classi vere: progetti in `ProgettiMG4/Energia/Occorrente/prove/` (non nel repository).
+- APK di versioni diverse possono avere la stessa dimensione (la firma porta il file a una misura fissa):
+  confrontare sempre lo sha256.
 - L'APK esce in `MG4Energia/build/MG4Energia-<VERSION_NAME>.apk` (la cartella `build/` è esclusa da git).
   Va copiato in `releases/` solo per una nuova versione, e solo con l'ok di Ernesto.

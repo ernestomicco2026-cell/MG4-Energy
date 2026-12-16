@@ -5,7 +5,7 @@ import android.content.Context;
 import com.mg4.energia.Backend.Cmd;
 
 /**
- * 0.1.7, 0.1.8, 0.2.0 e 0.2.1: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
+ * 0.1.7, 0.1.8, 0.2.0, 0.2.1 e 0.2.2: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
  * (che non conta come errore). Si scrivono nel log a ogni autodiagnosi e a ogni prova dei comandi, e stanno sempre
  * in cima alla diagnostica. I testi sono in italiano: servono solo per i log.
  */
@@ -92,9 +92,60 @@ final class Verifiche {
         return SI + " rosso E5484D, conferma, ripristino dell'accessibilità prima (servizio " + Guardiano.enabledState(c) + ")";
     }
 
+    /**
+     * 0.2.2: orari della ricarica programmata con l'attesa della prova automatica e il secondo invio. Esito dell'ultimo
+     * orario mandato a mano in questa accensione.
+     */
+    static String orari(Context c) {
+        // dalle preferenze, senza il lock di Profilo (vedi prof)
+        String sched = prof(c, Profilo.featureOf(Cmd.SCHEDULE_START));
+        if (Profilo.MANCA.equals(sched) || Profilo.ASSENTE.equals(sched)) return ND + " (programmazione non leggibile)";
+        String last = Comandi.lastOrari();
+        return last != null ? last : "non disponibile (nessun orario cambiato in questa accensione)";
+    }
+
+    /**
+     * 0.2.2: animazione con i 4 cerchi. Controlla che il pacchetto ci sia e che sia quello del colore e del cerchio in
+     * uso (dal launcher o scelti a mano). Solo file e preferenze, nessun lock (questa riga si scrive dentro Store).
+     */
+    static String animazione(Context c) {
+        if (!Store.animation(c)) return "non disponibile (animazione spenta nelle impostazioni)";
+        String col = Store.color(c), w = Store.wheel(c);
+        String src = " (colore " + (Store.launcherColor(c) != null ? "dal launcher" : "a mano") + ", cerchio "
+                + (Store.launcherWheel(c) != null ? "dal launcher" : "a mano") + ")";
+        String key = ChargePackLogic.packKey(ChargePack.slug(col), w);
+        if (ChargePack.complete(c, col, w)) return SI + " pacchetto " + key + " presente, uguale al colore e al cerchio in uso" + src;
+        boolean aero = !ChargePackLogic.AERO.equals(w) && ChargePack.complete(c, col, ChargePackLogic.AERO);
+        String now = ChargePack.busy() ? "… pacchetto " + key + " in controllo o in download" : NO + " pacchetto " + key + " assente";
+        return now + (aero ? " · ripiego aero17" : " · niente animazione per ora") + src + " · " + ChargePack.state();
+    }
+
+    /**
+     * 0.2.2: icona chiara e scura, come le altre app MG4: scura = android:icon, chiara = meta-data mg4.icona_giorno
+     * (la leggono il launcher e lo Store). Si controlla che tutte e due ci siano e quale vale per il tema in uso.
+     */
+    static String icona(Context c) {
+        boolean dark = false, light = false, meta = false;
+        try {
+            dark = c.getDrawable(R.drawable.ic_energia) != null;
+            light = c.getDrawable(R.drawable.ic_energia_giorno) != null;
+        } catch (Throwable ignored) {
+        }
+        try {
+            android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(c.getPackageName(),
+                    android.content.pm.PackageManager.GET_META_DATA);
+            meta = ai.metaData != null && ai.metaData.getInt("mg4.icona_giorno") == R.drawable.ic_energia_giorno;
+        } catch (Throwable ignored) {
+        }
+        Boolean day = Tema.appliedNow();
+        return (dark && light && meta ? SI : NO) + " scura " + (dark ? "✓" : "✗") + " · chiara " + (light ? "✓" : "✗")
+                + " · meta-data mg4.icona_giorno " + (meta ? "✓" : "✗") + " · tema in uso " + (day == null ? "non ancora calcolato"
+                : day ? "giorno (chiara)" : "notte (scura)");
+    }
+
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.1 · verifica.rete: " + Rete.verify(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
+        return "verifica 0.2.2 · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }
 }
