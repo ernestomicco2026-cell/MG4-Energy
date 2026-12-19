@@ -1,7 +1,7 @@
 {
-  "version": "0.2.2",
-  "apk": "releases/MG4Energia-0.2.2.apk",
-  "size": 296455,
-  "sha256": "7fd7daa0c292b693678782c12dca6a77791715629d4b4f5b13fcfdfdf0decc86",
-  "notes": "Animazione di ricarica con i cerchi dell'auto (16\" nero, 17\" Aero, 18\" Luxury, 18\" XPower). Orari della ricarica programmata confermati anche quando l'auto risponde in ritardo, e non più persi se cambiati durante un altro comando. Icona chiara con il tema giorno e scura con il tema notte."
+  "version": "0.2.3",
+  "apk": "releases/MG4Energia-0.2.3.apk",
+  "size": 300551,
+  "sha256": "4bc6780b2137b1527c96f2326c05a6d6874d01118c2ead485cc514a1b21c38a9",
+  "notes": "Consumi: il consumo medio resta sempre visibile anche in marcia; è la media degli ultimi valori, la stessa del grafico."
 }

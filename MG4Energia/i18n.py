@@ -121,6 +121,9 @@ S = {
     "c_acc": ("Clima e accessori", "Climate and accessories", "Clima y accesorios", "Klima und Zubehör", "Climatização e acessórios", "Climatisation et accessoires", "Klima ve aksesuarlar", "Klimatyzacja i akcesoria"),
     "c_regen": ("Recuperata", "Recovered", "Recuperada", "Zurückgewonnen", "Recuperada", "Récupérée", "Geri kazanılan", "Odzyskana"),
     "c_trend": ("Andamento del consumo", "Consumption trend", "Tendencia del consumo", "Verbrauchsverlauf", "Evolução do consumo", "Évolution de la consommation", "Tüketim eğilimi", "Trend zużycia"),
+    # 0.2.3 (issue #2): «Consumo medio» quando non viene dalla media della lista
+    "c_avg_last": ("Ultimo valore: %1$s", "Last value: %1$s", "Último valor: %1$s", "Letzter Wert: %1$s", "Último valor: %1$s", "Dernière valeur : %1$s", "Son değer: %1$s", "Ostatnia wartość: %1$s"),
+    "c_avg_need": ("Serve un po' di strada", "Drive a little first", "Hace falta recorrer un poco", "Erst ein Stück fahren", "É preciso andar um pouco", "Il faut rouler un peu", "Biraz yol gitmek gerekiyor", "Trzeba trochę przejechać"),
     "c_avg_line": ("media %1$s", "average %1$s", "media %1$s", "Mittel %1$s", "média %1$s", "moyenne %1$s", "ortalama %1$s", "średnia %1$s"),
     "c_none": ("Nessun valore ancora: arrivano mentre guidi", "No values yet: they arrive while you drive", "Aún no hay valores: llegan mientras conduces", "Noch keine Werte: sie kommen während der Fahrt", "Ainda sem valores: chegam enquanto conduzes", "Pas encore de valeurs : elles arrivent en roulant", "Henüz değer yok: sürerken gelir", "Brak wartości: pojawią się podczas jazdy"),
     "c_old": ("meno recente", "oldest", "más antiguo", "älteste", "mais antigo", "plus ancien", "en eski", "najstarsze"),

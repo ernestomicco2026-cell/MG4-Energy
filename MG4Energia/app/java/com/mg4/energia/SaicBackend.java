@@ -167,7 +167,10 @@ final class SaicBackend implements Backend {
         s.regenKmStart = f(s, c, CHG, REGEN_KM_START, "consumi.recupero");
         s.regenKmCharge = f(s, c, CHG, REGEN_KM_CHARGE, "consumi.recupero");
         float pk = f(s, c, CHG, PER_KM, "consumo medio");
-        if (i(s, c, CHG, PER_KM_V, "consumo medio.validità") == 0 && pk > 0) s.perKm = pk;
+        int pkv = i(s, c, CHG, PER_KM_V, "consumo medio.validità");
+        s.perKmRaw = pk;
+        s.perKmValid = pkv < 0 ? null : pkv == 0;
+        if (pkv == 0 && pk > 0) s.perKm = pk;
         s.distUnit = i(s, c, CHG, DIST_UNIT, "unità");
         s.history = list(s, c);
         // la SWI68 mostra sempre la scheda di scarica: la presenza del V2L non si legge da qui

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.2.2.apk"><img alt="Scarica / Download 0.2.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.2.3.apk"><img alt="Scarica / Download 0.2.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -20,7 +20,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.2.2, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.2, first test**:
+> Versione **0.2.3, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.3, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -148,7 +148,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.2.2.apk
+adb install -r -f MG4Energia-0.2.3.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -185,6 +185,9 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.2.3
+- Consumi: il consumo medio resta sempre visibile anche in marcia; è la media degli ultimi valori, la stessa del grafico.
 
 #### 0.2.2
 - Animazione di ricarica: segue anche i cerchi dell'auto (16" nero, 17" Aero, 18" Luxury, 18" XPower), presi dal launcher MG4 o dalla nuova voce «Cerchi» in Aspetto e lingua.
@@ -309,7 +312,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.2.2.apk
+adb install -r -f MG4Energia-0.2.3.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -347,6 +350,9 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.2.3
+- Consumption: the average consumption now stays visible, also while driving; it is the average of the latest values, the same as the chart.
 
 #### 0.2.2
 - Charging animation: it now also follows the car's wheels (16" black, 17" Aero, 18" Luxury, 18" XPower), taken from the MG4 launcher or from the new «Wheels» setting in Look and language.
@@ -395,3 +401,11 @@ Even just **€2** is a great help to keep developing and testing new versions i
 - First version: charging with the launcher animation, charge limit, AC current, start and stop; scheduled charging and smart battery heating; consumption with the trend; V2L; theme and 8 languages; logs and updates.
 - Self-check on first start: it checks the system and the car data, fixes permissions, accessibility and animation by itself, finds the data source that answers and turns off whatever cannot be read on the car. Command test on request, with every value set back as before. The original Energy app is replaced only if the self-check passes.
 - Full screen, without system bars; car colour taken from the MG4 launcher when it shares it.
+
+---
+
+## Licenza / License
+
+**IT:** MG4 Energia è software libero: il codice di questo repository è pubblicato con licenza [GNU GPL-3.0](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 Ernesto Micco e gli autori dei contributi. Marchi, loghi, file e materiali di terzi (compresi quelli di MG e SAIC) restano dei rispettivi proprietari.
+
+**EN:** MG4 Energia is free software: the code in this repository is released under the [GNU GPL-3.0](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 Ernesto Micco and the authors of the contributions. Third-party trademarks, logos, files and materials (including those of MG and SAIC) belong to their owners.

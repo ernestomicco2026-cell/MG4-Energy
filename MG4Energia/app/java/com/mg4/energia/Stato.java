@@ -48,7 +48,15 @@ final class Stato {
     float accStart = Float.NaN, accCharge = Float.NaN;
     float regenStart = Float.NaN, regenCharge = Float.NaN;
     float regenKmStart = Float.NaN, regenKmCharge = Float.NaN;
-    float perKm = Float.NaN;          // kWh/100 km (valido)
+    float perKm = Float.NaN;          // kWh/100 km (valido in questo istante)
+    // 0.2.3 (issue #2): il valore è valido solo per un attimo; si tengono separati grezzo, validità e valore mostrato
+    float perKmRaw = Float.NaN;       // valore letto, anche se non valido
+    Boolean perKmValid;               // validità (PER_KM_V = 0), null = non letta
+    float[] perKmEvents;              // SWI69/SWI132: valori validi arrivati con l'avviso di CarService
+    float perKmShown = Float.NaN;     // valore mostrato in «Consumo medio» (Consumo.scegli)
+    int perKmFrom;                    // Consumo.NESSUNO / DA_LISTA / ULTIMO
+    float perKmLast = Float.NaN;      // ultimo valore valido conservato
+    long perKmLastAt;                 // e la sua ora
     int distUnit = -1;                // 0 km, 1 miglia
     float[] history;                  // ultimi consumi (null = nessuno)
 
@@ -127,12 +135,15 @@ final class Stato {
                 "collegato %s · stato %d · soc %.1f · autonomia %d (al limite %d) · limite %d (%d%%) · corrente %d · avvio %d · "
                         + "blocco %d · sportello %d · fine fra %d min · stop %d · %.1f V %.1f A · programmata %d %02d:%02d-%02d:%02d caricatori %d · "
                         + "riscaldamento %d · esterna %.1f · V2L %s %d soglia %d esito %d tempo %d km %d · consumi tot %.2f/%.2f acc %.2f/%.2f "
-                        + "recupero %.2f/%.2f km %.1f/%.1f · medio %.1f · unità %d · velocità %.1f · marcia %s · comandi %s",
+                        + "recupero %.2f/%.2f km %.1f/%.1f · medio grezzo %.1f · validità %s · mostrato %s · unità %d · velocità %.1f · marcia %s · comandi %s",
                 connected, status, soc, range, rangeAtLimit, limitCode, limitPercent(limitCode), currentCode, ctrl,
                 lock, door, remainMin, stopReason, packV, packA, resCtrl, Math.max(resStH, 0), Math.max(resStM, 0), Math.max(resSpH, 0),
                 Math.max(resSpM, 0), resPile, heat, outside, v2lPresent == null ? "?" : v2lPresent ? "sì" : "no", v2x, v2xLimitCode,
                 v2xResult, dischMin, dischRange, totStart, totCharge, accStart, accCharge, regenStart, regenCharge, regenKmStart,
-                regenKmCharge, perKm, distUnit, speedKmh, gearKnown ? (parked ? "P" : String.valueOf(gear)) : "non letta",
+                regenKmCharge, perKmRaw, perKmValid == null ? "non letta" : perKmValid ? "sì" : "no",
+                perKmFrom == Consumo.DA_LISTA ? String.format(Locale.ROOT, "%.1f (media lista)", perKmShown)
+                        : perKmFrom == Consumo.ULTIMO ? String.format(Locale.ROOT, "%.1f (ultimo valido)", perKmShown) : "--",
+                distUnit, speedKmh, gearKnown ? (parked ? "P" : String.valueOf(gear)) : "non letta",
                 canCommand == null ? "?" : canCommand ? "disponibili" : "non disponibili")
                 + (errors.isEmpty() ? "" : " · errori " + errors);
     }

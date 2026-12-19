@@ -5,7 +5,7 @@ import android.content.Context;
 import com.mg4.energia.Backend.Cmd;
 
 /**
- * 0.1.7, 0.1.8, 0.2.0, 0.2.1 e 0.2.2: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
+ * 0.1.7, 0.1.8, 0.2.0, 0.2.1, 0.2.2 e 0.2.3: controlli automatici delle novità, con esito ✓ / ✗ / «non disponibile su questa auto»
  * (che non conta come errore). Si scrivono nel log a ogni autodiagnosi e a ogni prova dei comandi, e stanno sempre
  * in cima alla diagnostica. I testi sono in italiano: servono solo per i log.
  */
@@ -143,9 +143,38 @@ final class Verifiche {
                 : day ? "giorno (chiara)" : "notte (scura)");
     }
 
+    /**
+     * 0.2.3 (issue #2): «Consumo medio». Valori nella lista, numero mostrato e da dove viene, ora dell'ultimo valore
+     * valido, letture valide e non valide da quando l'app è partita; su SWI69/SWI132 lo stato dell'avviso di
+     * CarService. ✗ solo se la lista ha valori validi ma la schermata mostrerebbe «--». Nessun dato personale.
+     */
+    static String consumoLine(Stato s, int validi, int nonValidi, String avviso) {
+        int n = s.history == null ? 0 : s.history.length, ok = Consumo.validi(s.history);
+        String last = Float.isNaN(s.perKmLast) ? "mai"
+                : String.format(java.util.Locale.US, "%.1f alle %s", s.perKmLast,
+                new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(s.perKmLastAt)));
+        String shown = s.perKmFrom == Consumo.DA_LISTA ? String.format(java.util.Locale.US, "%.1f (media della lista)", s.perKmShown)
+                : s.perKmFrom == Consumo.ULTIMO ? String.format(java.util.Locale.US, "%.1f (ultimo valore valido)", s.perKmShown) : "--";
+        String body = "lista " + n + " valori (" + ok + " validi) · mostrato " + shown + " · ultimo valido " + last
+                + " · letture valide " + validi + ", non valide " + nonValidi + (avviso == null ? "" : " · avviso CarService " + avviso);
+        // ✗ solo se la lista ha valori validi ma la schermata mostrerebbe «--» (stesso testo di EnergiaView.consumoText)
+        boolean dash = s.perKmFrom == Consumo.NESSUNO || Float.isNaN(s.perKmShown);
+        if (ok > 0 && dash) return NO + " " + body;
+        if (s.perKmFrom == Consumo.NESSUNO)
+            return "non disponibile" + (s.perKmValid == null ? " (consumo al km non letto) · " : " (nessun valore ancora: serve un po' di strada) · ") + body;
+        return SI + " " + body;
+    }
+
+    /** 0.2.3: riga dell'ultima lettura (Auto.consumoLog, solo una stringa volatile: niente lock dentro Store). */
+    static String consumo() {
+        Auto a = Auto.peek();
+        String l = a == null ? "" : a.consumoLog();
+        return l.isEmpty() ? "non disponibile (nessuna lettura ancora)" : l;
+    }
+
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.2 · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
+        return "verifica 0.2.3 · verifica.consumo: " + consumo() + " · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }
 }

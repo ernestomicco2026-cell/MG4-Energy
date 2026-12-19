@@ -38,7 +38,13 @@ final class Auto {
     private volatile Listener listener;
     private volatile Stato last = new Stato();
     private boolean started;
-    private float lastPerKm = Float.NaN;
+    /**
+     * 0.2.3: ultimo consumo valido (salvato) e contatori delle letture. readNow si chiama anche dall'autodiagnosi:
+     * la memoria e la lista si toccano solo sotto consumoLock.
+     */
+    private final Object consumoLock = new Object();
+    private Consumo.Memoria consumo;
+    private volatile String consumoLog = "";
 
     private Auto(Context c) {
         ctx = c;
@@ -130,7 +136,9 @@ final class Auto {
     /** Legge subito (dal thread di lavoro). */
     Stato readNow() {
         Stato s = backend.read();
-        if (s.history == null) s.history = ownHistory(s);
+        synchronized (consumoLock) {
+            consumo(s);
+        }
         last = s;
         Store.diag(ctx, s.line());
         try {
@@ -153,25 +161,55 @@ final class Auto {
     }
 
     /**
-     * SWI69/SWI132: l'app originale salva il consumo al km nel suo database a ogni nuovo valore; qui si fa lo stesso
-     * (al massimo 50 valori, come il servizio SAIC della SWI68).
+     * 0.2.3 (issue #2): consumo al km. Si conserva l'ultimo valore valido (con l'ora, anche dopo lo spegnimento), i
+     * valori nuovi vanno nella lista (SWI69/SWI132) e «Consumo medio» è la media dei valori validi della lista, come
+     * nelle app originali; se la lista è vuota, l'ultimo valore valido; se non c'è mai stato, «--».
      */
-    private float[] ownHistory(Stato s) {
+    private void consumo(Stato s) {
+        if (consumo == null) consumo = Consumo.Memoria.carica(Store.lastPerKm(ctx));
+        long now = System.currentTimeMillis();
+        long before = consumo.alle;
+        java.util.List<Float> nuovi = new java.util.ArrayList<>();
+        if (s.perKmEvents != null) {
+            for (float v : s.perKmEvents) if (consumo.avviso(v, now)) nuovi.add(v);
+        }
+        if (consumo.leggi(s.perKmRaw, s.perKmValid, now)) nuovi.add(s.perKmRaw);
+        if (consumo.alle != before) Store.setLastPerKm(ctx, consumo.salva());
+        // lista propria solo su SWI69/SWI132; sulla SWI68/SWI133 la lista è quella del servizio SAIC (se manca, null)
+        if (s.history == null && !(backend instanceof SaicBackend)) s.history = ownHistory(nuovi);
+        Consumo.Scelta sc = Consumo.scegli(s.history, consumo.ultimo);
+        s.perKmShown = sc.valore;
+        s.perKmFrom = sc.fonte;
+        s.perKmLast = consumo.ultimo;
+        s.perKmLastAt = consumo.alle;
+        Backend b = backend;
+        consumoLog = Verifiche.consumoLine(s, consumo.validi, consumo.nonValidi,
+                b instanceof CarBackend ? ((CarBackend) b).perKmListenState() : null);
+    }
+
+    /** Riga di verifica.consumo dell'ultima lettura ("" se non c'è ancora stata). */
+    String consumoLog() {
+        return consumoLog;
+    }
+
+    /**
+     * SWI69/SWI132: l'app originale salva il consumo al km nel suo database a ogni nuovo valore; qui si fa lo stesso
+     * (al massimo 50 valori, come il servizio SAIC della SWI68). 0.2.3: i valori nuovi li decide Consumo.Memoria (un
+     * valore uguale all'ultimo, anche dopo un riavvio, non si aggiunge).
+     */
+    private float[] ownHistory(java.util.List<Float> nuovi) {
         String h = Store.history(ctx);
-        if (!Float.isNaN(s.perKm) && s.perKm > 0 && (Float.isNaN(lastPerKm) || Math.abs(s.perKm - lastPerKm) > 0.001f)) {
-            boolean first = Float.isNaN(lastPerKm);
-            lastPerKm = s.perKm;
-            String[] old = h.isEmpty() ? new String[0] : h.split(";");
-            // al primo valore dopo l'avvio non si aggiunge un doppione dell'ultimo salvato
-            boolean dup = first && old.length > 0 && old[old.length - 1].equals(fmt(s.perKm));
-            if (!dup) {
-                StringBuilder b = new StringBuilder();
-                int from = Math.max(0, old.length - 49);
-                for (int k = from; k < old.length; k++) b.append(old[k]).append(';');
-                b.append(fmt(s.perKm));
-                h = b.toString();
-                Store.setHistory(ctx, h);
+        if (!nuovi.isEmpty()) {
+            java.util.ArrayList<String> all = new java.util.ArrayList<>();
+            if (!h.isEmpty()) all.addAll(java.util.Arrays.asList(h.split(";")));
+            for (float v : nuovi) {
+                // come la 0.2.2: niente doppione dell'ultimo salvato (es. il primo valore dopo l'aggiornamento)
+                if (!all.isEmpty() && all.get(all.size() - 1).equals(fmt(v))) continue;
+                all.add(fmt(v));
             }
+            while (all.size() > 50) all.remove(0);
+            h = String.join(";", all);
+            Store.setHistory(ctx, h);
         }
         if (h.isEmpty()) return null;
         String[] p = h.split(";");

@@ -73,6 +73,8 @@
     <string name="c_acc" formatted="false">Klima ve aksesuarlar</string>
     <string name="c_regen" formatted="false">Geri kazanılan</string>
     <string name="c_trend" formatted="false">Tüketim eğilimi</string>
+    <string name="c_avg_last">Son değer: %1$s</string>
+    <string name="c_avg_need" formatted="false">Biraz yol gitmek gerekiyor</string>
     <string name="c_avg_line">ortalama %1$s</string>
     <string name="c_none" formatted="false">Henüz değer yok: sürerken gelir</string>
     <string name="c_old" formatted="false">en eski</string>

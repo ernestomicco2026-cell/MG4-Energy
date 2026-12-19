@@ -73,6 +73,8 @@
     <string name="c_acc" formatted="false">Climatização e acessórios</string>
     <string name="c_regen" formatted="false">Recuperada</string>
     <string name="c_trend" formatted="false">Evolução do consumo</string>
+    <string name="c_avg_last">Último valor: %1$s</string>
+    <string name="c_avg_need" formatted="false">É preciso andar um pouco</string>
     <string name="c_avg_line">média %1$s</string>
     <string name="c_none" formatted="false">Ainda sem valores: chegam enquanto conduzes</string>
     <string name="c_old" formatted="false">mais antigo</string>

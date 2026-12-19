@@ -73,6 +73,8 @@
     <string name="c_acc" formatted="false">Klima und Zubehör</string>
     <string name="c_regen" formatted="false">Zurückgewonnen</string>
     <string name="c_trend" formatted="false">Verbrauchsverlauf</string>
+    <string name="c_avg_last">Letzter Wert: %1$s</string>
+    <string name="c_avg_need" formatted="false">Erst ein Stück fahren</string>
     <string name="c_avg_line">Mittel %1$s</string>
     <string name="c_none" formatted="false">Noch keine Werte: sie kommen während der Fahrt</string>
     <string name="c_old" formatted="false">älteste</string>

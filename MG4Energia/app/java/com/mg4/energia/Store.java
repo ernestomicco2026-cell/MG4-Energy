@@ -183,6 +183,15 @@ public final class Store {
         sp(c).edit().putString("consumi", v).apply();
     }
 
+    /** 0.2.3: ultimo consumo al km valido con la sua ora («valore;ms», vedi Consumo.Memoria). */
+    public static String lastPerKm(Context c) {
+        return sp(c).getString("consumoUltimo", "");
+    }
+
+    public static void setLastPerKm(Context c, String v) {
+        sp(c).edit().putString("consumoUltimo", v).apply();
+    }
+
     /** Codice anonimo di questa installazione (per la cartella dei log). */
     public static String installId(Context c) {
         String id = sp(c).getString("id", "");

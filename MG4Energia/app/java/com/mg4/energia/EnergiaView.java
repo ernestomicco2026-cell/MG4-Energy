@@ -671,7 +671,13 @@ final class EnergiaView extends FrameLayout {
         float acc = sinceStart ? st.accStart : st.accCharge;
         float regen = sinceStart ? st.regenStart : st.regenCharge;
         float regenKm = sinceStart ? st.regenKmStart : st.regenKmCharge;
-        stat(284, L.s(R.string.c_avg), num(st.perKm), L.s(R.string.c_unit_per100));
+        // 0.2.3 (issue #2): media della lista come le app originali, poi l'ultimo valore valido (con la sua ora, non
+        // come se fosse di adesso), poi «--» con «Serve un po' di strada»: il numero non sparisce più a ogni lettura
+        stat(284, L.s(R.string.c_avg), consumoText(), L.s(R.string.c_unit_per100));
+        String note = st.perKmFrom == Consumo.ULTIMO ? L.f(R.string.c_avg_last, java.text.DateFormat.getDateTimeInstance(
+                java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(st.perKmLastAt)))
+                : st.perKmFrom == Consumo.NESSUNO ? L.s(R.string.c_avg_need) : null;
+        if (note != null) ui.textFit(note, 284, 272, 20, 360, ui.sub, Ui.REG);
         stat(680, L.s(R.string.c_total), num(tot), "kWh");
         stat(1060, L.s(R.string.c_acc), num(acc), "kWh");
         stat(1440, L.s(R.string.c_regen), num(regen), "kWh" + (Float.isNaN(regenKm) || regenKm <= 0 ? "" : " · +" + Math.round(regenKm) + " " + unit()));
@@ -685,11 +691,10 @@ final class EnergiaView extends FrameLayout {
             return;
         }
         float gl = 300, gr = 1850, gt = 410, gb = 650;
-        float mn = Float.MAX_VALUE, mx = 0, sum = 0;
+        float mn = Float.MAX_VALUE, mx = 0;
         for (float x : v) {
             mn = Math.min(mn, x);
             mx = Math.max(mx, x);
-            sum += x;
         }
         float lo = (float) Math.floor(Math.max(0, mn - 2) / 2) * 2, hi = (float) Math.ceil((mx + 2) / 2) * 2;
         if (hi - lo < 4) hi = lo + 4;
@@ -705,10 +710,13 @@ final class EnergiaView extends FrameLayout {
             ys[i] = gb - (gb - gt) * (v[i] - lo) / (hi - lo);
         }
         ui.polyline(xs, ys, ui.text, 5);
-        float avg = sum / v.length;
-        float ya = gb - (gb - gt) * (avg - lo) / (hi - lo);
-        ui.dashed(gl, ya, gr, ya, ui.battery);
-        ui.textR(L.f(R.string.c_avg_line, String.format(L.locale(), "%.1f", avg)), gr, ya + 34, 22, ui.battery, Ui.BOLD);
+        // 0.2.3: la stessa media di «Consumo medio» (solo i valori validi, Consumo.media)
+        float avg = Consumo.media(v);
+        if (!Float.isNaN(avg)) {
+            float ya = gb - (gb - gt) * (avg - lo) / (hi - lo);
+            ui.dashed(gl, ya, gr, ya, ui.battery);
+            ui.textR(L.f(R.string.c_avg_line, String.format(L.locale(), "%.1f", avg)), gr, ya + 34, 22, ui.battery, Ui.BOLD);
+        }
         ui.text(L.s(R.string.c_old), gl - 40, 684, 20, ui.sub, Ui.REG);
         ui.textR(L.s(R.string.c_new), gr + 14, 684, 20, ui.sub, Ui.REG);
     }
@@ -1749,6 +1757,11 @@ final class EnergiaView extends FrameLayout {
 
     static String duration(int min) {
         return min >= 60 ? L.f(R.string.dur_hm, min / 60, min % 60) : L.f(R.string.dur_m, min);
+    }
+
+    /** 0.2.3: testo di «Consumo medio» (anche per le prove: non deve mai lampeggiare). */
+    String consumoText() {
+        return st.perKmFrom == Consumo.NESSUNO ? "--" : num(st.perKmShown);
     }
 
     private static String num(float v) {

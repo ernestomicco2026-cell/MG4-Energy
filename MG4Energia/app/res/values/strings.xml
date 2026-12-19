@@ -73,6 +73,8 @@
     <string name="c_acc" formatted="false">Climate and accessories</string>
     <string name="c_regen" formatted="false">Recovered</string>
     <string name="c_trend" formatted="false">Consumption trend</string>
+    <string name="c_avg_last">Last value: %1$s</string>
+    <string name="c_avg_need" formatted="false">Drive a little first</string>
     <string name="c_avg_line">average %1$s</string>
     <string name="c_none" formatted="false">No values yet: they arrive while you drive</string>
     <string name="c_old" formatted="false">oldest</string>

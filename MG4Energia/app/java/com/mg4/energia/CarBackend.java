@@ -93,11 +93,13 @@ final class CarBackend implements Backend {
                     sensor = manager("sensor");
                     prop = manager("property");
                     state = bms != null ? "collegato" : "manager bms assente";
+                    listenPerKm();
                 }
 
                 @Override
                 public void onServiceDisconnected(ComponentName n) {
                     bms = aad = info = hvac = sensor = prop = null;
+                    perKmListen = "scollegato";
                     state = "scollegato";
                 }
             });
@@ -106,6 +108,115 @@ final class CarBackend implements Backend {
         } catch (Throwable e) {
             car = null;
             state = "android.car non disponibile (" + e.getClass().getSimpleName() + ")";
+        }
+    }
+
+    // ---- 0.2.3 (issue #2): consumo al km con l'avviso di CarService ---------------------------------------------------
+    // Il valore è valido solo un attimo, quando l'auto ne calcola uno nuovo: con una lettura ogni 2 s (o meno spesso) si
+    // può perdere. Come EvCharge, che riceve ogni cambio (CarBMSManager.registerCallback) e in quel momento guarda la
+    // validità, qui ci si iscrive ai soli due cambi che servono (CarPropertyManager.registerListener, rate 0 = a ogni
+    // cambio). Solo lettura: nessun comando.
+
+    /** Valori validi arrivati con l'avviso, in attesa della prossima lettura (al massimo 10). */
+    private final java.util.ArrayDeque<Float> perKmQueue = new java.util.ArrayDeque<>();
+    private volatile String perKmListen = "non provato";
+    /** Ultimi consumo e validità noti (dagli avvisi e dalle letture): nel listener niente chiamate al servizio. */
+    private volatile float evPerKm = Float.NaN;
+    private volatile int evPerKmV = -1;
+    private final java.util.concurrent.atomic.AtomicInteger evCount = new java.util.concurrent.atomic.AtomicInteger(),
+            evQueued = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Stato dell'avviso per i log (verifica.consumo): iscrizione e quanti avvisi sono arrivati. */
+    String perKmListenState() {
+        return perKmListen + " · avvisi " + evCount.get() + ", valori validi " + evQueued.get();
+    }
+
+    private void listenPerKm() {
+        Object pm = prop;
+        if (pm == null) {
+            perKmListen = "non disponibile (manager property assente)";
+            Store.event(ctx, "consumo: avviso di CarService " + perKmListen);
+            return;
+        }
+        Object l;
+        Method reg;
+        try {
+            Class<?> li = Class.forName("android.car.hardware.property.CarPropertyManager$CarPropertyEventListener");
+            l = java.lang.reflect.Proxy.newProxyInstance(li.getClassLoader(), new Class<?>[]{li}, (p, m, a) -> {
+                switch (m.getName()) {
+                    case "onChangeEvent":
+                        if (a != null && a.length == 1) onPerKmEvent(a[0]);
+                        return null;
+                    case "hashCode":
+                        return System.identityHashCode(p);
+                    case "equals":
+                        return a != null && a.length == 1 && p == a[0];
+                    case "toString":
+                        return "mg4energia.consumo";
+                    default:
+                        // un metodo in più del firmware: valore neutro del tipo giusto (mai null per un primitivo)
+                        Class<?> r = m.getReturnType();
+                        if (r == boolean.class) return false;
+                        if (r == int.class || r == long.class || r == float.class || r == double.class
+                                || r == short.class || r == byte.class || r == char.class) return 0;
+                        return null;
+                }
+            });
+            reg = pm.getClass().getMethod("registerListener", li, int.class, float.class);
+        } catch (Throwable e) {
+            Throwable c = e.getCause() != null ? e.getCause() : e;
+            perKmListen = "non disponibile (" + c.getClass().getSimpleName() + ")";
+            Store.event(ctx, "consumo: avviso di CarService " + perKmListen);
+            return;
+        }
+        perKmListen = "consumo " + register(reg, pm, l, PER_KM) + ", validità " + register(reg, pm, l, PER_KM_V);
+        Store.event(ctx, "consumo: avviso di CarService " + perKmListen);
+    }
+
+    /** Iscrizione a una proprietà (rate 0 = a ogni cambio): «sì», «no» o il motivo dell'errore. */
+    private static String register(Method reg, Object pm, Object l, int id) {
+        try {
+            Object r = reg.invoke(pm, l, id, 0f);
+            return Boolean.FALSE.equals(r) ? "no" : "sì";
+        } catch (Throwable e) {
+            Throwable c = e.getCause() != null ? e.getCause() : e;
+            return "errore " + c.getClass().getSimpleName();
+        }
+    }
+
+    /**
+     * Un cambio del consumo o della sua validità (sul thread di CarService: niente chiamate al servizio qui). Si usa il
+     * valore portato dall'avviso: se in quel momento consumo e validità sono buoni, il consumo va in coda (come EvCharge).
+     */
+    private void onPerKmEvent(Object value) {
+        try {
+            int id = (Integer) value.getClass().getMethod("getPropertyId").invoke(value);
+            if (id != PER_KM && id != PER_KM_V) return;
+            Object v = value.getClass().getMethod("getValue").invoke(value);
+            evCount.incrementAndGet();
+            if (id == PER_KM && v instanceof Float) evPerKm = (Float) v;
+            else if (id == PER_KM_V && v instanceof Integer) evPerKmV = (Integer) v;
+            else return;
+            float pk = evPerKm;
+            if (evPerKmV != 0 || !Consumo.buono(pk)) return;
+            evQueued.incrementAndGet();
+            synchronized (perKmQueue) {
+                if (perKmQueue.size() >= 10) perKmQueue.pollFirst();
+                perKmQueue.addLast(pk);
+            }
+        } catch (Throwable ignored) {
+            // un avviso non leggibile si perde: resta la lettura normale
+        }
+    }
+
+    private float[] drainPerKm() {
+        synchronized (perKmQueue) {
+            if (perKmQueue.isEmpty()) return null;
+            float[] out = new float[perKmQueue.size()];
+            int k = 0;
+            for (Float x : perKmQueue) out[k++] = x;
+            perKmQueue.clear();
+            return out;
         }
     }
 
@@ -220,7 +331,13 @@ final class CarBackend implements Backend {
         int dr = i(s, bms, DIS_RNG, "V2L.autonomia");
         if (validI(s, DIS_RNG_V, "V2L.autonomia.validità")) s.dischRange = dr;
         float pk = f(s, bms, PER_KM, "consumo medio");
-        if (validI(s, PER_KM_V, "consumo medio.validità") && pk > 0) s.perKm = pk;
+        int pkv = i(s, bms, PER_KM_V, "consumo medio.validità");
+        s.perKmRaw = pk;
+        s.perKmValid = pkv < 0 ? null : pkv == 0;
+        if (pkv == 0 && pk > 0) s.perKm = pk;
+        s.perKmEvents = drainPerKm();
+        if (!Float.isNaN(pk)) evPerKm = pk;      // punto di partenza per gli avvisi
+        if (pkv >= 0) evPerKmV = pkv;
         s.distUnit = i(s, bms, DIST_UNIT, "unità");
 
         s.totStart = pick(s, TOT_START, TOT_START_2);

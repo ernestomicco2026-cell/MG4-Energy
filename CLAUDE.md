@@ -41,6 +41,13 @@
   `ic_energia_giorno.xml` (meta-data `mg4.icona_giorno`), generata con `python3 tools/icona_giorno_vettoriale.py`
   (metodo dello Store 0.4.5 e del launcher). Non modificarla a mano. Verifica `verifica.icona`.
 
+- «Consumo medio» (0.2.3, issue #2, `Consumo.java`): come le app originali (VehicleSettings SWI68 ed EvCharge, studiate
+  il 17/12) è la media dei valori validi (1–100 kWh/100 km) della lista dei consumi, la stessa della linea del grafico;
+  se la lista è vuota l'ultimo valore valido (salvato con l'ora, mostrato con «Ultimo valore: …»); se non c'è mai stato,
+  «--» con «Serve un po' di strada». Il consumo al km è valido solo per un attimo: su SWI69/SWI132 `CarBackend` si
+  iscrive ai cambi di consumo e validità (`CarPropertyManager.registerListener`, solo lettura). Riga STATO LETTO con
+  grezzo, validità e mostrato; verifica `verifica.consumo`.
+
 ## Come rispondere
 - Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.
 - Se manca qualcosa (un file, un APK da analizzare, uno strumento), fermarsi e chiedere a Ernesto. Non inventare.
@@ -114,7 +121,7 @@ cd MG4Energia && ./build.sh
 - Se mancano la chiave o l'indirizzo del ponte, compila lo stesso ma avvisa che l'APK non invierà i log.
   Il sorgente generato (LogConfig) viene cancellato subito dopo la compilazione.
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
-- Prove senza Android: `cd MG4Energia && test/prove.sh` (regola Wi-Fi/dati, orari, pacchetti per cerchio; Java semplice). Prove Robolectric sulle
+- Prove senza Android: `cd MG4Energia && test/prove.sh` (regola Wi-Fi/dati, orari, pacchetti per cerchio, consumo medio; Java semplice). Prove Robolectric sulle
   classi vere: progetti in `ProgettiMG4/Energia/Occorrente/prove/` (non nel repository).
 - APK di versioni diverse possono avere la stessa dimensione (la firma porta il file a una misura fissa):
   confrontare sempre lo sha256.
