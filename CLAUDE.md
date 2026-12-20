@@ -48,6 +48,22 @@
   iscrive ai cambi di consumo e validità (`CarPropertyManager.registerListener`, solo lettura). Riga STATO LETTO con
   grezzo, validità e mostrato; verifica `verifica.consumo`.
 
+- `consumo.grezzo` (0.2.4, solo studio, `ConsumoGrezzo.java`): su SWI69/SWI132 la lista dei consumi è quella salvata
+  dall'app (testo in Store, scritta fino alla 0.2.2 con i valori validi > 0) e nessun valore entra in 1–100. Nei log,
+  una volta per avvio (dopo 3 letture) e alla verifica, per tutti e 4 i modelli: lista (numero, zeri, negativi, NaN,
+  min, max, media dei valori ≠ 0, tipi Java, primi 5 e ultimi 5 così come arrivano), ultime 5 letture diverse di
+  PER_KM/PER_KM_V con il tipo, DIST_UNIT. Solo numeri, nessuna data o ora. Nessuna regola di conversione finché
+  Ernesto non ha visto i numeri; la schermata resta «--» con «Serve un po' di strada».
+- Tasti (0.2.4, regola comune del 19/12, `Tasti.java`): X grande della schermata (riquadro 72, angoli 22, ic_x 54×40
+  «sub» su «chip», a 40/40 dall'angolo); X piccola di impostazioni, curva salvata e licenza (`smallClose`: cerchio 64
+  «chip», ic_close 30 «text», centro a 76 da destra e 66 dall'alto del pannello); l'ingranaggio resta nel menu a schede
+  (scelta di Ernesto), ic_gear del launcher. Verifica `verifica.tasti`.
+- Icone col tema (0.2.4, regola comune): le icone disegnate dall'app prendono sempre il colore dalla palette del tema
+  (`Ui.name`); l'app non mostra icone di altre app. Verifica `verifica.icone`.
+- Licenza: GNU GPL-3.0 o successive (file `LICENSE`, paragrafo nel README, voce Licenza in Sistema, riga SPDX in cima
+  ai file di codice): non toglierli. Il codice sorgente resta pubblico.
+  (0.2.4: `build.sh` copia `LICENSE` negli assets dell'APK; prova `test/prova_spdx.py`; verifica `verifica.licenza`.)
+
 ## Come rispondere
 - Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.
 - Se manca qualcosa (un file, un APK da analizzare, uno strumento), fermarsi e chiedere a Ernesto. Non inventare.
@@ -121,7 +137,8 @@ cd MG4Energia && ./build.sh
 - Se mancano la chiave o l'indirizzo del ponte, compila lo stesso ma avvisa che l'APK non invierà i log.
   Il sorgente generato (LogConfig) viene cancellato subito dopo la compilazione.
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
-- Prove senza Android: `cd MG4Energia && test/prove.sh` (regola Wi-Fi/dati, orari, pacchetti per cerchio, consumo medio; Java semplice). Prove Robolectric sulle
+- Prove senza Android: `cd MG4Energia && test/prove.sh` (regola Wi-Fi/dati, orari, pacchetti per cerchio, consumo medio,
+  consumo.grezzo, tasti; Java semplice; in fondo la prova Python delle righe SPDX). Prove Robolectric sulle
   classi vere: progetti in `ProgettiMG4/Energia/Occorrente/prove/` (non nel repository).
 - APK di versioni diverse possono avere la stessa dimensione (la firma porta il file a una misura fissa):
   confrontare sempre lo sha256.

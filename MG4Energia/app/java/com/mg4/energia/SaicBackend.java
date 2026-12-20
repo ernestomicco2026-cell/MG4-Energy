@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -6,6 +8,7 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -168,6 +171,8 @@ final class SaicBackend implements Backend {
         s.regenKmCharge = f(s, c, CHG, REGEN_KM_CHARGE, "consumi.recupero");
         float pk = f(s, c, CHG, PER_KM, "consumo medio");
         int pkv = i(s, c, CHG, PER_KM_V, "consumo medio.validità");
+        s.perKmObj = s.errors.containsKey("consumo medio") ? null : (Object) pk;   // 0.2.4: per consumo.grezzo
+        s.perKmVObj = s.errors.containsKey("consumo medio.validità") ? null : (Object) pkv;
         s.perKmRaw = pk;
         s.perKmValid = pkv < 0 ? null : pkv == 0;
         if (pkv == 0 && pk > 0) s.perKm = pk;
@@ -211,7 +216,13 @@ final class SaicBackend implements Backend {
             if (js == null || js.trim().isEmpty()) return null;
             JSONArray a = new JSONArray(js);
             float[] out = new float[a.length()];
-            for (int k = 0; k < a.length(); k++) out[k] = (float) a.optDouble(k, 0);
+            Object[] raw = new Object[a.length()];   // 0.2.4: elementi come arrivano (Double, Integer...) per consumo.grezzo
+            for (int k = 0; k < a.length(); k++) {
+                out[k] = (float) a.optDouble(k, 0);
+                Object e = a.opt(k);
+                raw[k] = e == JSONObject.NULL ? null : e;
+            }
+            s.historyRaw = raw;
             return out;
         } catch (Throwable e) {
             s.errors.put("consumi.lista", e.getClass().getSimpleName());

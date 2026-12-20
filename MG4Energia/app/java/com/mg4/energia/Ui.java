@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.graphics.Bitmap;
@@ -288,6 +290,19 @@ final class Ui {
         if (res == null) return null;
         android.graphics.drawable.Drawable d = icons.get(name);
         if (d != null) return d;
+        int id = id(name);
+        if (id == 0) return null;
+        try {
+            d = res.getDrawable(id).mutate();
+        } catch (Throwable e) {
+            return null;
+        }
+        icons.put(name, d);
+        return d;
+    }
+
+    /** Risorsa del disegno di un'icona (0 = nome sconosciuto). */
+    private static int id(String name) {
         int id;
         switch (name) {
             case "bolt": id = R.drawable.ic_bolt; break;
@@ -303,18 +318,56 @@ final class Ui {
             case "swap": id = R.drawable.ic_swap; break;
             case "x": id = R.drawable.ic_x; break;
             case "bars": id = R.drawable.ic_bars; break;   // 0.1.8: scheda Statistiche   // 0.1.7: la X di MG4 Clima (tratto più spesso)
-            default: return null;
+            default: return 0;
         }
+        return id;
+    }
+
+    // ---- 0.2.4: regola delle icone col tema (verifica.icone) -------------------------------------------------------
+
+    /** Icone disegnate con un colore della palette del tema in uso e con un colore fisso (da quando l'app è partita). */
+    static final java.util.concurrent.atomic.AtomicInteger iconsTheme = new java.util.concurrent.atomic.AtomicInteger(),
+            iconsFixed = new java.util.concurrent.atomic.AtomicInteger();
+    /** Nome dell'ultima icona disegnata con un colore fuori dalla palette (null = nessuna). */
+    static volatile String iconFixedName;
+
+    /** Nome del colore nella palette del tema in uso ("chip", "sub", "text"...), "altro" se non è della palette. */
+    String name(int color) {
+        if (color == chip) return "chip";
+        if (color == sub) return "sub";
+        if (color == text) return "text";
+        if (color == panel) return "panel";
+        if (color == bg) return "bg";
+        if (color == track) return "track";
+        if (color == battery) return "battery";
+        if (color == warm) return "warm";
+        if (color == glow) return "glow";
+        if (color == DANGER) return "danger";
+        return "altro";
+    }
+
+    /** Viewport del disegno di un'icona (24 = icone del launcher, 40 = X di MG4 Clima); -1 se non si carica. */
+    static int viewport(String name) {
+        // un disegno nuovo, non quello della cache: la verifica gira fuori dal thread della schermata
+        android.content.Context c = res;
+        int id = id(name);
+        if (c == null || id == 0) return -1;
         try {
-            d = res.getDrawable(id).mutate();
+            android.graphics.drawable.Drawable d = c.getDrawable(id);
+            return d == null ? -1 : Math.round(d.getIntrinsicWidth() / c.getResources().getDisplayMetrics().density);
         } catch (Throwable e) {
-            return null;
+            return -1;
         }
-        icons.put(name, d);
-        return d;
     }
 
     private void draw(android.graphics.drawable.Drawable d, int l, int t, int r, int b, int color) {
+        if ("altro".equals(name(color))) {
+            iconsFixed.incrementAndGet();
+            for (java.util.Map.Entry<String, android.graphics.drawable.Drawable> e : icons.entrySet())
+                if (e.getValue() == d) iconFixedName = e.getKey();
+        } else {
+            iconsTheme.incrementAndGet();
+        }
         d.setBounds(l, t, r, b);
         d.setTint(color);
         d.draw(c);

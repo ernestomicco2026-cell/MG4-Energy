@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -243,6 +245,7 @@ final class Autodiagnosi {
             }
             Store.event(ctx, lg.toString());
             Store.event(ctx, Verifiche.line(ctx));   // 0.1.7: controlli delle novità
+            Store.event(ctx, Verifiche.grezzo());   // 0.2.4: numeri grezzi del consumo
             running = false;
             diagDone = true;
             changed();
@@ -538,6 +541,7 @@ final class Autodiagnosi {
             lg.append(ok).append(" riusciti, ").append(bad).append(" non riusciti, ").append(skip).append(" saltati");
             Store.event(ctx, lg.toString());
             Store.event(ctx, Verifiche.line(ctx));   // 0.1.7: limite senza conferma
+            Store.event(ctx, Verifiche.grezzo());   // 0.2.4: numeri grezzi del consumo
             testing = false;
             auto.refresh();
             changed();

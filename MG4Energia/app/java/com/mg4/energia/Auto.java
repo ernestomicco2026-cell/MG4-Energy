@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -45,6 +47,12 @@ final class Auto {
     private final Object consumoLock = new Object();
     private Consumo.Memoria consumo;
     private volatile String consumoLog = "";
+    /** 0.2.4: ultime letture diverse di PER_KM/PER_KM_V e riga consumo.grezzo (scritta nel log una volta per avvio). */
+    private final ConsumoGrezzo.Letture letture = new ConsumoGrezzo.Letture();
+    private volatile String grezzoLog = "";
+    private boolean grezzoScritto;
+    /** Letture dopo le quali si scrive consumo.grezzo (circa un minuto a schermata chiusa senza ricarica). */
+    static final int GREZZO_DOPO = 3;
 
     private Auto(Context c) {
         ctx = c;
@@ -183,8 +191,31 @@ final class Auto {
         s.perKmLast = consumo.ultimo;
         s.perKmLastAt = consumo.alle;
         Backend b = backend;
+        // 0.2.4: studio dei numeri grezzi (solo log). Su SWI69/SWI132 la lista è quella salvata dall'app (testo).
+        boolean saic = b instanceof SaicBackend;
+        Object raw = saic ? s.historyRaw : rawOwnHistory();
+        letture.aggiungi(s.perKmObj, s.perKmVObj);
+        String err = s.errors.get("consumo medio");
+        if (err == null) err = s.errors.get("consumo medio.validità");
+        grezzoLog = ConsumoGrezzo.riga(Model.label(Model.get(ctx)), saic ? "servizio SAIC (JSON)" : "salvata dall'app (testo)",
+                raw, letture, s.distUnit, err);
         consumoLog = Verifiche.consumoLine(s, consumo.validi, consumo.nonValidi,
-                b instanceof CarBackend ? ((CarBackend) b).perKmListenState() : null);
+                b instanceof CarBackend ? ((CarBackend) b).perKmListenState() : null) + " · " + ConsumoGrezzo.breve(raw);
+        if (!grezzoScritto && letture.totale() >= GREZZO_DOPO) {   // una volta per avvio (= per accensione)
+            grezzoScritto = true;
+            Store.event(ctx, grezzoLog);
+        }
+    }
+
+    /** 0.2.4: riga consumo.grezzo dell'ultima lettura ("" se non c'è ancora stata). */
+    String grezzoLog() {
+        return grezzoLog;
+    }
+
+    /** 0.2.4: lista salvata dall'app così come è scritta (pezzi di testo), null se vuota. */
+    private String[] rawOwnHistory() {
+        String h = Store.history(ctx);
+        return h.isEmpty() ? null : h.split(";");
     }
 
     /** Riga di verifica.consumo dell'ultima lettura ("" se non c'è ancora stata). */

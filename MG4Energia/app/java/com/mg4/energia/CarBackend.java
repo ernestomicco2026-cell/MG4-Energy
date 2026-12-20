@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.ComponentName;
@@ -330,8 +332,13 @@ final class CarBackend implements Backend {
         if (validI(s, DIS_TIME_V, "V2L.tempo.validità")) s.dischMin = dt;
         int dr = i(s, bms, DIS_RNG, "V2L.autonomia");
         if (validI(s, DIS_RNG_V, "V2L.autonomia.validità")) s.dischRange = dr;
-        float pk = f(s, bms, PER_KM, "consumo medio");
-        int pkv = i(s, bms, PER_KM_V, "consumo medio.validità");
+        // 0.2.4: si tengono anche gli oggetti come arrivano (tipo compreso) per consumo.grezzo; il resto è come prima
+        Object pkO = get(s, bms, Float.class, PER_KM, "consumo medio");
+        Object pkvO = get(s, bms, Integer.class, PER_KM_V, "consumo medio.validità");
+        float pk = pkO instanceof Float ? (Float) pkO : Float.NaN;
+        int pkv = pkvO instanceof Integer ? (Integer) pkvO : -1;
+        s.perKmObj = pkO;
+        s.perKmVObj = pkvO;
         s.perKmRaw = pk;
         s.perKmValid = pkv < 0 ? null : pkv == 0;
         if (pkv == 0 && pk > 0) s.perKm = pk;

@@ -1,7 +1,7 @@
 {
-  "version": "0.2.3",
-  "apk": "releases/MG4Energia-0.2.3.apk",
-  "size": 300551,
-  "sha256": "4bc6780b2137b1527c96f2326c05a6d6874d01118c2ead485cc514a1b21c38a9",
-  "notes": "Consumi: il consumo medio resta sempre visibile anche in marcia; è la media degli ultimi valori, la stessa del grafico."
+  "version": "0.2.4",
+  "apk": "releases/MG4Energia-0.2.4.apk",
+  "size": 329283,
+  "sha256": "191ec54ff3744247d0ec93e6368698a245b3448f3386489cae515102d66b84b6",
+  "notes": "Licenza: nuova voce in Sistema con il testo completo della licenza. Statistiche: la curva salvata si chiude con la X piccola tonda."
 }

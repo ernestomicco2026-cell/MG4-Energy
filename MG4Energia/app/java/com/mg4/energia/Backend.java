@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 /** Fonte dei dati e dei comandi di ricarica (servizio SAIC su SWI68/SWI133, CarService su SWI69/SWI132). */

@@ -287,7 +287,6 @@
     <string name="g_lang" formatted="false">Language</string>
     <string name="g_updates" formatted="false">Updates</string>
     <string name="g_log" formatted="false">Logs and diagnostics</string>
-    <string name="g_uninstall" formatted="false">Uninstall</string>
     <string name="s_anim_sub2" formatted="false">The car plugging in and charging, as in the launcher</string>
     <string name="s_color" formatted="false">Car colour</string>
     <string name="s_orig_app" formatted="false">Original Energy app</string>
@@ -306,6 +305,19 @@
     <string name="s_uninstall" formatted="false">Uninstall MG4 Energy</string>
     <string name="s_uninstall_sub" formatted="false">The original Energy app stays and works as before</string>
     <string name="s_uninstall_btn" formatted="false">Uninstall</string>
+    <string name="g_app_end" formatted="false">License and uninstall</string>
+    <string name="s_license" formatted="false">License</string>
+    <string name="s_license_sub" formatted="false">GNU GPL-3.0 or later · public source code</string>
+    <string name="s_license_btn" formatted="false">Open</string>
+    <string name="lic_copy">%1$s © 2026 Ernesto Micco and the authors of the contributions</string>
+    <string name="lic_free" formatted="false">It is free software under the GNU GPL-3.0 or later: you may use, study, modify and redistribute it under the same license.</string>
+    <string name="lic_warranty" formatted="false">It comes with no warranty.</string>
+    <string name="lic_source">Source code: %1$s</string>
+    <string name="lic_third_title" formatted="false">Third-party parts</string>
+    <string name="lic_third" formatted="false">No third-party libraries or fonts inside the app: texts use the Android system font. Data and commands go through the car\'s services (SAIC). MG and SAIC trademarks and logos belong to their owners.</string>
+    <string name="lic_read_btn" formatted="false">Read the full text</string>
+    <string name="lic_full_title" formatted="false">Full license text</string>
+    <string name="lic_missing" formatted="false">The license text is missing from the app.</string>
     <string name="q_uninstall" formatted="false">Uninstall MG4 Energy?</string>
     <string name="at_text">The automatic command test starts in %1$d s: tap Cancel to skip it</string>
     <string name="at_now" formatted="false">Test now</string>

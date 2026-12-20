@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 Ernesto Micco e gli autori dei contributi
 """MG4 Energia 0.2.2 (copiato da MG4 Launcher SWI68 1.4.4): icona chiara dall'icona scura vettoriale, metodo dello Store 0.4.5.
 
 L'icona di Energia e' vettoriale (MG4Energia/app/res/drawable/ic_energia.xml): ogni colore di riempimento passa da

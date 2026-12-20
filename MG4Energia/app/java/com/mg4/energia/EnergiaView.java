@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -43,7 +45,8 @@ final class EnergiaView extends FrameLayout {
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
             Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48,
-            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55, Z_WHEEL = 56;
+            Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55, Z_WHEEL = 56,
+            Z_LICENSE = 57, Z_LIC_CLOSE = 58, Z_LIC_TEXT = 59;
 
     private static final class Zone {
         final RectF r;
@@ -119,6 +122,19 @@ final class EnergiaView extends FrameLayout {
     private long autoTestAt;
     private String updText;
     private Updater.Release updRelease;
+    // 0.2.4: licenza (0 = chiusa, 1 = riquadro con le informazioni, 2 = testo completo scorrevole)
+    private int licView;
+    private List<String> licLines;
+    private float licScroll, licDragY, licDragFrom = -1;
+    // 0.2.4: tasti disegnati davvero, per verifica.tasti e verifica.icone
+    static volatile Tasti.Disegno drawnBigX;
+    static final java.util.Map<String, Tasti.Disegno> drawnSmallX = new java.util.concurrent.ConcurrentHashMap<>();
+    static volatile boolean gearInRail;
+    /** 0.2.4: la voce Licenza è stata disegnata in Sistema (verifica.licenza). */
+    static volatile boolean licenseRowShown;
+    /** Indirizzo del codice sorgente, solo come testo. */
+    static final String SOURCE_URL = "github.com/ernestomicco2026-cell/MG4-Energy";
+    static volatile float railIconMin = -1, railIconMax = -1;
 
     EnergiaView(Context c, Host host) {
         super(c);
@@ -176,6 +192,12 @@ final class EnergiaView extends FrameLayout {
 
     /** Back: chiude prima il dialogo, poi la finestra dell'autodiagnosi. True se ha chiuso qualcosa. */
     boolean closeOverlay() {
+        if (licView != 0 && dlgTitle == null && timeEdit == 0 && !diagOpen) {   // 0.2.4: dal testo completo si torna al riquadro
+            licView = licView == 2 ? 1 : 0;
+            licDragFrom = -1;
+            invalidate();
+            return true;
+        }
         if (curveOf != null && dlgTitle == null && timeEdit == 0 && !diagOpen) {
             curveOf = null;
             curveData = null;
@@ -414,15 +436,21 @@ final class EnergiaView extends FrameLayout {
             }
             float ic = box >= 110 ? 14 : 8;
             ui.rect(100, top + ic, 152, top + ic + 52, 14, on ? ui.text : ui.chip);
-            ui.icon(ICONS[i], 126, top + ic + 26, 30, on ? ui.panel : ui.text);
+            ui.icon(ICONS[i], 126, top + ic + 26, RAIL_ICON, on ? ui.panel : ui.text);
             String name = L.s(TAB_NAMES[i]);
             float size = 22;
             while (size > 16 && ui.width(name, size, Ui.REG) > 176) size -= 1;
             ui.textC(name, 126, top + box - 16, size, on ? ui.text : ui.sub, Ui.REG);
             zones.add(new Zone(36, top, 216, top + box, Z_TAB, i));
+            if (i == TAB_SETTINGS) gearInRail = true;   // 0.2.4: l'ingranaggio resta nel menu a schede (scelta di Ernesto)
             n++;
         }
+        railIconMin = RAIL_ICON;   // stessa misura per tutte le icone del menu a schede (verifica.icone)
+        railIconMax = RAIL_ICON;
     }
+
+    /** Lato delle icone del menu a schede. */
+    static final float RAIL_ICON = 30;
 
     /** Motivo generico per cui i comandi non si possono dare adesso (0 = si può): solo lo stato dell'auto. */
     private int blocked() {
@@ -870,7 +898,7 @@ final class EnergiaView extends FrameLayout {
         invalidate();
     }
 
-    /** Curva salvata, sopra la schermata, con la X come quella principale. */
+    /** Curva salvata, sopra la schermata, con la X piccola dei pannelli (0.2.4; prima il riquadro 72). */
     private void savedCurve() {
         Ricariche.Sessione x = curveOf;
         ui.panel(140, 60, 1780, 660);
@@ -878,11 +906,8 @@ final class EnergiaView extends FrameLayout {
         ui.text(L.s(R.string.r_dc_curve), 196, 124, 30, ui.text, Ui.BOLD);
         ui.text(when.format(new java.util.Date(x.start)) + " · " + Ricariche.pct(x.socFrom).replace(" %", "") + " → "
                 + Ricariche.pct(x.socTo) + (x.partial ? " · " + L.s(R.string.t_partial) : ""), 196, 164, 22, ui.sub, Ui.REG);
-        float xl = 1780 - 40 - 72, xt = 84;
-        ui.rect(xl, xt, xl + 72, xt + 72, 22, ui.chip);
-        ui.iconBox("x", xl + 9, xt + 16, 54, 40, ui.sub);
         zones.add(new Zone(140, 60, 1780, 660, Z_BLOCK, 0));
-        zones.add(new Zone(xl, xt, xl + 72, xt + 72, Z_CURVE_CLOSE, 0));
+        smallClose("curva salvata", 1780, 60, Z_CURVE_CLOSE);   // 0.2.4: X piccola tonda, regola X e ingranaggio
         String empty = L.s(curveLoading ? R.string.t_loading : R.string.t_curve_missing);
         curveChart(curveLoading ? null : curveData, 260, 220, 1360, 570, x.maxKw, empty);
         sideValue(1430, 260, L.s(R.string.r_max), x.maxKw);
@@ -890,6 +915,86 @@ final class EnergiaView extends FrameLayout {
         ui.text(kwh(x.kwh) + " kWh", 1430, 452, 52, ui.text, Ui.BOLD);
         ui.text(L.s(R.string.t_duration), 1430, 520, 24, ui.sub, Ui.REG);
         ui.text(duration(x.minutes()), 1430, 582, 52, ui.text, Ui.BOLD);
+    }
+
+    // ---- 0.2.4: licenza (regola comune GPL-3.0 o successive) ----------------------------------------------------------
+
+    /** Riquadro della licenza (licView 1) o testo completo scorrevole (licView 2), con la X piccola. */
+    private void license() {
+        if (licView == 2) {
+            licenseText();
+            return;
+        }
+        ui.panel(260, 70, 1660, 650);
+        zones.add(new Zone(260, 70, 1660, 650, Z_BLOCK, 0));
+        ui.text(L.s(R.string.s_license), 310, 146, 34, ui.text, Ui.BOLD);
+        smallClose("licenza", 1660, 70, Z_LIC_CLOSE);
+        float y = ui.wrap(L.f(R.string.lic_copy, L.s(R.string.app_name)), 310, 214, 26, 1300, 36, ui.text, Ui.REG);
+        y = ui.wrap(L.s(R.string.lic_free), 310, y + 12, 23, 1300, 32, ui.sub, Ui.REG);
+        y = ui.wrap(L.s(R.string.lic_warranty), 310, y + 4, 23, 1300, 32, ui.sub, Ui.REG);
+        y = ui.wrap(L.f(R.string.lic_source, SOURCE_URL), 310, y + 4, 23, 1300, 32, ui.sub, Ui.REG);
+        y = ui.wrap(L.s(R.string.lic_third_title).toUpperCase(L.locale()), 310, y + 22, 19, 1300, 28, ui.sub, Ui.MED);
+        ui.wrap(L.s(R.string.lic_third), 310, y + 2, 23, 1300, 32, ui.sub, Ui.REG);
+        String btn = L.s(R.string.lic_read_btn);
+        float w = Math.max(360, ui.width(btn, 26, Ui.BOLD) + 80);
+        ui.button(btn, 1660 - 50 - w, 556, w, 64, false, true);
+        zones.add(new Zone(1660 - 50 - w, 548, 1660 - 50, 628, Z_LICENSE, 2));
+    }
+
+    /** Area del testo completo (coordinate della schermata 1920×720). */
+    private static final float LT_L = 100, LT_T = 150, LT_R = 1820, LT_B = 670, LT_LINE = 30, LT_SIZE = 21;
+
+    private void licenseText() {
+        ui.panel(60, 30, 1860, 690);
+        zones.add(new Zone(60, 30, 1860, 690, Z_BLOCK, 0));
+        ui.textFit(L.s(R.string.lic_full_title), 100, 106, 30, 1560, ui.text, Ui.BOLD);
+        smallClose("testo della licenza", 1860, 30, Z_LIC_CLOSE);
+        List<String> lines = licenseLines();
+        if (lines.isEmpty()) {
+            ui.text(L.s(R.string.lic_missing), LT_L, LT_T + 40, 24, ui.sub, Ui.REG);
+            return;
+        }
+        licScroll = clampLic(licScroll);
+        ui.c.save();
+        ui.c.clipRect(LT_L, LT_T, LT_R, LT_B);
+        int first = Math.max(0, (int) (licScroll / LT_LINE));
+        for (int k = first; k < lines.size(); k++) {
+            float base = LT_T + 24 + k * LT_LINE - licScroll;
+            if (base - LT_LINE > LT_B) break;
+            ui.text(lines.get(k), LT_L, base, LT_SIZE, ui.sub, Ui.REG);
+        }
+        ui.c.restore();
+        // barra di scorrimento sottile, colori della palette
+        float total = lines.size() * LT_LINE + 24, view = LT_B - LT_T;
+        if (total > view) {
+            float bh = Math.max(40, view * view / total), by = LT_T + (view - bh) * licScroll / (total - view);
+            ui.rect(LT_R + 12, LT_T, LT_R + 18, LT_B, 3, ui.track);
+            ui.rect(LT_R + 12, by, LT_R + 18, by + bh, 3, ui.sub);
+        }
+        zones.add(new Zone(LT_L, LT_T, LT_R + 30, LT_B, Z_LIC_TEXT, 0));
+    }
+
+    private float clampLic(float v) {
+        float total = licenseLines().size() * LT_LINE + 24, view = LT_B - LT_T;
+        return Math.max(0, Math.min(v, Math.max(0, total - view)));
+    }
+
+    /** Righe del file LICENSE dentro l'APK (assets), lette una volta; vuoto se manca. */
+    private List<String> licenseLines() {
+        if (licLines == null) licLines = readLicense(ctx);
+        return licLines;
+    }
+
+    static List<String> readLicense(Context c) {
+        List<String> out = new ArrayList<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(
+                c.getAssets().open("LICENSE"), java.nio.charset.StandardCharsets.UTF_8))) {
+            String l;
+            while ((l = r.readLine()) != null) out.add(l.replace("\t", "    "));
+        } catch (Throwable ignored) {
+            out.clear();
+        }
+        return out;
     }
 
     // ---- 4. V2L ------------------------------------------------------------------------------------------------------
@@ -972,9 +1077,7 @@ final class EnergiaView extends FrameLayout {
         zones.add(new Zone(44, 606, 436, 676, Z_SEC, SEC_SYSTEM));
 
         ui.text(L.s(SEC_NAMES[setSec]), RL, 100, 38, ui.text, Ui.REG);
-        ui.circle(1824, 86, 32, ui.chip);
-        ui.icon("close", 1824, 86, 30, ui.text);
-        zones.add(new Zone(1784, 46, 1864, 126, Z_SET_CLOSE, 0));
+        smallClose("impostazioni", 1900, 20, Z_SET_CLOSE);
         switch (setSec) {
             case SEC_CHARGE: secCharge(); break;
             case SEC_ORIG: secOriginal(); break;
@@ -1132,8 +1235,9 @@ final class EnergiaView extends FrameLayout {
 
     private void secSystem() {
         Updater u = Updater.get(ctx);
-        // 0.1.8: aggiornamenti e log in un riquadro solo; 0.2.0: righe da 84 per la voce della rete dati
-        final float h = 84;
+        // 0.1.8: aggiornamenti e log in un riquadro solo; 0.2.0: righe da 84 per la voce della rete dati; 0.2.4: righe da
+        // 70 per la voce Licenza sopra Disinstalla (tutto resta dentro lo schermo, senza scorrere)
+        final float h = 70;
         float top = group(122, R.string.g_upd_log, 3, h);
         line2(top, h, L.f(R.string.s_version, BuildInfo.version(ctx)), updateState(), 1000);
         boolean newer = updRelease != null && updRelease.newer || u.last() != null && u.last().newer;
@@ -1156,10 +1260,13 @@ final class EnergiaView extends FrameLayout {
             zones.add(new Zone(RR - 28 - wc, ts, RR, ts + h, Z_ST_CLEAR, 0));
             zones.add(new Zone(RR - 28 - wc - 16 - we, ts, RR - 28 - wc - 8, ts + h, Z_ST_EXPORT, 0));
         }
-        // Disinstalla in fondo, rosso della palette (0.2.0)
-        float t3 = group(ts + h + 14, R.string.g_uninstall, 1, h);
-        line2(t3, h, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
-        rowButton(t3, h, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
+        // 0.2.4: Licenza sopra Disinstalla; Disinstalla in fondo, rosso della palette (0.2.0)
+        float t3 = group(ts + h + 14, R.string.g_app_end, 2, h);
+        line2(t3, h, L.s(R.string.s_license), L.s(R.string.s_license_sub), 1000);
+        rowButton(t3, h, L.s(R.string.s_license_btn), Z_LICENSE, 1, true, false);
+        licenseRowShown = true;
+        line2(t3 + h, h, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
+        rowButton(t3 + h, h, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
     }
 
     // ---- dialoghi e messaggi -----------------------------------------------------------------------------------------
@@ -1172,21 +1279,41 @@ final class EnergiaView extends FrameLayout {
     static final float X_L = W - 40 - 72, X_T = 40, X_S = 72;
 
     private void closeButton() {
-        ui.rect(X_L, X_T, X_L + X_S, X_T + X_S, 22, ui.chip);
-        ui.iconBox("x", X_L + 9, X_T + 16, 54, 40, ui.sub);
+        float iw = Tasti.X_W, ih = Tasti.X_H, il = X_L + (X_S - iw) / 2, it = X_T + (X_S - ih) / 2;
+        ui.rect(X_L, X_T, X_L + X_S, X_T + X_S, Tasti.GRANDE_ANGOLI, ui.chip);
+        ui.iconBox("x", il, it, iw, ih, ui.sub);
         zones.add(new Zone(X_L, X_T, X_L + X_S, X_T + X_S, Z_CLOSE, 0));
+        if (drawnBigX == null) drawnBigX = new Tasti.Disegno("schermata", X_L, X_T, X_S, X_S, Tasti.GRANDE_ANGOLI, "x", iw, ih,
+                ui.name(ui.chip), ui.name(ui.sub), W, 0);
+    }
+
+    /**
+     * 0.2.4: TASTO PICCOLO della regola comune (la X di SettingsView del launcher SWI68): cerchio 64 «chip», ic_close da
+     * 30 in «text», nell'intestazione del pannello a destra del titolo (centro a 76 dal bordo destro e a 66 da quello
+     * in alto, come le impostazioni). Zona di tocco: il cerchio più 8 per lato.
+     */
+    private void smallClose(String where, float panelRight, float panelTop, int zone) {
+        float r = Tasti.PICCOLO_R, cx = panelRight - Tasti.PICCOLO_DA_DESTRA, cy = panelTop + Tasti.PICCOLO_DA_SOPRA;
+        ui.circle(cx, cy, r, ui.chip);
+        ui.icon("close", cx, cy, Tasti.PICCOLO_ICONA, ui.text);
+        float m = r + Tasti.TOCCO;
+        zones.add(new Zone(cx - m, cy - m, cx + m, cy + m, zone, 0));
+        if (!drawnSmallX.containsKey(where)) drawnSmallX.put(where, new Tasti.Disegno(where, cx - r, cy - r, 2 * r, 2 * r, r, "close", Tasti.PICCOLO_ICONA,
+                Tasti.PICCOLO_ICONA, ui.name(ui.chip), ui.name(ui.text), panelRight, panelTop));
     }
 
     private void overlays() {
         if (tab != TAB_SETTINGS) closeButton();
         if (tab != TAB_STATS) curveOf = null;
         Rete.Ask ask = Rete.pending();   // 0.2.0: domanda della rete dati in attesa
-        if (ask != null && dlgTitle == null && timeEdit == 0 && !diagOpen && curveOf == null) askData(ask);
+        if (tab != TAB_SETTINGS) licView = 0;
+        if (ask != null && dlgTitle == null && timeEdit == 0 && !diagOpen && curveOf == null && licView == 0) askData(ask);
         else if (ask == null && dlgAsk != null) closeDialog();   // risolta da sola (tornato il Wi-Fi)
         // 0.1.9: i comandi si inviano in silenzio (niente finestra «Invio»), l'esito arriva come avviso in alto
-        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null;
+        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null || licView != 0;
         if (modal) dim();
         if (curveOf != null && !diagOpen) savedCurve();   // 0.1.8: curva di una ricarica DC salvata
+        if (licView != 0 && !diagOpen) license();         // 0.2.4: licenza (da Sistema)
         if (diagOpen) diagnosis();
         if (timeEdit != 0) {
             timeEditor();
@@ -1426,6 +1553,12 @@ final class EnergiaView extends FrameLayout {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 down = find(x, y);
+                if (down != null && down.id == Z_LIC_TEXT) {   // 0.2.4: il testo della licenza scorre col dito
+                    licDragY = y;
+                    licDragFrom = licScroll;
+                    down = null;
+                    return true;
+                }
                 if (down != null && (down.id == Z_LIMIT || down.id == Z_V2L_LIMIT)) {
                     if (down.arg != 0) {
                         showBanner(L.s(down.arg));
@@ -1438,6 +1571,11 @@ final class EnergiaView extends FrameLayout {
                 }
                 return true;
             case MotionEvent.ACTION_MOVE:
+                if (licDragFrom >= 0) {
+                    licScroll = clampLic(licDragFrom - (y - licDragY));
+                    invalidate();
+                    return true;
+                }
                 if (drag != null) {
                     int v = sliderValue(drag, x);
                     if (v != dragValue) {
@@ -1447,6 +1585,10 @@ final class EnergiaView extends FrameLayout {
                 }
                 return true;
             case MotionEvent.ACTION_UP:
+                if (licDragFrom >= 0) {
+                    licDragFrom = -1;
+                    return true;
+                }
                 if (drag != null) {
                     Zone z = drag;
                     int v = dragValue;
@@ -1460,6 +1602,7 @@ final class EnergiaView extends FrameLayout {
                 down = null;
                 return true;
             case MotionEvent.ACTION_CANCEL:
+                licDragFrom = -1;
                 drag = null;
                 down = null;
                 invalidate();
@@ -1622,6 +1765,16 @@ final class EnergiaView extends FrameLayout {
                 break;
             case Z_ST_CURVE:
                 if (z.arg >= 0 && z.arg < shown.size()) openCurve(shown.get(z.arg));
+                break;
+            case Z_LICENSE:   // 1 = riquadro delle informazioni, 2 = testo completo
+                licView = z.arg;
+                licScroll = 0;
+                invalidate();
+                break;
+            case Z_LIC_CLOSE:
+                licView = licView == 2 ? 1 : 0;
+                licDragFrom = -1;
+                invalidate();
                 break;
             case Z_CURVE_CLOSE:
                 curveOf = null;

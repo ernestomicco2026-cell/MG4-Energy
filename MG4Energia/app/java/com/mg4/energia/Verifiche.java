@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -172,9 +174,60 @@ final class Verifiche {
         return l.isEmpty() ? "non disponibile (nessuna lettura ancora)" : l;
     }
 
+    // ---- 0.2.4: regole comuni (X e ingranaggio, licenza, icone col tema) ---------------------------------------------
+
+    /** verifica.tasti: X grande, X piccole (impostazioni, curva salvata, licenza) e ingranaggio confrontati con la regola. */
+    static String tasti() {
+        try {
+            java.util.List<Tasti.Disegno> small = new java.util.ArrayList<>(EnergiaView.drawnSmallX.values());
+            return Tasti.verifica(EnergiaView.drawnBigX, small, Ui.viewport("x"), Ui.viewport("close"), Ui.viewport("gear"),
+                    EnergiaView.gearInRail);
+        } catch (Throwable e) {
+            return NO + " errore " + e.getClass().getSimpleName();
+        }
+    }
+
+    /** verifica.licenza: il testo completo (assets/LICENSE) si apre ed è la GPL 3, la voce Licenza c'è in Sistema. */
+    static String licenza(Context c) {
+        java.util.List<String> l = EnergiaView.readLicense(c);
+        String all = String.join("\n", l);
+        boolean gpl = all.contains("GNU GENERAL PUBLIC LICENSE") && all.contains("Version 3");
+        boolean voce = !L.it(R.string.s_license).isEmpty();
+        String why = l.isEmpty() ? "testo della licenza non trovato nell'APK" : !gpl ? "il testo nell'APK non è la GNU GPL 3"
+                : !voce ? "voce Licenza senza testo" : null;
+        String body = "testo " + l.size() + " righe · voce in Sistema " + (EnergiaView.licenseRowShown ? "disegnata" : "presente (Sistema non ancora aperto)")
+                + " · GPL-3.0-or-later · sorgente " + EnergiaView.SOURCE_URL;
+        return why == null ? SI + " " + body : NO + " " + why + " · " + body;
+    }
+
+    /**
+     * verifica.icone: tema in uso; MG4 Energia non mostra icone di altre app (0 con la variante giusta, 0 senza
+     * meta-data); le icone disegnate dall'app prendono il colore dalla palette del tema; misura delle icone del menu.
+     */
+    static String icone() {
+        Boolean day = Tema.appliedNow();
+        int theme = Ui.iconsTheme.get(), fixed = Ui.iconsFixed.get();
+        float mn = EnergiaView.railIconMin, mx = EnergiaView.railIconMax;
+        String body = "tema in uso " + (day == null ? "non ancora calcolato" : day ? "giorno" : "notte")
+                + " · icone di app MG4 mostrate 0 (l'app non mostra icone di altre app), senza meta-data 0"
+                + " · icone dell'app col colore del tema " + theme + ", con colore fisso " + fixed
+                + (fixed > 0 ? " (" + Ui.iconFixedName + ")" : "")
+                + " · menu a schede " + (mn < 0 ? "non ancora disegnato" : "icone da " + Math.round(mn) + (mn == mx ? " tutte uguali" : " a " + Math.round(mx)));
+        boolean bad = fixed > 0 || (mn >= 0 && mn != mx);
+        return (bad ? NO : SI) + " " + body;
+    }
+
+    /** 0.2.4: riga consumo.grezzo dell'ultima lettura, scritta nel log insieme alla verifica. */
+    static String grezzo() {
+        Auto a = Auto.peek();
+        String l = a == null ? "" : a.grezzoLog();
+        return l.isEmpty() ? "consumo.grezzo: nessuna lettura ancora" : l;
+    }
+
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.3 · verifica.consumo: " + consumo() + " · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
+        return "verifica 0.2.4 · verifica.consumo: " + consumo() + " · verifica.tasti: " + tasti() + " · verifica.licenza: "
+                + licenza(c) + " · verifica.icone: " + icone() + " · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }
 }

@@ -287,7 +287,6 @@
     <string name="g_lang" formatted="false">Lingua</string>
     <string name="g_updates" formatted="false">Aggiornamenti</string>
     <string name="g_log" formatted="false">Log e diagnostica</string>
-    <string name="g_uninstall" formatted="false">Disinstalla</string>
     <string name="s_anim_sub2" formatted="false">L\'auto che si collega e si carica, come nel launcher</string>
     <string name="s_color" formatted="false">Colore dell\'auto</string>
     <string name="s_orig_app" formatted="false">App Energia originale</string>
@@ -306,6 +305,19 @@
     <string name="s_uninstall" formatted="false">Disinstalla MG4 Energia</string>
     <string name="s_uninstall_sub" formatted="false">L\'app Energia originale resta e torna a funzionare come prima</string>
     <string name="s_uninstall_btn" formatted="false">Disinstalla</string>
+    <string name="g_app_end" formatted="false">Licenza e disinstallazione</string>
+    <string name="s_license" formatted="false">Licenza</string>
+    <string name="s_license_sub" formatted="false">GNU GPL-3.0 o successive · codice sorgente pubblico</string>
+    <string name="s_license_btn" formatted="false">Apri</string>
+    <string name="lic_copy">%1$s © 2026 Ernesto Micco e gli autori dei contributi</string>
+    <string name="lic_free" formatted="false">È software libero con licenza GNU GPL-3.0 o successive: si può usare, studiare, modificare e ridistribuire con la stessa licenza.</string>
+    <string name="lic_warranty" formatted="false">È fornita senza alcuna garanzia.</string>
+    <string name="lic_source">Codice sorgente: %1$s</string>
+    <string name="lic_third_title" formatted="false">Parti di terzi</string>
+    <string name="lic_third" formatted="false">Nessuna libreria o carattere di terzi dentro l\'app: i testi usano il carattere di sistema di Android. Dati e comandi passano dai servizi dell\'auto (SAIC). Marchi e loghi di MG e SAIC restano dei loro proprietari.</string>
+    <string name="lic_read_btn" formatted="false">Leggi il testo completo</string>
+    <string name="lic_full_title" formatted="false">Testo completo della licenza (in inglese, com\'è l\'originale)</string>
+    <string name="lic_missing" formatted="false">Il testo della licenza non si trova nell\'app.</string>
     <string name="q_uninstall" formatted="false">Disinstallare MG4 Energia?</string>
     <string name="at_text">La prova automatica dei comandi parte tra %1$d s: tocca Annulla per non farla</string>
     <string name="at_now" formatted="false">Prova ora</string>

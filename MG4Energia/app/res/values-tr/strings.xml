@@ -287,7 +287,6 @@
     <string name="g_lang" formatted="false">Dil</string>
     <string name="g_updates" formatted="false">Güncellemeler</string>
     <string name="g_log" formatted="false">Günlükler ve tanılama</string>
-    <string name="g_uninstall" formatted="false">Kaldır</string>
     <string name="s_anim_sub2" formatted="false">Bağlanan ve şarj olan araç, launcher\'daki gibi</string>
     <string name="s_color" formatted="false">Araç rengi</string>
     <string name="s_orig_app" formatted="false">Orijinal Enerji uygulaması</string>
@@ -306,6 +305,19 @@
     <string name="s_uninstall" formatted="false">MG4 Enerji\'yi kaldır</string>
     <string name="s_uninstall_sub" formatted="false">Orijinal Enerji uygulaması kalır ve eskisi gibi çalışır</string>
     <string name="s_uninstall_btn" formatted="false">Kaldır</string>
+    <string name="g_app_end" formatted="false">Lisans ve kaldırma</string>
+    <string name="s_license" formatted="false">Lisans</string>
+    <string name="s_license_sub" formatted="false">GNU GPL-3.0 veya sonrası · açık kaynak kodu</string>
+    <string name="s_license_btn" formatted="false">Aç</string>
+    <string name="lic_copy">%1$s © 2026 Ernesto Micco ve katkıların yazarları</string>
+    <string name="lic_free" formatted="false">GNU GPL-3.0 veya sonrası lisanslı özgür yazılımdır: aynı lisansla kullanılabilir, incelenebilir, değiştirilebilir ve yeniden dağıtılabilir.</string>
+    <string name="lic_warranty" formatted="false">Hiçbir garanti olmadan sunulur.</string>
+    <string name="lic_source">Kaynak kodu: %1$s</string>
+    <string name="lic_third_title" formatted="false">Üçüncü taraf bölümleri</string>
+    <string name="lic_third" formatted="false">Uygulamada üçüncü taraf kitaplık veya yazı tipi yok: metinler Android sistem yazı tipini kullanır. Veriler ve komutlar aracın hizmetlerinden (SAIC) geçer. MG ve SAIC markaları ve logoları sahiplerine aittir.</string>
+    <string name="lic_read_btn" formatted="false">Tam metni oku</string>
+    <string name="lic_full_title" formatted="false">Lisansın tam metni (orijinali gibi İngilizce)</string>
+    <string name="lic_missing" formatted="false">Lisans metni uygulamada bulunamadı.</string>
     <string name="q_uninstall" formatted="false">MG4 Enerji kaldırılsın mı?</string>
     <string name="at_text">Otomatik komut testi %1$d sn içinde başlıyor: yapmamak için İptal\'e dokun</string>
     <string name="at_now" formatted="false">Şimdi dene</string>

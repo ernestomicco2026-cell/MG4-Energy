@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 Ernesto Micco e gli autori dei contributi
 # Compila MG4 Energia (app unica per SWI68, SWI69, SWI132 e SWI133) senza Gradle: aapt2 -> javac -> D8 -> firma (v1+v2).
 # Uso: ./build.sh            (versione da version.properties)
 set -euo pipefail
@@ -102,9 +104,12 @@ mkdir -p "$OUT/res" "$OUT/gen" "$OUT/classes" "$OUT/dex" "$OUT/tools"
 SRC="$APP/java"
 MANIFEST="$APP/AndroidManifest.xml"
 RENAME=()
-# pacchetto di loghi radio integrato (app/assets/loghi)
-ASSETS=()
-if [ -d "$APP/assets" ]; then ASSETS=(-A "$APP/assets"); fi
+# file dentro l'APK (assets): app/assets se c'è e, dalla 0.2.4, il testo completo della licenza (LICENSE della radice)
+mkdir -p "$OUT/assets"
+if [ -d "$APP/assets" ]; then cp -R "$APP/assets/." "$OUT/assets/"; fi
+if [ ! -s "$ROOT/../LICENSE" ]; then echo "ERRORE: manca il file LICENSE nella radice del repository" >&2; exit 1; fi
+cp "$ROOT/../LICENSE" "$OUT/assets/LICENSE"
+ASSETS=(-A "$OUT/assets")
 
 echo "==> risorse (aapt2)"
 "$T/aapt2" compile --dir "$APP/res" -o "$OUT/res/compiled.zip"

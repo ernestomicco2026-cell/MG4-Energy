@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 /** 0.2.2 (dal launcher SWI68 1.4.4): pacchetti dell'animazione di ricarica per colore e cerchio. */

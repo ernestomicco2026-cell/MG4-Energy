@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 Ernesto Micco e gli autori dei contributi
 package com.mg4.energia;
 
 import java.util.Locale;
@@ -59,6 +61,10 @@ final class Stato {
     long perKmLastAt;                 // e la sua ora
     int distUnit = -1;                // 0 km, 1 miglia
     float[] history;                  // ultimi consumi (null = nessuno)
+    // 0.2.4: valori grezzi per la riga di studio consumo.grezzo (solo log, la schermata non li usa)
+    Object perKmObj;                  // consumo al km così come è arrivato (Float, null...)
+    Object perKmVObj;                 // validità così come è arrivata (Integer, null...)
+    Object historyRaw;                // lista del servizio così come è arrivata (elementi del JSON), null = nessuna
 
     // ---- auto
     float speedKmh = Float.NaN;
