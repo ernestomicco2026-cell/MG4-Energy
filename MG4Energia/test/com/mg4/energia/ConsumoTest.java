@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 /**
@@ -87,6 +87,39 @@ public class ConsumoTest {
             prima = ora;
         }
         check("valore intermittente: il numero non lampeggia", fermo && !"--".equals(prima));
+
+        // ---- 0.2.5: lista salvata con il punto, con la virgola, mista, listaSporca, vuota -----------------------------
+        float[] punto = Consumo.leggiLista("49.8;24.8;2.1");
+        check("lista col punto: letta", punto.length == 3 && eq(punto[0], 49.8f) && eq(punto[2], 2.1f));
+        float[] virgola = Consumo.leggiLista("41,1;37,7;23,2;4,9;5,2");
+        check("lista con la virgola: letta (prima tutti 0)", Consumo.validi(virgola) == 5 && eq(virgola[0], 41.1f));
+        check("lista con la virgola: media come col punto",
+                eq(Consumo.media(virgola), Consumo.media(Consumo.leggiLista("41.1;37.7;23.2;4.9;5.2"))));
+        float[] mista = Consumo.leggiLista("12.5;13,5;14");
+        check("lista mista: tutti letti", Consumo.validi(mista) == 3 && eq(mista[1], 13.5f) && eq(mista[2], 14f));
+        float[] listaSporca = Consumo.leggiLista("abc;1.234,5;1,2,3;NaN;1e3;1.5f;;15,0; 16.0 ");
+        check("testo sporco scartato (diventa 0)", eq(listaSporca[0], 0) && eq(listaSporca[1], 0) && eq(listaSporca[2], 0)
+                && eq(listaSporca[3], 0) && eq(listaSporca[4], 0) && eq(listaSporca[5], 0) && eq(listaSporca[6], 0));
+        check("testo sporco: i numeri buoni restano", eq(listaSporca[7], 15f) && eq(listaSporca[8], 16f) && Consumo.validi(listaSporca) == 2);
+        check("lista vuota: null", Consumo.leggiLista("") == null && Consumo.leggiLista(null) == null);
+        check("un valore solo: leggi", eq(Consumo.leggi("7,25"), 7.25f) && Float.isNaN(Consumo.leggi("7.2.5")) && Float.isNaN(Consumo.leggi("")));
+
+        // riscrittura: col punto, senza perdere niente, una volta sola
+        Consumo.Riscrittura rs = Consumo.riscrivi("41,1;37,7;abc;12.5;5,2");
+        check("riscrittura: virgole al punto, il resto com'è", rs.lista.equals("41.1;37.7;abc;12.5;5.2") && rs.cambiati == 3);
+        check("riscrittura: stesso numero di pezzi", rs.lista.split(";", -1).length == 5);
+        Consumo.Riscrittura r2 = Consumo.riscrivi(rs.lista);
+        check("riscrittura: la seconda volta non cambia niente", r2.cambiati == 0 && r2.lista.equals(rs.lista));
+        check("riscrittura di lista vuota", Consumo.riscrivi("").cambiati == 0 && Consumo.riscrivi(null).lista.isEmpty());
+        check("dopo la riscrittura: stessi valori validi",
+                Consumo.validi(Consumo.leggiLista(rs.lista)) == Consumo.validi(Consumo.leggiLista("41,1;37,7;abc;12.5;5,2")));
+        java.util.Locale prima2 = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.ITALY);
+        check("scrittura col punto anche con la lingua italiana", Consumo.scrivi(41.1f).equals("41.1")
+                && Consumo.riscrivi("41,1").lista.equals("41.1"));
+        java.util.Locale.setDefault(prima2);
+        check("ultimo valore salvato con la virgola: letto",
+                eq(Consumo.Memoria.carica("12,40;1766000000000").ultimo, 12.4f));
 
         if (fails > 0) {
             System.out.println(fails + " prove NON riuscite");

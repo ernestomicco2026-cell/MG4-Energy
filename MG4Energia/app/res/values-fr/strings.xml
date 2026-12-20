@@ -309,7 +309,7 @@
     <string name="s_license" formatted="false">Licence</string>
     <string name="s_license_sub" formatted="false">GNU GPL-3.0 ou ultérieure · code source public</string>
     <string name="s_license_btn" formatted="false">Ouvrir</string>
-    <string name="lic_copy">%1$s © 2026 Ernesto Micco et les auteurs des contributions</string>
+    <string name="lic_copy">%1$s © 2026 ernestomicco2026-cell et les auteurs des contributions</string>
     <string name="lic_free" formatted="false">C\'est un logiciel libre sous licence GNU GPL-3.0 ou ultérieure : on peut l\'utiliser, l\'étudier, le modifier et le redistribuer sous la même licence.</string>
     <string name="lic_warranty" formatted="false">Elle est fournie sans aucune garantie.</string>
     <string name="lic_source">Code source : %1$s</string>

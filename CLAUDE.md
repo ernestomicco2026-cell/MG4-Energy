@@ -54,6 +54,13 @@
   min, max, media dei valori ≠ 0, tipi Java, primi 5 e ultimi 5 così come arrivano), ultime 5 letture diverse di
   PER_KM/PER_KM_V con il tipo, DIST_UNIT. Solo numeri, nessuna data o ora. Nessuna regola di conversione finché
   Ernesto non ha visto i numeri; la schermata resta «--» con «Serve un po' di strada».
+- Lista dei consumi con la virgola (0.2.5, `Consumo.leggi/leggiLista/riscrivi`): una SWI69 aveva la lista salvata da
+  una versione precedente alla 0.2.0 con la virgola decimale («41,1;37,7»): Float.parseFloat la scartava tutta. Ora si
+  legge punto o virgola (cifre con un solo separatore; testo sporco scartato) e, una volta per installazione (flag
+  `consumiRiscritti025`), la lista si riscrive col punto: log `consumo.lista: riscritta N valori (virgola → punto)` o
+  `consumo.lista: niente da riscrivere (lista di N valori)`. Solo fuori da SAIC (SWI69/SWI132). Si scrive sempre
+  con `Consumo.scrivi` (Locale.ROOT). Gli altri valori salvati (ricariche, curve, ultimo consumo) erano già scritti con
+  Locale.US/ROOT; l'ultimo consumo ora si legge anche con la virgola. Le cifre a schermo usano la lingua (`L.locale()`).
 - Tasti (0.2.4, regola comune del 19/12, `Tasti.java`): X grande della schermata (riquadro 72, angoli 22, ic_x 54×40
   «sub» su «chip», a 40/40 dall'angolo); X piccola di impostazioni, curva salvata e licenza (`smallClose`: cerchio 64
   «chip», ic_close 30 «text», centro a 76 da destra e 66 dall'alto del pannello); l'ingranaggio resta nel menu a schede
@@ -63,6 +70,9 @@
 - Licenza: GNU GPL-3.0 o successive (file `LICENSE`, paragrafo nel README, voce Licenza in Sistema, riga SPDX in cima
   ai file di codice): non toglierli. Il codice sorgente resta pubblico.
   (0.2.4: `build.sh` copia `LICENSE` negli assets dell'APK; prova `test/prova_spdx.py`; verifica `verifica.licenza`.)
+- Copyright (0.2.5, regola di Ernesto): «© 2026 ernestomicco2026-cell e gli autori dei contributi». Mai nome e cognome
+  della persona nell'app, nel codice, nel README o nel copyright: al massimo l'account GitHub. `test/prova_spdx.py` lo
+  controlla (esclusi solo CLAUDE.md e il testo della GPL). L'autore dei commit resta quello di sempre.
 
 ## Come rispondere
 - Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.

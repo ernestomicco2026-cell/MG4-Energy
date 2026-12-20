@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -7,7 +7,6 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 
-import java.util.Locale;
 
 /**
  * Lettura dei dati di ricarica in un thread di lavoro, da una sola fonte: quella trovata dall'autodiagnosi (salvata in
@@ -229,6 +228,7 @@ final class Auto {
      * valore uguale all'ultimo, anche dopo un riavvio, non si aggiunge).
      */
     private float[] ownHistory(java.util.List<Float> nuovi) {
+        riscriviLista();   // 0.2.5: una volta sola, prima di leggere
         String h = Store.history(ctx);
         if (!nuovi.isEmpty()) {
             java.util.ArrayList<String> all = new java.util.ArrayList<>();
@@ -242,20 +242,25 @@ final class Auto {
             h = String.join(";", all);
             Store.setHistory(ctx, h);
         }
-        if (h.isEmpty()) return null;
-        String[] p = h.split(";");
-        float[] out = new float[p.length];
-        for (int k = 0; k < p.length; k++) {
-            try {
-                out[k] = Float.parseFloat(p[k]);
-            } catch (NumberFormatException e) {
-                out[k] = 0;
-            }
-        }
-        return out;
+        return Consumo.leggiLista(h);   // 0.2.5: punto o virgola
     }
 
     private static String fmt(float v) {
-        return String.format(Locale.ROOT, "%.1f", v);
+        return Consumo.scrivi(v);
+    }
+
+    /**
+     * 0.2.5: una volta per installazione la lista salvata si riscrive col punto (era scritta con la virgola da una
+     * versione vecchia). Riga di log una volta sola. Chiamata sotto consumoLock, solo fuori da SAIC.
+     */
+    private void riscriviLista() {
+        if (Store.listaRiscritta(ctx)) return;
+        String h = Store.history(ctx);
+        Consumo.Riscrittura r = Consumo.riscrivi(h);
+        if (r.cambiati > 0) Store.setHistory(ctx, r.lista);
+        Store.setListaRiscritta(ctx);
+        int tot = h.isEmpty() ? 0 : h.split(";").length;
+        Store.event(ctx, r.cambiati > 0 ? "consumo.lista: riscritta " + r.cambiati + " valori (virgola → punto)"
+                : "consumo.lista: niente da riscrivere (lista di " + tot + " valori)");
     }
 }

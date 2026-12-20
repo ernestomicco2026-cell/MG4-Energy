@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 import java.util.ArrayList;
@@ -121,7 +121,7 @@ final class Tasti {
                 .append(" (cerchio 64, ic_close 30 text su chip)");
         if (piccoli == null || piccoli.isEmpty()) ok.append(ok.length() > 0 ? " · " : "").append("X piccole non ancora aperte");
         if (vGear != 24) no.add("ingranaggio con viewport " + vGear + " invece di ic_gear del launcher");
-        else if (gearMenu) ok.append(" · ingranaggio ic_gear del launcher nel menu a schede (scelta di Ernesto)");
+        else if (gearMenu) ok.append(" · ingranaggio ic_gear del launcher nel menu a schede (scelta del progetto)");
         else ok.append(" · ingranaggio ic_gear del launcher (menu a schede non ancora disegnato)");
         return no.isEmpty() ? "✓ " + ok : "✗ " + String.join(" · ", no);
     }

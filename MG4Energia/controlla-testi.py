@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright © 2026 Ernesto Micco e gli autori dei contributi
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Controlla i testi di MG4 Energia. Uso: python3 controlla-testi.py  (dalla cartella MG4Energia)
 
 1. ogni chiave di i18n.py ha 8 traduzioni non vuote;

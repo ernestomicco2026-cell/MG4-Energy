@@ -309,7 +309,7 @@
     <string name="s_license" formatted="false">Licencja</string>
     <string name="s_license_sub" formatted="false">GNU GPL-3.0 lub nowsza · publiczny kod źródłowy</string>
     <string name="s_license_btn" formatted="false">Otwórz</string>
-    <string name="lic_copy">%1$s © 2026 Ernesto Micco i autorzy wkładów</string>
+    <string name="lic_copy">%1$s © 2026 ernestomicco2026-cell i autorzy wkładów</string>
     <string name="lic_free" formatted="false">To wolne oprogramowanie na licencji GNU GPL-3.0 lub nowszej: można je używać, badać, zmieniać i rozpowszechniać na tej samej licencji.</string>
     <string name="lic_warranty" formatted="false">Jest dostarczana bez żadnej gwarancji.</string>
     <string name="lic_source">Kod źródłowy: %1$s</string>

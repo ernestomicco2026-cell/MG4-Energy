@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -226,7 +226,7 @@ final class Verifiche {
 
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.4 · verifica.consumo: " + consumo() + " · verifica.tasti: " + tasti() + " · verifica.licenza: "
+        return "verifica 0.2.5 · verifica.consumo: " + consumo() + " · verifica.tasti: " + tasti() + " · verifica.licenza: "
                 + licenza(c) + " · verifica.icone: " + icone() + " · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }

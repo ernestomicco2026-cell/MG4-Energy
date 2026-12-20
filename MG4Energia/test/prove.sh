@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright © 2026 Ernesto Micco e gli autori dei contributi
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Prove di MG4 Energia che girano senza Android (Java semplice). Uso: cd MG4Energia && test/prove.sh
 # Si compilano solo le classi senza Android (ReteScelta; 0.2.2: Orari, Stato, Backend, ChargePackLogic; 0.2.3: Consumo;
 # 0.2.4: ConsumoGrezzo e Tasti) e le prove; in fondo la prova Python delle righe di licenza SPDX.

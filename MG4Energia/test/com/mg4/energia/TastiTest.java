@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 import java.util.Arrays;
@@ -41,7 +41,7 @@ public class TastiTest {
         check("vecchia X della curva (riquadro 72): non va", Tasti.piccolo(vecchia, 40).size() >= 3);
 
         String v = Tasti.verifica(ok, Arrays.asList(imp, curva), 40, 24, 24, true);
-        check("verifica tutta giusta: ✓", v.startsWith("✓ ") && v.contains("X piccole giuste 2") && v.contains("menu a schede"));
+        check("verifica tutta giusta: ✓", v.startsWith("✓ ") && v.contains("X piccole giuste 2") && v.contains("menu a schede") && !v.contains("Ernesto"));
         v = Tasti.verifica(ok, Collections.singletonList(vecchia), 40, 24, 24, true);
         check("verifica con la vecchia X: ✗ con il motivo", v.startsWith("✗ ") && v.contains("X piccola curva salvata"));
         v = Tasti.verifica(ok, Collections.<Tasti.Disegno>emptyList(), 40, 24, 30, true);

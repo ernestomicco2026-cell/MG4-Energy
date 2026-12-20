@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright © 2026 Ernesto Micco e gli autori dei contributi
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Compila MG4 Energia (app unica per SWI68, SWI69, SWI132 e SWI133) senza Gradle: aapt2 -> javac -> D8 -> firma (v1+v2).
 # Uso: ./build.sh            (versione da version.properties)
 set -euo pipefail

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 import java.util.Locale;
@@ -19,6 +19,73 @@ final class Consumo {
     static final int NESSUNO = 0, DA_LISTA = 1, ULTIMO = 2;
 
     private Consumo() {
+    }
+
+    // ---- 0.2.5: lista salvata con la virgola ------------------------------------------------------------------------
+    // Su SWI69/SWI132 la lista è salvata dall'app come testo («41.1;37.7;…»). Una versione precedente alla 0.2.0 l'ha
+    // scritta con la virgola della lingua dell'auto («41,1;37,7;…»): Float.parseFloat dava errore, il valore diventava 0
+    // (non valido) e il consumo medio restava «--». Ora si legge sia il punto sia la virgola, e la lista si riscrive una
+    // volta col punto (Locale.ROOT).
+
+    /** Un numero salvato: cifre con al massimo un separatore decimale, punto o virgola. */
+    private static final java.util.regex.Pattern NUMERO = java.util.regex.Pattern.compile("-?\\d{1,6}(?:[.,]\\d{1,6})?");
+
+    /** Valore di un pezzo della lista: punto o virgola come separatore decimale; NaN per testo sporco o vuoto. */
+    static float leggi(String t) {
+        if (t == null) return Float.NaN;
+        t = t.trim();
+        if (!NUMERO.matcher(t).matches()) return Float.NaN;   // niente «NaN», «1e3», «1.5f», «1.234,5», lettere
+        try {
+            return Float.parseFloat(t.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            return Float.NaN;
+        }
+    }
+
+    /** Lista salvata («v;v;v») in numeri: i pezzi illeggibili diventano 0, che non è valido (come prima). */
+    static float[] leggiLista(String h) {
+        if (h == null || h.isEmpty()) return null;
+        String[] p = h.split(";");
+        float[] out = new float[p.length];
+        for (int k = 0; k < p.length; k++) {
+            float v = leggi(p[k]);
+            out[k] = Float.isNaN(v) ? 0 : v;
+        }
+        return out;
+    }
+
+    /** Come si salva un valore della lista (punto, sempre: Locale.ROOT). */
+    static String scrivi(float v) {
+        return String.format(Locale.ROOT, "%.1f", v);
+    }
+
+    /** Esito della riscrittura: lista nuova e quanti pezzi con la virgola sono passati al punto. */
+    static final class Riscrittura {
+        final String lista;
+        final int cambiati;
+
+        Riscrittura(String lista, int cambiati) {
+            this.lista = lista;
+            this.cambiati = cambiati;
+        }
+    }
+
+    /**
+     * Riscrive col punto i pezzi scritti con la virgola, senza perdere niente: stesso numero di pezzi, stesso ordine,
+     * i pezzi già col punto e quelli illeggibili restano come sono.
+     */
+    static Riscrittura riscrivi(String h) {
+        if (h == null || h.isEmpty()) return new Riscrittura(h == null ? "" : h, 0);
+        String[] p = h.split(";", -1);
+        int n = 0;
+        for (int k = 0; k < p.length; k++) {
+            if (p[k].indexOf(',') < 0) continue;
+            float v = leggi(p[k]);
+            if (Float.isNaN(v)) continue;
+            p[k] = scrivi(v);
+            n++;
+        }
+        return new Riscrittura(n == 0 ? h : String.join(";", p), n);
     }
 
     static boolean buono(float v) {
@@ -117,7 +184,7 @@ final class Consumo {
             if (s == null || s.isEmpty()) return m;
             try {
                 String[] p = s.split(";");
-                float v = Float.parseFloat(p[0]);
+                float v = Consumo.leggi(p[0]);   // 0.2.5: punto o virgola (si scrive sempre col punto)
                 long t = Long.parseLong(p[1]);
                 if (buono(v)) {
                     m.ultimo = v;

@@ -309,7 +309,7 @@
     <string name="s_license" formatted="false">Lisans</string>
     <string name="s_license_sub" formatted="false">GNU GPL-3.0 veya sonrası · açık kaynak kodu</string>
     <string name="s_license_btn" formatted="false">Aç</string>
-    <string name="lic_copy">%1$s © 2026 Ernesto Micco ve katkıların yazarları</string>
+    <string name="lic_copy">%1$s © 2026 ernestomicco2026-cell ve katkıların yazarları</string>
     <string name="lic_free" formatted="false">GNU GPL-3.0 veya sonrası lisanslı özgür yazılımdır: aynı lisansla kullanılabilir, incelenebilir, değiştirilebilir ve yeniden dağıtılabilir.</string>
     <string name="lic_warranty" formatted="false">Hiçbir garanti olmadan sunulur.</string>
     <string name="lic_source">Kaynak kodu: %1$s</string>

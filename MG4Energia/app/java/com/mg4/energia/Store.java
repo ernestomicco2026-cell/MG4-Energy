@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright © 2026 Ernesto Micco e gli autori dei contributi
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.energia;
 
 import android.content.Context;
@@ -183,6 +183,15 @@ public final class Store {
 
     public static void setHistory(Context c, String v) {
         sp(c).edit().putString("consumi", v).apply();
+    }
+
+    /** 0.2.5: la lista dei consumi è già stata riscritta col punto (una volta per installazione). */
+    public static boolean listaRiscritta(Context c) {
+        return sp(c).getBoolean("consumiRiscritti025", false);
+    }
+
+    public static void setListaRiscritta(Context c) {
+        sp(c).edit().putBoolean("consumiRiscritti025", true).apply();
     }
 
     /** 0.2.3: ultimo consumo al km valido con la sua ora («valore;ms», vedi Consumo.Memoria). */
