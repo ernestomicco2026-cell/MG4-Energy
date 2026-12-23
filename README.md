@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.2.5.apk"><img alt="Scarica / Download 0.2.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.2.6.apk"><img alt="Scarica / Download 0.2.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -44,7 +44,7 @@
 > ⚠️ **Compatibilità / Compatibility:** **un unico APK** per **SWI68 SAIC 1.0+**, **SWI69 Color Radio**, **SWI132** e
 > **SWI133**: il software dell'auto si riconosce da solo · **one APK** for **SWI68 SAIC 1.0+**, **SWI69 Color Radio**,
 > **SWI132** and **SWI133**: the car software is detected by itself.
-> Versione **0.2.5, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.5, first test**:
+> Versione **0.2.6, prima prova**: studiata sui firmware originali, da provare in auto · version **0.2.6, first test**:
 > built from the original firmware, to be tested in the car.
 
 > [!CAUTION]
@@ -82,8 +82,14 @@
 <sub><b>V2L</b>: soglia minima 20–80 %, tempo e autonomia a fine scarica · <i><b>V2L</b>: minimum level 20–80 %, time and range at the end</i></sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="docs/19-collegamenti-token-valido-giorno.png" alt="Collegamenti" width="100%"><br>
+<sub><b>Collegamenti</b>: dati dal vivo verso ABRP, con il token dell'auto · <i><b>Connections</b>: live data to ABRP, with the car token</i></sub></td>
+<td width="50%" valign="top"><img src="docs/22-ricarica-sblocca-notte.png" alt="Sblocca connettore" width="100%"><br>
+<sub><b>Sblocca connettore</b>, solo con il cavo collegato e il connettore bloccato · <i><b>Unlock connector</b>, only with the cable plugged in and the connector locked</i></sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/9-impostazioni-controlli-giorno.png" alt="Impostazioni" width="100%"><br>
-<sub><b>Impostazioni</b> come nel launcher: Ricarica, App originale, Controlli, Aspetto e lingua, Sistema (con Esporta e Cancella statistiche) · <i><b>Settings</b> as in the launcher: Charging, Original app, Checks, Look and language, System (with Export and Delete statistics)</i></sub></td>
+<sub><b>Impostazioni</b> come nel launcher: Ricarica, App originale, Controlli, Collegamenti (ABRP), Aspetto e lingua, Sistema (statistiche, modalità officina) · <i><b>Settings</b> as in the launcher: Charging, Original app, Checks, Connections (ABRP), Look and language, System (statistics, workshop mode)</i></sub></td>
 <td width="50%" valign="top"><img src="docs/6-autodiagnosi-notte.png" alt="Autodiagnosi" width="100%"><br>
 <sub><b>Autodiagnosi</b> al primo avvio: cosa c'è, cosa manca, cosa si è sistemato da solo · <i><b>Self-check</b> on first start: what is there, what is missing, what was fixed by itself</i></sub></td>
 </tr>
@@ -115,13 +121,17 @@ i software: riconosce da sola il modello e usa la stessa fonte dei dati dell'app
 - **Ricarica**: percentuale, stato della ricarica, potenza in kW, ora di fine prevista e tempo che manca, autonomia.
   Sopra c'è l'animazione di ricarica del launcher (aggancio, carica, finita, sgancio), con il colore e i cerchi della
   tua auto: gli stessi scelti nel launcher MG4 (dalla versione che li comunica), altrimenti si scelgono nelle impostazioni.
-- **Limite di ricarica** dal 40 al 100 %, **corrente AC** (6, 8, 16 A o massima), **avvio e stop** della ricarica.
+- **Limite di ricarica** dal 40 al 100 %, **corrente AC** (6, 8, 16 A o massima), **avvio e stop** della ricarica,
+  **sblocco del connettore** (solo con il cavo collegato e il connettore bloccato).
 - **Programma**: ricarica programmata con inizio e fine, «continua fino al limite dopo la fine» e
   **riscaldamento intelligente della batteria**, con la temperatura esterna.
 - **Consumi**: consumo medio, totale, clima e accessori, energia e km recuperati, dall'accensione o dall'ultima carica,
   con il grafico dell'andamento.
 - **Curva DC** in tempo reale durante la ricarica rapida, e **Statistiche**: kWh caricati in AC e DC per giorno e
-  settimana, elenco delle ultime ricariche (registrate da sole, solo nell'app), esporta in CSV o cancella.
+  settimana, elenco delle ultime ricariche (registrate da sole, solo nell'app), esporta in CSV o cancella. Se
+  l'infotainment resta spento durante una ricarica, i kWh mancanti si stimano dalla percentuale («con stima»).
+- **ABRP**: dati dal vivo verso A Better Routeplanner, con il token dell'auto (vedi sotto).
+- **Modalità officina** per il tagliando: per 1, 3 o 7 giorni resta l'app originale.
 - **V2L** (solo se l'auto ce l'ha): stato, soglia minima dal 20 all'80 %, tempo e autonomia a fine scarica, avvio e
   stop.
 - **Tema** giorno/notte come il launcher, oppure Chiaro o Scuro. **8 lingue**: italiano, inglese, spagnolo, tedesco,
@@ -178,7 +188,7 @@ originale. Se no resta l'originale e l'autodiagnosi si ripete da sola, al massim
 ### Installazione
 
 ```bash
-adb install -r -f MG4Energia-0.2.5.apk
+adb install -r -f MG4Energia-0.2.6.apk
 ```
 
 L'APK è firmato con la chiave di piattaforma, come le altre app MG4. Alla prima apertura MG4 Energia attiva da sola il
@@ -193,11 +203,26 @@ dimensione, impronta SHA-256 e firma, poi lo installa.
 
 ### Tornare all'app originale
 
-Spegni l'interruttore «Usa MG4 Energia al posto dell'originale», oppure disinstalla:
+Spegni l'interruttore «Usa MG4 Energia al posto dell'originale». Per il tagliando c'è **Impostazioni → Sistema →
+Modalità officina** (1, 3 o 7 giorni): resta l'app originale e l'app torna da sola alla scadenza. Oppure disinstalla
+(Impostazioni → Sistema → Disinstalla, o da MG4 Store):
 
 ```bash
 adb uninstall com.mg4.energia
 ```
+
+### ABRP (A Better Routeplanner)
+
+Impostazioni → **Collegamenti** → «ABRP – dati dal vivo». In ABRP apri le impostazioni dell'auto → Dati dal vivo →
+Collega → **Generico**, copia il token e incollalo in MG4 Energia, poi accendi «Invia i dati ad ABRP».
+
+- Si inviano solo i dati che l'auto dà davvero: percentuale, potenza, tensione e corrente della batteria, velocità,
+  ricarica in corso (AC o DC), auto parcheggiata e, dove si legge, la temperatura esterna. La posizione solo se
+  «Invia anche la posizione» è acceso (di serie sì).
+- Ogni 10 secondi in marcia, ogni minuto da ferma o in ricarica, niente ad auto spenta. Consumo dati: circa 0,4 MB
+  l'ora in marcia. Senza rete si tiene solo l'ultimo pacchetto e si riprova dopo 1, 2, 5 minuti, poi ogni 5.
+- Il token, la posizione, la velocità e gli orari non finiscono mai nei log. Se ABRP rifiuta il token l'invio si ferma
+  finché non ne inserisci uno nuovo. In modalità officina l'invio è in pausa.
 
 ### Segnalare un problema
 
@@ -215,6 +240,14 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.2.6
+- ABRP: dati dal vivo verso A Better Routeplanner (Impostazioni → Collegamenti), con il token dell'auto; posizione facoltativa.
+- Ricariche: quando l'infotainment resta spento durante la ricarica, i kWh mancanti si stimano dalla percentuale e la ricarica è «con stima» invece di «parziale». Le letture senza dati non chiudono più la ricarica a metà; il servizio dell'auto si ricollega da solo.
+- Consumi: sulla SWI132 si leggono i valori giusti (come l'app originale); i valori che l'auto non dà mostrano «--» con «non disponibile su questa auto».
+- Ricarica: tasto «Sblocca connettore», solo con il cavo collegato e il connettore bloccato.
+- Sistema: modalità officina (1, 3 o 7 giorni); «Disinstalla» funziona anche sulla SWI133 e, se non riesce, indica MG4 Store.
+- Dopo un aggiornamento, una finestra con le novità della versione.
 
 #### 0.2.5
 - Consumi: su SWI69 e SWI132 il consumo medio torna visibile anche quando la lista era stata salvata da una versione vecchia con la virgola.
@@ -288,13 +321,17 @@ every software: it detects the model by itself and uses the same data source as 
 - **Charging**: battery level, charging status, power in kW, expected end time and time left, range. On top there is
   the launcher's charging animation (plug in, charging, done, unplug) with your car's colour and wheels: the same ones
   chosen in the MG4 launcher (from the version that shares them), otherwise they are chosen in the settings.
-- **Charge limit** from 40 to 100 %, **AC current** (6, 8, 16 A or maximum), charging **start and stop**.
+- **Charge limit** from 40 to 100 %, **AC current** (6, 8, 16 A or maximum), charging **start and stop**,
+  **connector unlock** (only with the cable plugged in and the connector locked).
 - **Schedule**: scheduled charging with start and end, «continue to the limit after the end» and **smart battery
   heating**, with the outside temperature.
 - **Consumption**: average, total, climate and accessories, recovered energy and km, since start or since the last
   charge, with the trend chart.
 - Real-time **DC curve** during fast charging, and **Statistics**: AC and DC kWh per day and week, list of recent
-  charges (recorded automatically, only in the app), export as CSV or delete.
+  charges (recorded automatically, only in the app), export as CSV or delete. If the infotainment stays off during a
+  charge, the missing kWh are estimated from the percentage («estimated»).
+- **ABRP**: live data to A Better Routeplanner, with the car token (see below).
+- **Workshop mode** for servicing: for 1, 3 or 7 days the original app stays.
 - **V2L** (only if the car has it): status, minimum level from 20 to 80 %, time and range at the end of discharge,
   start and stop.
 - Day/night **theme** like the launcher, or Light or Dark. **8 languages**: Italian, English, Spanish, German,
@@ -351,7 +388,7 @@ original stays and the self-check repeats by itself, at most every 6 hours.
 ### Installation
 
 ```bash
-adb install -r -f MG4Energia-0.2.5.apk
+adb install -r -f MG4Energia-0.2.6.apk
 ```
 
 The APK is signed with the platform key, like the other MG4 apps. When first opened, MG4 Energy enables its own
@@ -367,11 +404,27 @@ SHA-256 fingerprint and signature, then installs it.
 
 ### Back to the original app
 
-Turn off «Use MG4 Energy instead of the original», or uninstall:
+Turn off «Use MG4 Energy instead of the original». For servicing there is **Settings → System → Workshop mode** (1, 3
+or 7 days): the original app stays and the app comes back by itself when it ends. Or uninstall (Settings → System →
+Uninstall, or from MG4 Store):
 
 ```bash
 adb uninstall com.mg4.energia
 ```
+
+### ABRP (A Better Routeplanner)
+
+Settings → **Connections** → «ABRP – live data». In ABRP open the car settings → Live data → Link → **Generic**, copy
+the token and paste it into MG4 Energy, then turn on «Send data to ABRP».
+
+- Only data the car really gives is sent: state of charge, battery power, voltage and current, speed, charging (AC or
+  DC), parked and, where readable, the outside temperature. The position only if «Also send the position» is on (on
+  by default).
+- Every 10 seconds while driving, every minute when parked or charging, nothing with the car off. Data use: about
+  0.4 MB per hour while driving. Without network only the last packet is kept and it retries after 1, 2, 5 minutes,
+  then every 5.
+- The token, the position, the speed and times never end up in the logs. If ABRP rejects the token, sending stops
+  until you enter a new one. In workshop mode sending is paused.
 
 ### Reporting a problem
 
@@ -389,6 +442,14 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.2.6
+- ABRP: live data to A Better Routeplanner (Settings → Connections), with the car token; position optional.
+- Charges: when the infotainment stays off during charging, the missing kWh are estimated from the percentage and the charge is «estimated» instead of «partial». Readings without data no longer end a charge halfway; the car service reconnects by itself.
+- Consumption: on the SWI132 the right values are read (like the original app); values the car does not give show «--» with «not available on this car».
+- Charging: «Unlock connector» button, only with the cable plugged in and the connector locked.
+- System: workshop mode (1, 3 or 7 days); «Uninstall» also works on the SWI133 and, if it fails, points to MG4 Store.
+- After an update, a window with what's new in the version.
 
 #### 0.2.5
 - Consumption: on SWI69 and SWI132 the average consumption shows again when the list had been saved by an old version with a decimal comma.

@@ -54,6 +54,7 @@ public final class EnergiaActivity extends Activity implements Auto.Listener, En
             getContentResolver().registerContentObserver(Settings.Global.getUriFor(Store.LAUNCHER_WHEEL_KEY), false, colorObserver);
         } catch (Throwable ignored) {
         }
+        OfficinaStato.osserva(getApplicationContext());   // 0.2.6 (anche se il servizio di accessibilità è spento)
         handle(getIntent());
         Ritorno.onOpen(this, getIntent(), fromOriginal);   // 0.1.7: alla chiusura si torna lì
         if (!Autodiagnosi.firstRun(this)) Guardiano.ensureEnabled(this);

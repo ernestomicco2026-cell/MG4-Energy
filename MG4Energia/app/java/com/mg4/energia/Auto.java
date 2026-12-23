@@ -132,13 +132,34 @@ final class Auto {
                 Stato s = readNow();
                 Listener l = listener;
                 if (l != null) main.post(() -> l.onState(s));
+                extra(s);
             } catch (Throwable e) {
                 Store.event(ctx, "lettura: errore " + e);
             }
-            // 0.1.8: con la schermata chiusa si legge più spesso solo mentre si carica (registro delle ricariche)
-            work.postDelayed(this, listener != null ? 2000 : Ricariche.pollMs(last));
+            // 0.1.8: con la schermata chiusa si legge più spesso solo mentre si carica (registro delle ricariche);
+            // 0.2.6: e ogni 10 s in marcia se l'invio ad ABRP è acceso
+            work.postDelayed(this, listener != null ? 2000 : Math.min(Ricariche.pollMs(last), AbrpInvio.get(ctx).pollMs(last)));
         }
     };
+
+    /** 0.2.6: dopo ogni lettura periodica: scadenze dell'officina e invio ad ABRP (mai durante i comandi). */
+    private void extra(Stato s) {
+        try {
+            OfficinaStato.controlla(ctx);
+        } catch (Throwable e) {
+            Store.event(ctx, "officina: errore " + e.getClass().getSimpleName());
+        }
+        try {
+            AbrpInvio.get(ctx).onState(s);
+        } catch (Throwable e) {
+            Store.event(ctx, "abrp: errore " + e.getClass().getSimpleName());
+        }
+        try {
+            Sblocco.studio(ctx, s);
+        } catch (Throwable e) {
+            Store.event(ctx, "studio.sblocco: errore " + e.getClass().getSimpleName());
+        }
+    }
 
     /** Legge subito (dal thread di lavoro). */
     Stato readNow() {

@@ -338,4 +338,60 @@
     <string name="u_updated" formatted="false">Mise à jour faite</string>
     <string name="u_install_failed">Installation échouée : %1$s</string>
     <string name="u_bad_sign" formatted="false">signature différente : non installé</string>
+    <string name="t_estimated" formatted="false">estimée</string>
+    <string name="r_unlock" formatted="false">Déverrouiller le connecteur</string>
+    <string name="c_err_not_locked" formatted="false">Le connecteur n\'est pas verrouillé</string>
+    <string name="c_not_here" formatted="false">non disponible sur cette voiture</string>
+    <string name="g_ok" formatted="false">OK</string>
+    <string name="s_uninstall_fail" formatted="false">Échec de la désinstallation</string>
+    <string name="s_uninstall_fail_sub" formatted="false">L\'appli d\'origine fonctionne déjà de nouveau. Pour retirer MG4 Énergie, ouvrez MG4 Store et choisissez «Désinstaller».</string>
+    <string name="sec_links" formatted="false">Connexions</string>
+    <string name="sec_links_sub" formatted="false">ABRP, données en direct</string>
+    <string name="ab_group" formatted="false">ABRP – données en direct</string>
+    <string name="ab_send" formatted="false">Envoyer les données à ABRP</string>
+    <string name="ab_st_off" formatted="false">Désactivé</string>
+    <string name="ab_st_no_token" formatted="false">Le jeton de la voiture manque</string>
+    <string name="ab_st_waiting" formatted="false">Activé : envoie dès que la voiture est allumée ou en charge</string>
+    <string name="ab_st_ok">Dernier envoi réussi à %1$s</string>
+    <string name="ab_st_error">Dernier envoi échoué à %1$s : %2$s</string>
+    <string name="ab_st_rejected" formatted="false">Jeton refusé par ABRP : saisissez-en un nouveau</string>
+    <string name="ab_st_workshop" formatted="false">En pause : mode atelier</string>
+    <string name="ab_token" formatted="false">Jeton de la voiture</string>
+    <string name="ab_token_none" formatted="false">Aucun jeton</string>
+    <string name="ab_token_wrong" formatted="false">Jeton enregistré invalide : saisissez-le à nouveau</string>
+    <string name="ab_token_add" formatted="false">Saisir</string>
+    <string name="ab_token_change" formatted="false">Modifier</string>
+    <string name="ab_token_clear" formatted="false">Supprimer le jeton</string>
+    <string name="ab_token_title" formatted="false">Jeton de la voiture pour ABRP</string>
+    <string name="ab_token_help" formatted="false">Dans ABRP : réglages de la voiture → Données en direct → Lier → Générique. Copiez le jeton et collez-le ici (appui long sur le champ).</string>
+    <string name="ab_token_bad">Le jeton a 36 caractères avec tirets (8-4-4-4-12) : vous en avez saisi %1$d</string>
+    <string name="ab_cancel" formatted="false">Annuler</string>
+    <string name="ab_save" formatted="false">Enregistrer</string>
+    <string name="ab_clear_q" formatted="false">Supprimer le jeton ?</string>
+    <string name="ab_clear_sub" formatted="false">L\'envoi à ABRP s\'arrête. Pour le réactiver, il faudra de nouveau le jeton.</string>
+    <string name="ab_pos" formatted="false">Envoyer aussi la position</string>
+    <string name="ab_pos_sub" formatted="false">Du GPS de la voiture, seulement à ABRP et jamais dans les journaux</string>
+    <string name="ab_test" formatted="false">Tester l\'envoi</string>
+    <string name="ab_test_sub" formatted="false">Envoie tout de suite les données actuelles, même voiture à l\'arrêt</string>
+    <string name="ab_test_running" formatted="false">Envoi…</string>
+    <string name="ab_test_btn" formatted="false">Tester</string>
+    <string name="ab_e_ok" formatted="false">Réussi : ABRP a reçu les données</string>
+    <string name="ab_e_token" formatted="false">Jeton invalide</string>
+    <string name="ab_e_net" formatted="false">Pas de réseau</string>
+    <string name="ab_e_key" formatted="false">ABRP n\'accepte pas cette version de l\'appli</string>
+    <string name="ab_e_server" formatted="false">Erreur du serveur ABRP, nouvel essai plus tard</string>
+    <string name="ab_data">Données : environ %1$s Mo par heure en roulant, bien moins à l\'arrêt</string>
+    <string name="ab_help" formatted="false">Toutes les 10 secondes en roulant, chaque minute à l\'arrêt ou en charge, rien voiture éteinte. Les données vont seulement à A Better Routeplanner ; le jeton reste dans la voiture.</string>
+    <string name="o_title" formatted="false">Mode atelier</string>
+    <string name="o_sub" formatted="false">Pour l\'entretien : l\'appli d\'origine reste, mises à jour et ABRP en pause</string>
+    <string name="o_until">Actif jusqu\'à %1$s, puis s\'arrête tout seul</string>
+    <string name="o_until_store">Activé par MG4 Store jusqu\'à %1$s (à terminer depuis le Store)</string>
+    <string name="o_end" formatted="false">Terminer</string>
+    <string name="o_days">%1$d j</string>
+    <string name="nv_title">Nouveautés de la version %1$s</string>
+    <string name="nv_026_1" formatted="false">ABRP : données en direct de charge et de trajet (Réglages → Connexions)</string>
+    <string name="nv_026_2" formatted="false">Recharges voiture éteinte : les kWh manquants sont estimés, plus de «partielle» pour un trou</string>
+    <string name="nv_026_3" formatted="false">Consommations corrigées sur la SWI132 ; les valeurs que la voiture ne donne pas affichent «--»</string>
+    <string name="nv_026_4" formatted="false">Bouton «Déverrouiller le connecteur» sur l\'écran Recharge, câble branché</string>
+    <string name="nv_026_5" formatted="false">Mode atelier dans Système ; «Désinstaller» fonctionne aussi sur la SWI133</string>
 </resources>

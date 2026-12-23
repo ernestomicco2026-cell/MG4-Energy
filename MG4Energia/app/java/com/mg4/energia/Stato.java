@@ -50,6 +50,9 @@ final class Stato {
     float accStart = Float.NaN, accCharge = Float.NaN;
     float regenStart = Float.NaN, regenCharge = Float.NaN;
     float regenKmStart = Float.NaN, regenKmCharge = Float.NaN;
+    // 0.2.6: serie di ID dei consumi usata sul CarService (1, 2; 0 = servizio SAIC) e valori dell'altra serie (verifica)
+    int consumiSerie;
+    String consumiAltra;
     float perKm = Float.NaN;          // kWh/100 km (valido in questo istante)
     // 0.2.3 (issue #2): il valore è valido solo per un attimo; si tengono separati grezzo, validità e valore mostrato
     float perKmRaw = Float.NaN;       // valore letto, anche se non valido

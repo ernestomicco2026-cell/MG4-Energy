@@ -130,6 +130,10 @@ final class Updater {
     /** Sul thread di sfondo. */
     private void autoCheck() {
         autoAt = System.currentTimeMillis();
+        if (OfficinaStato.attiva(ctx)) {   // 0.2.6: in officina niente aggiornamenti automatici (a mano sì)
+            autoState = "sospeso: modalità officina fino a " + Officina.ora(OfficinaStato.fine(ctx));
+            return;
+        }
         String when = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.US).format(new java.util.Date(autoAt));
         try {
             Release r = latest();

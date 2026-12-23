@@ -44,7 +44,8 @@ final class EnergiaView extends FrameLayout {
             Z_ANIM = 16, Z_COLOR = 17, Z_LANG = 18, Z_ORIGINAL = 19, Z_CHECK = 20, Z_LOG = 21, Z_UPDATE = 22,
             Z_DLG_OK = 30, Z_DLG_CANCEL = 31, Z_T_UP_H = 32, Z_T_DN_H = 33, Z_T_UP_M = 34, Z_T_DN_M = 35, Z_BLOCK = 36,
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
-            Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48,
+            Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48, Z_UNLOCK = 90, Z_ABRP_ON = 91, Z_ABRP_TOKEN = 92, Z_ABRP_CLEAR = 93,
+            Z_ABRP_POS = 94, Z_ABRP_TEST = 95, Z_OFF_DAYS = 96, Z_OFF_END = 97, Z_NOVITA_OK = 98, Z_NOV_TEXT = 99,
             Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55, Z_WHEEL = 56,
             Z_LICENSE = 57, Z_LIC_CLOSE = 58, Z_LIC_TEXT = 59;
 
@@ -269,7 +270,7 @@ final class EnergiaView extends FrameLayout {
 
     /** Condizioni per la prova automatica (oltre all'auto: niente dialoghi aperti e niente in corso). */
     private boolean autoTestReady() {
-        return Store.autoTest(ctx) && Guardiano.verified(ctx) && !Autodiagnosi.busy() && !Comandi.busy()
+        return Store.autoTest(ctx) && !OfficinaStato.attiva(ctx) && Guardiano.verified(ctx) && !Autodiagnosi.busy() && !Comandi.busy()
                 && dlgTitle == null && timeEdit == 0 && blocked() == 0 && !st.plugged() && !st.discharging()
                 && Autodiagnosi.installKey(ctx).equals(Store.diagDone(ctx))
                 && !Autodiagnosi.installKey(ctx).equals(Store.autoTestDone(ctx));
@@ -543,8 +544,15 @@ final class EnergiaView extends FrameLayout {
         }
         boolean stop = st.charging() || st.ctrl == 1;
         boolean btn = can && prof(Cmd.CHARGE) == 0 && (stop || st.plugged() && !st.discharging());
-        ui.button(L.s(stop ? R.string.r_stop : R.string.r_start), 1206, 624, 660, 56, true, btn);
-        zones.add(new Zone(1206, 624, 1866, 680, Z_CHARGE, stop ? 2 : 1));
+        // 0.2.6: «Sblocca connettore» solo con il cavo collegato e il blocco letto «bloccato»; divide la riga con Avvia/Ferma
+        boolean unlock = Sblocco.visibile(st);
+        float bw = unlock ? 320 : 660;
+        ui.button(L.s(stop ? R.string.r_stop : R.string.r_start), 1206, 624, bw, 56, true, btn);
+        zones.add(new Zone(1206, 624, 1206 + bw, 680, Z_CHARGE, stop ? 2 : 1));
+        if (unlock) {
+            ui.button(L.s(R.string.r_unlock), 1546, 624, 320, 56, false, can);
+            zones.add(new Zone(1546, 624, 1866, 680, Z_UNLOCK, block));
+        }
     }
 
     // ---- 0.1.8: curva della ricarica DC ------------------------------------------------------------------------------
@@ -706,9 +714,10 @@ final class EnergiaView extends FrameLayout {
                 java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(st.perKmLastAt)))
                 : st.perKmFrom == Consumo.NESSUNO ? L.s(R.string.c_avg_need) : null;
         if (note != null) ui.textFit(note, 284, 272, 20, 360, ui.sub, Ui.REG);
-        stat(680, L.s(R.string.c_total), num(tot), "kWh");
-        stat(1060, L.s(R.string.c_acc), num(acc), "kWh");
-        stat(1440, L.s(R.string.c_regen), num(regen), "kWh" + (Float.isNaN(regenKm) || regenKm <= 0 ? "" : " · +" + Math.round(regenKm) + " " + unit()));
+        // 0.2.6: un valore che su quest'auto non si legge mostra «--» e «non disponibile su questa auto», mai 0
+        statOr(680, L.s(R.string.c_total), tot, "kWh");
+        statOr(1060, L.s(R.string.c_acc), acc, "kWh");
+        statOr(1440, L.s(R.string.c_regen), regen, "kWh" + (Float.isNaN(regenKm) || regenKm <= 0 ? "" : " · +" + Math.round(regenKm) + " " + unit()));
 
         ui.panel(CL, 324, CR, CB);
         ui.text(L.s(R.string.c_trend), 284, 372, 30, ui.text, Ui.BOLD);
@@ -747,6 +756,15 @@ final class EnergiaView extends FrameLayout {
         }
         ui.text(L.s(R.string.c_old), gl - 40, 684, 20, ui.sub, Ui.REG);
         ui.textR(L.s(R.string.c_new), gr + 14, 684, 20, ui.sub, Ui.REG);
+    }
+
+    private void statOr(float l, String label, float v, String unit) {
+        if (Float.isNaN(v)) {
+            stat(l, label, "--", "");
+            ui.textFit(L.s(R.string.c_not_here), l, 272, 20, 360, ui.sub, Ui.REG);
+        } else {
+            stat(l, label, num(v), unit);
+        }
     }
 
     private void stat(float l, String label, String value, String unit) {
@@ -838,6 +856,7 @@ final class EnergiaView extends FrameLayout {
             ui.text(Ricariche.pct(x.socFrom).replace(" %", "") + " → " + Ricariche.pct(x.socTo), 960, base, 22, ui.text, Ui.REG);
             ui.text(L.f(R.string.t_max_kw, String.format(L.locale(), "%.1f", x.maxKw)), 1180, base, 22, ui.sub, Ui.REG);
             if (x.partial) ui.text(L.s(R.string.t_partial), 1420, base, 22, ui.warm, Ui.REG);
+            else if (x.estimated) ui.text(L.s(R.string.t_estimated), 1420, base, 22, ui.sub, Ui.REG);   // 0.2.6
             if (x.dc && x.points >= 2) {
                 ui.chip(L.s(R.string.t_curve_btn), 1700, y + 6, 156, 48, false, true);
                 zones.add(new Zone(1700, y, 1856, y + 60, Z_ST_CURVE, i));
@@ -905,7 +924,8 @@ final class EnergiaView extends FrameLayout {
         java.text.SimpleDateFormat when = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", L.locale());
         ui.text(L.s(R.string.r_dc_curve), 196, 124, 30, ui.text, Ui.BOLD);
         ui.text(when.format(new java.util.Date(x.start)) + " · " + Ricariche.pct(x.socFrom).replace(" %", "") + " → "
-                + Ricariche.pct(x.socTo) + (x.partial ? " · " + L.s(R.string.t_partial) : ""), 196, 164, 22, ui.sub, Ui.REG);
+                + Ricariche.pct(x.socTo) + (x.partial ? " · " + L.s(R.string.t_partial) : x.estimated ? " · " + L.s(R.string.t_estimated) : ""),
+                196, 164, 22, ui.sub, Ui.REG);
         zones.add(new Zone(140, 60, 1780, 660, Z_BLOCK, 0));
         smallClose("curva salvata", 1780, 60, Z_CURVE_CLOSE);   // 0.2.4: X piccola tonda, regola X e ingranaggio
         String empty = L.s(curveLoading ? R.string.t_loading : R.string.t_curve_missing);
@@ -1042,30 +1062,41 @@ final class EnergiaView extends FrameLayout {
     // riquadri, interruttori a destra, scelte come bottoni affiancati, X per chiudere. "Aspetto e lingua" e "Sistema"
     // come in tutte le app MG4; Disinstalla in fondo a Sistema.
 
-    private static final int SEC_CHARGE = 0, SEC_ORIG = 1, SEC_CHECKS = 2, SEC_LOOK = 3, SEC_SYSTEM = 4;
-    private static final String[] SEC_ICONS = {"bolt", "swap", "check", "palette", "gear"};
+    // 0.2.6: «Collegamenti» (ABRP) prima di «Aspetto e lingua». I numeri restano quelli di prima (5 = Collegamenti), cambia
+    // solo l'ordine in cui si vedono; senza la chiave ABRP nell'APK la sezione non c'è. Voci alte 74 a passo 80 (6 voci).
+    private static final int SEC_CHARGE = 0, SEC_ORIG = 1, SEC_CHECKS = 2, SEC_LOOK = 3, SEC_SYSTEM = 4, SEC_LINKS = 5;
+    private static final String[] SEC_ICONS = {"bolt", "swap", "check", "palette", "gear", "link"};
     private static final int[] SEC_NAMES = {R.string.sec_charge, R.string.sec_orig, R.string.sec_checks, R.string.sec_look,
-            R.string.sec_system};
+            R.string.sec_system, R.string.sec_links};
     private static final int[] SEC_SUBS = {R.string.sec_charge_sub, R.string.sec_orig_sub, R.string.sec_checks_sub,
-            R.string.sec_look_sub, R.string.sec_system_sub};
+            R.string.sec_look_sub, R.string.sec_system_sub, R.string.sec_links_sub};
+    private static final int[] SEC_ORDER = {SEC_CHARGE, SEC_ORIG, SEC_CHECKS, SEC_LINKS, SEC_LOOK, SEC_SYSTEM};
+    private static final float SEC_STEP = 80, SEC_H = 74;
+
+    private static boolean secShown(int sec) {
+        return sec != SEC_LINKS || AbrpInvio.chiave();
+    }
     private static final float RL = 505, RR = 1856;   // colonna di destra
 
     private void settings() {
         ui.panel(20, 20, 1900, 700);
         ui.rect(460, 20, 462, 700, 0, ui.track);
         ui.text(L.s(R.string.set_title), 56, 86, 34, ui.text, Ui.REG);
-        for (int i = 0; i < SEC_NAMES.length; i++) {
-            float top = 116 + i * 96;
+        if (!secShown(setSec)) setSec = SEC_CHARGE;
+        int row = 0;
+        for (int i : SEC_ORDER) {
+            if (!secShown(i)) continue;
+            float top = 116 + row++ * SEC_STEP;
             boolean on = i == setSec;
             if (on) {
-                ui.rect(44, top, 436, top + 86, 20, ui.chip);
-                ui.rect(40, top + 22, 44, top + 64, 2, ui.text);
+                ui.rect(44, top, 436, top + SEC_H, 20, ui.chip);
+                ui.rect(40, top + 17, 44, top + SEC_H - 17, 2, ui.text);
             }
-            ui.rect(64, top + 17, 116, top + 69, 14, on ? ui.text : ui.chip);
-            ui.icon(SEC_ICONS[i], 90, top + 43, 30, on ? ui.panel : ui.text);
-            ui.textFit(L.s(SEC_NAMES[i]), 134, top + 40, 26, 290, ui.text, Ui.REG);
-            ui.textFit(L.s(SEC_SUBS[i]), 134, top + 68, 18, 290, ui.sub, Ui.REG);
-            zones.add(new Zone(44, top, 436, top + 86, Z_SEC, i));
+            ui.rect(64, top + 11, 116, top + 63, 14, on ? ui.text : ui.chip);
+            ui.icon(SEC_ICONS[i], 90, top + 37, 30, on ? ui.panel : ui.text);
+            ui.textFit(L.s(SEC_NAMES[i]), 134, top + 34, 26, 290, ui.text, Ui.REG);
+            ui.textFit(L.s(SEC_SUBS[i]), 134, top + 60, 18, 290, ui.sub, Ui.REG);
+            zones.add(new Zone(44, top, 436, top + SEC_H, Z_SEC, i));
         }
         // versione in fondo al menu
         ui.rect(44, 606, 436, 676, 20, ui.chip);
@@ -1083,6 +1114,7 @@ final class EnergiaView extends FrameLayout {
             case SEC_ORIG: secOriginal(); break;
             case SEC_CHECKS: secChecks(); break;
             case SEC_LOOK: secLook(); break;
+            case SEC_LINKS: secLinks(); break;
             default: secSystem(); break;
         }
     }
@@ -1236,9 +1268,10 @@ final class EnergiaView extends FrameLayout {
     private void secSystem() {
         Updater u = Updater.get(ctx);
         // 0.1.8: aggiornamenti e log in un riquadro solo; 0.2.0: righe da 84 per la voce della rete dati; 0.2.4: righe da
-        // 70 per la voce Licenza sopra Disinstalla (tutto resta dentro lo schermo, senza scorrere)
-        final float h = 70;
-        float top = group(122, R.string.g_upd_log, 3, h);
+        // 70 per la voce Licenza sopra Disinstalla; 0.2.6: righe da 66, statistiche nel primo riquadro e modalità officina
+        // sopra Licenza e Disinstalla (tutto resta dentro lo schermo, senza scorrere)
+        final float h = 66;
+        float top = group(122, R.string.g_upd_log, 4, h);
         line2(top, h, L.f(R.string.s_version, BuildInfo.version(ctx)), updateState(), 1000);
         boolean newer = updRelease != null && updRelease.newer || u.last() != null && u.last().newer;
         rowButton(top, h, L.s(newer ? R.string.s_install_btn : R.string.s_check_btn), Z_UPDATE, 0, !u.busy(), false);
@@ -1247,7 +1280,7 @@ final class EnergiaView extends FrameLayout {
         line2(t2, h, L.s(R.string.s_log_row), L.f(R.string.s_model, Model.label(Model.get(ctx)))
                 + (Model.software().isEmpty() ? "" : " · " + Model.software()), 1000);
         rowButton(t2, h, L.s(R.string.s_send_short), Z_LOG, 0, true, false);
-        float ts = group(t2 + h + 14, R.string.g_stats, 1, h);
+        float ts = top + 3 * h;
         List<Ricariche.Sessione> l = Ricariche.list(ctx);
         line2(ts, h, L.f(R.string.s_stats_row, l == null ? 0 : l.size()), L.s(R.string.s_stats_sub), 820);
         float wc = Math.max(170, ui.width(L.s(R.string.s_clear_btn), 24, Ui.REG) + 56);
@@ -1260,13 +1293,113 @@ final class EnergiaView extends FrameLayout {
             zones.add(new Zone(RR - 28 - wc, ts, RR, ts + h, Z_ST_CLEAR, 0));
             zones.add(new Zone(RR - 28 - wc - 16 - we, ts, RR - 28 - wc - 8, ts + h, Z_ST_EXPORT, 0));
         }
-        // 0.2.4: Licenza sopra Disinstalla; Disinstalla in fondo, rosso della palette (0.2.0)
-        float t3 = group(ts + h + 14, R.string.g_app_end, 2, h);
-        line2(t3, h, L.s(R.string.s_license), L.s(R.string.s_license_sub), 1000);
-        rowButton(t3, h, L.s(R.string.s_license_btn), Z_LICENSE, 1, true, false);
+        // 0.2.6: modalità officina; 0.2.4: Licenza sopra Disinstalla; Disinstalla in fondo, rosso della palette (0.2.0)
+        float t3 = group(ts + h + 14, R.string.g_app_end, 3, h);
+        officinaRow(t3, h);
+        line2(t3 + h, h, L.s(R.string.s_license), L.s(R.string.s_license_sub), 1000);
+        rowButton(t3 + h, h, L.s(R.string.s_license_btn), Z_LICENSE, 1, true, false);
         licenseRowShown = true;
-        line2(t3 + h, h, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
-        rowButton(t3 + h, h, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
+        line2(t3 + 2 * h, h, L.s(R.string.s_uninstall), L.s(R.string.s_uninstall_sub), 1000);
+        rowButton(t3 + 2 * h, h, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
+    }
+
+    /**
+     * 0.2.6: «Modalità officina» (1, 3 o 7 giorni, «Termina»). L'app originale resta (mai disattivata), aggiornamenti
+     * automatici, prova automatica, novità e ABRP in pausa; finisce da sola. Se l'ha accesa MG4 Store (chiave comune) qui
+     * si vede, ma si termina dallo Store: Energia non scrive mai la chiave comune.
+     */
+    private void officinaRow(float top, float h) {
+        long fine = OfficinaStato.fine(ctx);
+        boolean on = OfficinaStato.attiva(ctx);
+        long propria = Store.officinaFino(ctx);
+        boolean mia = propria > System.currentTimeMillis();
+        String sub = !on ? L.s(R.string.o_sub)
+                : L.f(mia ? R.string.o_until : R.string.o_until_store, java.text.DateFormat.getDateTimeInstance(
+                java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(fine)));
+        line2(top, h, L.s(R.string.o_title), sub, on ? 1000 : 820);
+        if (on) {
+            if (mia) rowButton(top, h, L.s(R.string.o_end), Z_OFF_END, 0, true, false);
+            return;
+        }
+        int[] g = Officina.GIORNI;
+        float w = 120, gap = 12;
+        for (int i = 0; i < g.length; i++) {
+            float x = RR - 28 - (g.length - i) * w - (g.length - 1 - i) * gap;
+            ui.choice(L.f(R.string.o_days, g[i]), x, top + (h - 60) / 2, w, 60, false, true, false);
+            zones.add(new Zone(x, top, x + w, top + h, Z_OFF_DAYS, g[i]));
+        }
+    }
+
+    // ---- 0.2.6: COLLEGAMENTI (ABRP) ----------------------------------------------------------------------------------
+
+    /** Esito dell'ultima «Prova invio» (-1 = nessuna) e prova in corso. */
+    private int abrpTest = -1;
+    private boolean abrpTesting;
+
+    private void secLinks() {
+        AbrpInvio a = AbrpInvio.get(ctx);
+        String tok = Store.abrpToken(ctx);
+        boolean valid = Abrp.tokenValido(tok), rejected = valid && a.rifiutato(tok), on = Store.abrpOn(ctx);
+        final float h = 84;
+        float top = group(122, R.string.ab_group, 4, h);
+        // 1. invio + riga di stato
+        String state;
+        int stateColor = ui.sub;
+        if (rejected) {
+            state = L.s(R.string.ab_st_rejected);
+            stateColor = Ui.DANGER;
+        } else if (OfficinaStato.attiva(ctx)) state = L.s(R.string.ab_st_workshop);
+        else if (!on) state = L.s(R.string.ab_st_off);
+        else if (!valid) state = L.s(R.string.ab_st_no_token);
+        else if (a.ultimoErrore() > a.ultimoOk()) {
+            state = L.f(R.string.ab_st_error, hhmm(a.ultimoErrore()), esito(a.ultimoEsito()));
+            stateColor = ui.warm;
+        } else if (a.ultimoOk() > 0) state = L.f(R.string.ab_st_ok, hhmm(a.ultimoOk()));
+        else state = L.s(R.string.ab_st_waiting);
+        ui.textFit(L.s(R.string.ab_send), RL + 28, top + h / 2 - 4, 26, 1150, ui.text, Ui.REG);
+        ui.textFit(state, RL + 28, top + h / 2 + 26, 20, 1150, stateColor, Ui.REG);
+        ui.toggle(RR - 28 - 88, top + h / 2 - 24, on, valid || on);
+        zones.add(new Zone(RR - 260, top, RR, top + h, Z_ABRP_ON, 0));
+        // 2. token: nascosto con le ultime 4 cifre; errore sotto il nome
+        float t2 = top + h;
+        String tsub = tok.isEmpty() ? L.s(R.string.ab_token_none) : valid ? Abrp.mascherato(tok) : L.s(R.string.ab_token_wrong);
+        ui.textFit(L.s(R.string.ab_token), RL + 28, t2 + h / 2 - 4, 26, 800, ui.text, Ui.REG);
+        ui.textFit(tsub, RL + 28, t2 + h / 2 + 26, 20, 800, valid && !rejected ? ui.sub : Ui.DANGER, Ui.REG);
+        String edit = L.s(tok.isEmpty() ? R.string.ab_token_add : R.string.ab_token_change);
+        float we = Math.max(170, ui.width(edit, 24, Ui.REG) + 56);
+        float wc = Math.max(170, ui.width(L.s(R.string.ab_token_clear), 24, Ui.REG) + 56);
+        float by = t2 + (h - 60) / 2;
+        ui.choice(L.s(R.string.ab_token_clear), RR - 28 - wc, by, wc, 60, false, !tok.isEmpty(), true);
+        ui.choice(edit, RR - 28 - wc - 16 - we, by, we, 60, false, true, false);
+        if (!tok.isEmpty()) zones.add(new Zone(RR - 28 - wc, t2, RR, t2 + h, Z_ABRP_CLEAR, 0));
+        zones.add(new Zone(RR - 28 - wc - 16 - we, t2, RR - 28 - wc - 8, t2 + h, Z_ABRP_TOKEN, 0));
+        // 3. posizione
+        toggleRow(t2 + h, h, L.s(R.string.ab_pos), L.s(R.string.ab_pos_sub), Store.abrpPos(ctx), Z_ABRP_POS, 0, true);
+        // 4. prova invio
+        float t4 = t2 + 2 * h;
+        String test = abrpTesting ? L.s(R.string.ab_test_running) : abrpTest < 0 ? L.s(R.string.ab_test_sub) : esito(abrpTest);
+        line2(t4, h, L.s(R.string.ab_test), test, 1000);
+        rowButton(t4, h, L.s(R.string.ab_test_btn), Z_ABRP_TEST, 0, valid && !rejected && !abrpTesting, false);
+        // consumo dati e da dove vengono i dati
+        // peso misurato (corpo e risposta) + circa 600 byte di intestazioni HTTP e cifratura; prima del primo invio 1200
+        float mb = Abrp.mbOra(a.peso() > 0 ? a.peso() + 600 : 1200);
+        float t5 = t4 + h + 34;
+        ui.textFit(L.f(R.string.ab_data, String.format(L.locale(), "%.1f", Math.max(0.1f, mb))), RL + 4, t5, 21, RR - RL, ui.sub, Ui.REG);
+        ui.wrap(L.s(R.string.ab_help), RL + 4, t5 + 34, 19, RR - RL - 8, 26, ui.sub, Ui.REG);
+    }
+
+    private static String hhmm(long at) {
+        return java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(at));
+    }
+
+    private static String esito(int e) {
+        switch (e) {
+            case Abrp.OK: return L.s(R.string.ab_e_ok);
+            case Abrp.TOKEN_NON_VALIDO: return L.s(R.string.ab_e_token);
+            case Abrp.RETE: return L.s(R.string.ab_e_net);
+            case Abrp.CHIAVE: return L.s(R.string.ab_e_key);
+            default: return L.s(R.string.ab_e_server);
+        }
     }
 
     // ---- dialoghi e messaggi -----------------------------------------------------------------------------------------
@@ -1311,6 +1444,15 @@ final class EnergiaView extends FrameLayout {
         else if (ask == null && dlgAsk != null) closeDialog();   // risolta da sola (tornato il Wi-Fi)
         // 0.1.9: i comandi si inviano in silenzio (niente finestra «Invio»), l'esito arriva come avviso in alto
         boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null || licView != 0;
+        // 0.2.6: finestra delle novità, solo quando non c'è altro sopra e l'auto è ferma in P
+        if (!modal && ask == null && Novita.inSospeso(ctx)) {
+            String why = Novita.motivoAttesa(ctx, st);
+            if (why == null) {
+                novita(Novita.voci(BuildInfo.version(ctx)), null);
+                return;
+            }
+            Novita.rimanda(ctx, why);
+        }
         if (modal) dim();
         if (curveOf != null && !diagOpen) savedCurve();   // 0.1.8: curva di una ricarica DC salvata
         if (licView != 0 && !diagOpen) license();         // 0.2.4: licenza (da Sistema)
@@ -1347,6 +1489,81 @@ final class EnergiaView extends FrameLayout {
         } else {
             banner = null;
         }
+    }
+
+    // ---- 0.2.6: finestra delle novità (regola comune, Confirm.notice() del launcher) --------------------------------
+
+    static final float NV_W = 1000, NV_R = 28, NV_SIDE = 44, NV_TOP = 36, NV_BOTTOM = 30, NV_TITLE = 32, NV_SUB = 18,
+            NV_TEXT = 20, NV_DOT = 8, NV_GAP = 12, NV_BTN_H = 60, NV_MAX_H = 640;
+    private float novScroll, novScrollMax, novDragY, novDragFrom = -1;
+    private int novShown;
+
+    /** Righe di un testo a capo sulle parole (come Ui.wrap, senza disegnare). */
+    private java.util.List<String> lines(String s, float size, float maxW) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        StringBuilder row = new StringBuilder();
+        for (String w : s.split(" ")) {
+            String next = row.length() == 0 ? w : row + " " + w;
+            if (ui.width(next, size, Ui.REG) > maxW && row.length() > 0) {
+                out.add(row.toString());
+                row = new StringBuilder(w);
+            } else {
+                row = new StringBuilder(next);
+            }
+        }
+        if (row.length() > 0) out.add(row.toString());
+        return out;
+    }
+
+    /**
+     * Riquadro al centro, sfondo scurito (tocchi dietro bloccati), titolo «Novità della versione X.Y.Z», sottotitolo
+     * facoltativo, elenco a punti che scorre se è lungo, solo «OK» in basso a destra.
+     */
+    void novita(String[] voci, String sottotitolo) {
+        zones.clear();
+        ui.rect(0, 0, W, H, 0, ui.day ? 0x66000000 : 0xB3000000);
+        zones.add(new Zone(0, 0, W, H, Z_BLOCK, 0));
+        float lh = NV_TEXT * 1.1f, textW = NV_W - 2 * NV_SIDE - 24;
+        java.util.List<java.util.List<String>> wrapped = new java.util.ArrayList<>();
+        float listH = 0;
+        for (int i = 0; i < voci.length; i++) {
+            java.util.List<String> l = lines(voci[i], NV_TEXT, textW);
+            wrapped.add(l);
+            listH += l.size() * lh + (i > 0 ? NV_GAP : 0);
+        }
+        float head = NV_TOP + NV_TITLE + 8 + (sottotitolo != null ? NV_SUB + 10 : 0) + 22;
+        float foot = 24 + NV_BTN_H + NV_BOTTOM;
+        float visible = Math.min(listH, NV_MAX_H - head - foot);
+        novScrollMax = Math.max(0, listH - visible);
+        novScroll = Math.max(0, Math.min(novScroll, novScrollMax));
+        float h = head + visible + foot, l = (W - NV_W) / 2, t = (H - h) / 2;
+        ui.rect(l, t, l + NV_W, t + h, NV_R, ui.panel);
+        float y = t + NV_TOP + NV_TITLE - 4;
+        ui.textFit(L.f(R.string.nv_title, BuildInfo.version(ctx)), l + NV_SIDE, y, NV_TITLE, NV_W - 2 * NV_SIDE, ui.text, Ui.MED);
+        if (sottotitolo != null) {
+            y += 10 + NV_SUB;
+            ui.textFit(sottotitolo, l + NV_SIDE, y, NV_SUB, NV_W - 2 * NV_SIDE, ui.sub, Ui.REG);
+        }
+        float listTop = t + head;
+        ui.c.save();
+        ui.c.clipRect(l, listTop - 4, l + NV_W, listTop + visible + 4);
+        float yy = listTop - novScroll;
+        for (int i = 0; i < wrapped.size(); i++) {
+            if (i > 0) yy += NV_GAP;
+            java.util.List<String> rows = wrapped.get(i);
+            ui.circle(l + NV_SIDE + NV_DOT / 2, yy + lh / 2, NV_DOT / 2, ui.text);
+            for (String r : rows) {
+                ui.text(r, l + NV_SIDE + 24, yy + NV_TEXT - 3, NV_TEXT, ui.text, Ui.REG);
+                yy += lh;
+            }
+        }
+        ui.c.restore();
+        if (novScrollMax > 0) zones.add(new Zone(l, listTop, l + NV_W, listTop + visible, Z_NOV_TEXT, 0));
+        String ok = L.s(R.string.g_ok);
+        float bw = Math.max(170, ui.width(ok, 24, Ui.REG) + 56), bx = l + NV_W - NV_SIDE - bw, by = t + h - NV_BOTTOM - NV_BTN_H;
+        ui.button(ok, bx, by, bw, NV_BTN_H, true, true);
+        zones.add(new Zone(bx, by, bx + bw, by + NV_BTN_H, Z_NOVITA_OK, 0));
+        novShown = voci.length;
     }
 
     private void dim() {
@@ -1553,6 +1770,12 @@ final class EnergiaView extends FrameLayout {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 down = find(x, y);
+                if (down != null && down.id == Z_NOV_TEXT) {   // 0.2.6: l'elenco delle novità scorre col dito
+                    novDragY = y;
+                    novDragFrom = novScroll;
+                    down = null;
+                    return true;
+                }
                 if (down != null && down.id == Z_LIC_TEXT) {   // 0.2.4: il testo della licenza scorre col dito
                     licDragY = y;
                     licDragFrom = licScroll;
@@ -1571,6 +1794,11 @@ final class EnergiaView extends FrameLayout {
                 }
                 return true;
             case MotionEvent.ACTION_MOVE:
+                if (novDragFrom >= 0) {
+                    novScroll = Math.max(0, Math.min(novScrollMax, novDragFrom - (y - novDragY)));
+                    invalidate();
+                    return true;
+                }
                 if (licDragFrom >= 0) {
                     licScroll = clampLic(licDragFrom - (y - licDragY));
                     invalidate();
@@ -1585,6 +1813,10 @@ final class EnergiaView extends FrameLayout {
                 }
                 return true;
             case MotionEvent.ACTION_UP:
+                if (novDragFrom >= 0) {
+                    novDragFrom = -1;
+                    return true;
+                }
                 if (licDragFrom >= 0) {
                     licDragFrom = -1;
                     return true;
@@ -1603,6 +1835,7 @@ final class EnergiaView extends FrameLayout {
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 licDragFrom = -1;
+                novDragFrom = -1;
                 drag = null;
                 down = null;
                 invalidate();
@@ -1648,6 +1881,61 @@ final class EnergiaView extends FrameLayout {
                 break;
             case Z_CHARGE:
                 quiet(Cmd.CHARGE, z.arg, 0);
+                break;
+            case Z_ABRP_ON: {
+                boolean v = !Store.abrpOn(ctx);
+                if (v && !Abrp.tokenValido(Store.abrpToken(ctx))) {
+                    TokenDialog.mostra(ctx, ui, () -> {
+                        Store.setAbrpOn(ctx, true);
+                        invalidate();
+                    });
+                    break;
+                }
+                Store.setAbrpOn(ctx, v);
+                invalidate();
+                break;
+            }
+            case Z_ABRP_TOKEN:
+                TokenDialog.mostra(ctx, ui, this::invalidate);
+                break;
+            case Z_ABRP_CLEAR:
+                dialog(L.s(R.string.ab_clear_q), L.s(R.string.ab_clear_sub), L.s(R.string.ab_cancel), L.s(R.string.ab_token_clear), 2, () -> {
+                    Store.setAbrpToken(ctx, "");
+                    Store.setAbrpOn(ctx, false);
+                    Store.event(ctx, "abrp: token cancellato · invio spento");
+                    abrpTest = -1;
+                }, null);
+                break;
+            case Z_ABRP_POS:
+                Store.setAbrpPos(ctx, !Store.abrpPos(ctx));
+                invalidate();
+                break;
+            case Z_ABRP_TEST:
+                abrpTesting = true;
+                AbrpInvio.get(ctx).prova(st, e -> {
+                    abrpTesting = false;
+                    abrpTest = e;
+                    Store.event(ctx, "abrp: prova invio · " + Abrp.nome(e));
+                    invalidate();
+                });
+                invalidate();
+                break;
+            case Z_NOVITA_OK:
+                Novita.vista(ctx, novShown);
+                novScroll = 0;
+                invalidate();
+                break;
+            case Z_OFF_DAYS:
+                OfficinaStato.inizia(ctx, z.arg);
+                invalidate();
+                break;
+            case Z_OFF_END:
+                OfficinaStato.termina(ctx);
+                invalidate();
+                break;
+            case Z_UNLOCK:
+                if (z.arg != 0) showBanner(L.s(z.arg));
+                else quiet(Cmd.UNLOCK, 2, 0);
                 break;
             case Z_SCHED:
                 quiet(Cmd.SCHEDULE, z.arg, 0);
@@ -1811,13 +2099,9 @@ final class EnergiaView extends FrameLayout {
                     Store.event(ctx, "disinstallazione chiesta dalle impostazioni");
                     // 0.2.0: prima si rimette tutto com'era (accessibilità tolta, l'originale torna a aprirsi da solo)
                     Store.event(ctx, "disinstallazione: " + Guardiano.restoreForUninstall(ctx));
-                    try {
-                        Intent i = new Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + ctx.getPackageName()));
-                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        ctx.startActivity(i);
-                    } catch (Throwable e) {
-                        showBanner(L.f(R.string.u_failed, e.getClass().getSimpleName()));
-                    }
+                    // 0.2.6: come MG4 Store (PackageInstaller); se non riesce, messaggio con la strada dello Store
+                    Disinstalla.avvia(ctx, motivo -> dialog(L.s(R.string.s_uninstall_fail), L.s(R.string.s_uninstall_fail_sub),
+                            null, L.s(R.string.g_ok), 0, null, null));
                 }, null);
                 break;
             case Z_AT_CANCEL:

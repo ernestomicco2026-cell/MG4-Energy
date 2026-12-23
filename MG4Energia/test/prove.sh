@@ -15,11 +15,16 @@ javac -nowarn -encoding UTF-8 --release 8 -d "$OUT" \
   app/java/com/mg4/energia/ChargePackLogic.java test/com/mg4/energia/ChargePackLogicTest.java \
   app/java/com/mg4/energia/Consumo.java test/com/mg4/energia/ConsumoTest.java \
   app/java/com/mg4/energia/ConsumoGrezzo.java test/com/mg4/energia/ConsumoGrezzoTest.java \
-  app/java/com/mg4/energia/Tasti.java test/com/mg4/energia/TastiTest.java
+  app/java/com/mg4/energia/Tasti.java test/com/mg4/energia/TastiTest.java \
+  app/java/com/mg4/energia/Abrp.java test/com/mg4/energia/AbrpTest.java \
+  app/java/com/mg4/energia/StimaRicarica.java app/java/com/mg4/energia/Officina.java \
+  test/com/mg4/energia/StimaOfficinaTest.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ReteSceltaTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.OrariTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ChargePackLogicTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ConsumoTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ConsumoGrezzoTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.TastiTest
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.AbrpTest
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.StimaOfficinaTest
 python3 test/prova_spdx.py

@@ -91,7 +91,38 @@ final class Verifiche {
      */
     static String disinstalla(Context c) {
         if (Ui.DANGER != 0xFFE5484D) return NO + " colore diverso da E5484D";
-        return SI + " rosso E5484D, conferma, ripristino dell'accessibilità prima (servizio " + Guardiano.enabledState(c) + ")";
+        boolean del = c.checkCallingOrSelfPermission("android.permission.DELETE_PACKAGES") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        return (del ? SI : NO) + " rosso E5484D, conferma, ripristino dell'accessibilità prima (servizio " + Guardiano.enabledState(c)
+                + ") · PackageInstaller come MG4 Store, DELETE_PACKAGES " + (del ? "concesso" : "NON concesso")
+                + " · esito sempre nel log («disinstallazione esito»), se non riesce «Disinstalla da MG4 Store»";
+    }
+
+    private static Stato ultima() {
+        Auto a = Auto.peek();
+        return a == null ? null : a.last();
+    }
+
+    /**
+     * 0.2.6: ogni valore della scheda Consumi con la sua fonte. Un valore che non si legge mostra «--» e «non
+     * disponibile su questa auto» (mai 0); sul CarService la serie di ID usata e i valori dell'altra, per confronto.
+     */
+    static String statistiche(Context c) {
+        Stato s = ultima();
+        if (s == null || !s.connected) return "… auto non ancora letta";
+        String fonte = s.consumiSerie == 0 ? "servizio SAIC" : "CarService serie " + s.consumiSerie
+                + (s.consumiSerie == 2 ? " (come EvCharge MY24, clima + accessori)" : "");
+        String v = "totale " + val(s.totStart) + "/" + val(s.totCharge) + " · clima e accessori " + val(s.accStart) + "/" + val(s.accCharge)
+                + " · recupero " + val(s.regenStart) + "/" + val(s.regenCharge) + " kWh (dall'accensione/dalla ricarica)";
+        int nd = 0;
+        for (float x : new float[]{s.totStart, s.totCharge, s.accStart, s.accCharge, s.regenStart, s.regenCharge}) if (Float.isNaN(x)) nd++;
+        // ✗ se c'è recupero dall'accensione ma il totale è 0: la serie letta non è quella giusta (SWI132 fino alla 0.2.5)
+        boolean bad = !Float.isNaN(s.regenStart) && s.regenStart > 0 && !Float.isNaN(s.totStart) && s.totStart == 0;
+        return (bad ? NO : SI) + " " + fonte + " · " + v + (nd > 0 ? " · " + nd + " valori «--» (" + ND + ")" : "")
+                + (s.consumiAltra != null ? " · altra serie: " + s.consumiAltra : "");
+    }
+
+    private static String val(float x) {
+        return Float.isNaN(x) ? "--" : String.format(java.util.Locale.US, "%.0f", x);
     }
 
     /**
@@ -118,7 +149,12 @@ final class Verifiche {
         String key = ChargePackLogic.packKey(ChargePack.slug(col), w);
         if (ChargePack.complete(c, col, w)) return SI + " pacchetto " + key + " presente, uguale al colore e al cerchio in uso" + src;
         boolean aero = !ChargePackLogic.AERO.equals(w) && ChargePack.complete(c, col, ChargePackLogic.AERO);
-        String now = ChargePack.busy() ? "… pacchetto " + key + " in controllo o in download" : NO + " pacchetto " + key + " assente";
+        // 0.2.6: in attesa dell'ok per la connessione dati non è un errore: «in attesa» (né ✓ né ✗); ✗ solo se il
+        // download è fallito o il pacchetto è rovinato (sha256 o dimensione diversi, incompleto)
+        String now = ChargePack.waitingData() ? "in attesa · pacchetto " + key + " aspetta l'ok per la connessione dati"
+                : ChargePack.busy() ? "… pacchetto " + key + " in controllo o in download"
+                : ChargePack.failed() ? NO + " pacchetto " + key + " non scaricato o rovinato"
+                : "in attesa · pacchetto " + key + " non ancora scaricato";
         return now + (aero ? " · ripiego aero17" : " · niente animazione per ora") + src + " · " + ChargePack.state();
     }
 
@@ -226,7 +262,10 @@ final class Verifiche {
 
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.5 · verifica.consumo: " + consumo() + " · verifica.tasti: " + tasti() + " · verifica.licenza: "
+        return "verifica 0.2.6 · verifica.abrp: " + AbrpInvio.get(c).verifica() + " · verifica.ricariche: " + Ricariche.verifyGaps()
+                + " · verifica.statistiche: " + statistiche(c) + " · verifica.officina: " + OfficinaStato.verifica(c)
+                + " · verifica.sblocco: " + Sblocco.verifica(ultima()) + " · verifica.novita: " + Novita.verifica(c)
+                + " · verifica.consumo: " + consumo() + " · verifica.tasti: " + tasti() + " · verifica.licenza: "
                 + licenza(c) + " · verifica.icone: " + icone() + " · verifica.rete: " + Rete.verify(c) + " · verifica.orari: " + orari(c) + " · verifica.animazione: " + animazione(c) + " · verifica.icona: " + icona(c) + " · disinstalla: " + disinstalla(c) + " · curva.dc: " + curva(c) + " · statistiche: " + Ricariche.verify()
                 + " · limite.diretto: " + limite(c) + " · chiusura.x: " + chiusura(c);
     }

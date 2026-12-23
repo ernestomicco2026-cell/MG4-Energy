@@ -9,6 +9,7 @@ tools/apksig.jar
 .env
 tools/*token*
 tools/log-relay.txt
+tools/abrp-key.txt
 
 # 0.2.2: la chiave di firma sta solo nell'Occorrente (ProgettiMG4/.../Occorrente/segreti/), mai nel repository
 keys/platform.p12

@@ -338,4 +338,60 @@
     <string name="u_updated" formatted="false">Actualizada</string>
     <string name="u_install_failed">Instalación fallida: %1$s</string>
     <string name="u_bad_sign" formatted="false">firma distinta: no instalado</string>
+    <string name="t_estimated" formatted="false">estimada</string>
+    <string name="r_unlock" formatted="false">Desbloquear conector</string>
+    <string name="c_err_not_locked" formatted="false">El conector no está bloqueado</string>
+    <string name="c_not_here" formatted="false">no disponible en este coche</string>
+    <string name="g_ok" formatted="false">OK</string>
+    <string name="s_uninstall_fail" formatted="false">No se pudo desinstalar</string>
+    <string name="s_uninstall_fail_sub" formatted="false">La app original ya vuelve a funcionar. Para quitar MG4 Energía, abre MG4 Store y elige «Desinstalar».</string>
+    <string name="sec_links" formatted="false">Conexiones</string>
+    <string name="sec_links_sub" formatted="false">ABRP, datos en vivo</string>
+    <string name="ab_group" formatted="false">ABRP – datos en vivo</string>
+    <string name="ab_send" formatted="false">Enviar datos a ABRP</string>
+    <string name="ab_st_off" formatted="false">Desactivado</string>
+    <string name="ab_st_no_token" formatted="false">Falta el token del coche</string>
+    <string name="ab_st_waiting" formatted="false">Activado: envía en cuanto el coche esté encendido o cargando</string>
+    <string name="ab_st_ok">Último envío correcto a las %1$s</string>
+    <string name="ab_st_error">Último envío fallido a las %1$s: %2$s</string>
+    <string name="ab_st_rejected" formatted="false">ABRP rechazó el token: introduce uno nuevo</string>
+    <string name="ab_st_workshop" formatted="false">En pausa: modo taller</string>
+    <string name="ab_token" formatted="false">Token del coche</string>
+    <string name="ab_token_none" formatted="false">Sin token</string>
+    <string name="ab_token_wrong" formatted="false">El token guardado no es válido: introdúcelo de nuevo</string>
+    <string name="ab_token_add" formatted="false">Introducir</string>
+    <string name="ab_token_change" formatted="false">Cambiar</string>
+    <string name="ab_token_clear" formatted="false">Borrar token</string>
+    <string name="ab_token_title" formatted="false">Token del coche para ABRP</string>
+    <string name="ab_token_help" formatted="false">En ABRP: ajustes del coche → Datos en vivo → Vincular → Genérico. Copia el token y pégalo aquí (mantén pulsado el campo).</string>
+    <string name="ab_token_bad">El token tiene 36 caracteres con guiones (8-4-4-4-12): has escrito %1$d</string>
+    <string name="ab_cancel" formatted="false">Cancelar</string>
+    <string name="ab_save" formatted="false">Guardar</string>
+    <string name="ab_clear_q" formatted="false">¿Borrar el token?</string>
+    <string name="ab_clear_sub" formatted="false">El envío a ABRP se desactiva. Para volver a activarlo hará falta otra vez el token.</string>
+    <string name="ab_pos" formatted="false">Enviar también la posición</string>
+    <string name="ab_pos_sub" formatted="false">Del GPS del coche, solo a ABRP y nunca en los registros</string>
+    <string name="ab_test" formatted="false">Probar envío</string>
+    <string name="ab_test_sub" formatted="false">Envía ya los datos actuales, incluso con el coche parado</string>
+    <string name="ab_test_running" formatted="false">Enviando…</string>
+    <string name="ab_test_btn" formatted="false">Probar</string>
+    <string name="ab_e_ok" formatted="false">Correcto: ABRP recibió los datos</string>
+    <string name="ab_e_token" formatted="false">Token no válido</string>
+    <string name="ab_e_net" formatted="false">Sin red</string>
+    <string name="ab_e_key" formatted="false">ABRP no acepta esta versión de la app</string>
+    <string name="ab_e_server" formatted="false">Error del servidor de ABRP, se reintenta más tarde</string>
+    <string name="ab_data">Datos: unos %1$s MB por hora en marcha, mucho menos parado</string>
+    <string name="ab_help" formatted="false">Cada 10 segundos en marcha, cada minuto parado o cargando, nada con el coche apagado. Los datos van solo a A Better Routeplanner; el token se queda en el coche.</string>
+    <string name="o_title" formatted="false">Modo taller</string>
+    <string name="o_sub" formatted="false">Para el mantenimiento: queda la app original, actualizaciones y ABRP en pausa</string>
+    <string name="o_until">Activo hasta %1$s, luego se apaga solo</string>
+    <string name="o_until_store">Activado desde MG4 Store hasta %1$s (se termina desde la Store)</string>
+    <string name="o_end" formatted="false">Terminar</string>
+    <string name="o_days">%1$d d</string>
+    <string name="nv_title">Novedades de la versión %1$s</string>
+    <string name="nv_026_1" formatted="false">ABRP: datos en vivo de carga y viaje (Ajustes → Conexiones)</string>
+    <string name="nv_026_2" formatted="false">Cargas con el coche apagado: los kWh que faltan se estiman, ya no «parcial» por un hueco</string>
+    <string name="nv_026_3" formatted="false">Consumos corregidos en la SWI132; los valores que el coche no da muestran «--»</string>
+    <string name="nv_026_4" formatted="false">Botón «Desbloquear conector» en la pantalla Carga, con el cable conectado</string>
+    <string name="nv_026_5" formatted="false">Modo taller en Sistema; «Desinstalar» funciona también en la SWI133</string>
 </resources>

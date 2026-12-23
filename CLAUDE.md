@@ -11,7 +11,7 @@
   la fonte che risponde e salva in `Profilo.java` cosa si legge), prova dei comandi ad auto ferma (ogni valore cambiato
   viene rimesso com'era). La prova parte da sola una volta per installazione (scelta di Ernesto del 28/11): schermata
   aperta, autodiagnosi riuscita, auto accesa, ferma in P e senza cavo, 5 secondi con «Annulla»; si spegne in
-  Impostazioni → Controlli. Avvio e stop di ricarica e V2L non si provano mai da soli. Quello che il profilo segna come mancante resta spento; un comando si spegne solo
+  Impostazioni → Controlli. Avvio e stop di ricarica e V2L e lo sblocco del connettore non si provano mai da soli. Quello che il profilo segna come mancante resta spento; un comando si spegne solo
   dopo 2 prove fallite di fila ("no1" = una volta, "no" = spento).
 - Sostituisce l'app Energia originale **solo se l'autodiagnosi ha letto i dati principali** sulla versione
   dell'originale di quell'auto (`Guardiano.java`). Se no resta l'originale.
@@ -67,6 +67,36 @@
   (scelta di Ernesto), ic_gear del launcher. Verifica `verifica.tasti`.
 - Icone col tema (0.2.4, regola comune): le icone disegnate dall'app prendono sempre il colore dalla palette del tema
   (`Ui.name`); l'app non mostra icone di altre app. Verifica `verifica.icone`.
+- ABRP (0.2.6, `Abrp.java` logica pura, `AbrpInvio.java`): POST a https://api.iternio.com/1/tlm/send con api_key, token
+  e tlm; solo i campi letti davvero (soc, power = V×A/1000 già col segno giusto, voltage, current, speed, is_charging,
+  is_dcfc, is_parked, ext_temp dove c'è); car_model non si manda: la lista (con la chiave) ha 10 MG4, ma l'app non conosce batteria e versione dell'auto. Chiave
+  dell'app da `tools/abrp-key.txt` o `MG4_ABRP_KEY`, messa nell'APK da build.sh come `AbrpConfig` (XOR, cancellato
+  dopo); senza chiave la sezione «Collegamenti» non c'è e il log dice `abrp.chiave = mancante`. Intervalli: 10 s in
+  marcia, 60 s ferma o in ricarica, niente ad auto spenta (lo stesso tick di `Auto`). Senza rete solo l'ultimo
+  pacchetto, attese 1, 2, 5 minuti poi ogni 5; 401/403 o token non valido = stop finché il token non cambia. GPS
+  (ACCESS_FINE_LOCATION concessa dall'app) solo mentre serve, mai posizioni più vecchie di 30 s. Token, posizione,
+  velocità e orari mai nei log (del token solo l'impronta). Verifica `verifica.abrp`.
+- Ricariche (0.2.6, segnalazione SWI132 R25): una lettura senza dati (servizio scollegato, stato −1) non chiude la
+  ricarica; `CarBackend` si ricollega da solo dopo `onServiceDisconnected`. Un buco > 90 s con la percentuale prima e
+  dopo si stima (% × capacità da `StimaRicarica`: dalle ricariche intere, altrimenti 61,7 kWh presunti) e la ricarica è
+  «con stima» (colonna parziale = 2); «parziale» (1) solo senza percentuale. Anche dopo il riavvio (infotainment
+  spento ad auto spenta, entro 24 h). Una riga di log per ricarica col motivo; verifica `verifica.ricariche`.
+- Consumi (0.2.6): sulla SWI132 la seconda serie di ID come EvCharge MY24 (`e0.k()`), clima + accessori (ATC+ACCRY);
+  SWI69 la prima; l'altra solo se NaN. Un valore NaN mostra «--» e «non disponibile su questa auto». `verifica.statistiche`.
+- Sblocco connettore (0.2.6, `Sblocco.java`, `Cmd.UNLOCK`): ELEC_CLCK_CTRL 0x2140f413 (SAIC: setter 16), 1 = bloccato,
+  2 = sbloccato, uguali in lettura e scrittura su tutti e 4 i modelli. Tasto solo con cavo collegato (stati 1–4, 6–10),
+  niente V2L e blocco letto 1; regole di `Comandi`. Riga `studio.sblocco` quando cambia; `verifica.sblocco`.
+- Modalità officina (0.2.6, `Officina.java` + `OfficinaStato.java`): Sistema, 1/3/7 giorni o «Termina». Guardiano non
+  sostituisce (l'originale mai disattivata), niente aggiornamenti automatici, prova automatica, novità e ABRP; finisce
+  da sola. Chiave comune Settings.Global `mg4_officina_fino` (ms UTC come testo): la scrive lo Store, Energia la legge
+  con un ContentObserver e **non la scrive mai**; meta-data `mg4.officina_comune`="1". `verifica.officina`.
+- Disinstalla (0.2.6, `Disinstalla.java`): PackageInstaller.uninstall come MG4 Store (DELETE_PACKAGES); il log
+  «disinstallazione esito» parte prima; se non riesce, messaggio con «Disinstalla da MG4 Store».
+- `verifica.animazione` (0.2.6): «in attesa» (né ✓ né ✗) quando il pacchetto aspetta l'ok per i dati; ✗ solo se il
+  download è fallito o il pacchetto è rovinato.
+- Finestra delle novità (0.2.6, regola comune, `Novita.java`): riquadro 1000, angoli 28, solo «OK»; solo dopo un
+  aggiornamento, una volta per versione, ad auto ferma in P e senza chiamata. Voci (3–5) in `i18n.py` (`nv_XYZ_n`) e in
+  `Novita.ids()`. `verifica.novita`.
 - Licenza: GNU GPL-3.0 o successive (file `LICENSE`, paragrafo nel README, voce Licenza in Sistema, riga SPDX in cima
   ai file di codice): non toglierli. Il codice sorgente resta pubblico.
   (0.2.4: `build.sh` copia `LICENSE` negli assets dell'APK; prova `test/prova_spdx.py`; verifica `verifica.licenza`.)
@@ -89,7 +119,8 @@
   quando si pubblica `releases/latest.json`, cioè dopo l'ok di Ernesto: non crearla a mano.
 
 ## File segreti ed esclusi da git
-- `tools/android.jar`, `tools/d8.jar`, `tools/apksig.jar`, `tools/log-token.txt`, `tools/log-relay.txt` e ogni token
+- `tools/android.jar`, `tools/d8.jar`, `tools/apksig.jar`, `tools/log-token.txt`, `tools/log-relay.txt`,
+  `tools/abrp-key.txt` (chiave ABRP, dalla 0.2.6) e ogni token
   sono esclusi da git (vedi `.gitignore`): mai committarli, mai stamparli, mai scriverli in file del repository.
 - I log passano dal ponte Cloudflare (come MG4 Launcher 1.0.7): chiave del ponte in `tools/log-token.txt` (o
   `MG4_LOG_TOKEN`), indirizzo in `tools/log-relay.txt` (o `MG4_LOG_RELAY`). Mai un token GitHub nell'APK.
@@ -146,6 +177,9 @@ cd MG4Energia && ./build.sh
   Se d8.jar non contiene la libreria di firma, scarica anche `tools/apksig.jar` (apksig 8.5.2, Google Maven).
 - Se mancano la chiave o l'indirizzo del ponte, compila lo stesso ma avvisa che l'APK non invierà i log.
   Il sorgente generato (LogConfig) viene cancellato subito dopo la compilazione.
+- Se manca `tools/abrp-key.txt` (o `MG4_ABRP_KEY`) compila lo stesso: la sezione ABRP resta nascosta. La chiave sta in
+  `ProgettiMG4/Energia/Occorrente/tools/abrp-key.txt` (file RTF di TextEdit: la chiave di 36 caratteri è nell'ultima
+  riga e va copiata come testo semplice). Anche AbrpConfig si cancella dopo la compilazione.
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
 - Prove senza Android: `cd MG4Energia && test/prove.sh` (regola Wi-Fi/dati, orari, pacchetti per cerchio, consumo medio,
   consumo.grezzo, tasti; Java semplice; in fondo la prova Python delle righe SPDX). Prove Robolectric sulle

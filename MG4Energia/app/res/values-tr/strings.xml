@@ -338,4 +338,60 @@
     <string name="u_updated" formatted="false">Güncellendi</string>
     <string name="u_install_failed">Yükleme başarısız: %1$s</string>
     <string name="u_bad_sign" formatted="false">farklı imza: yüklenmedi</string>
+    <string name="t_estimated" formatted="false">tahmini</string>
+    <string name="r_unlock" formatted="false">Konnektör kilidini aç</string>
+    <string name="c_err_not_locked" formatted="false">Konnektör kilitli görünmüyor</string>
+    <string name="c_not_here" formatted="false">bu araçta yok</string>
+    <string name="g_ok" formatted="false">Tamam</string>
+    <string name="s_uninstall_fail" formatted="false">Kaldırılamadı</string>
+    <string name="s_uninstall_fail_sub" formatted="false">Orijinal uygulama yeniden çalışıyor. MG4 Enerji\'yi kaldırmak için MG4 Store\'u açıp «Kaldır»ı seçin.</string>
+    <string name="sec_links" formatted="false">Bağlantılar</string>
+    <string name="sec_links_sub" formatted="false">ABRP, canlı veri</string>
+    <string name="ab_group" formatted="false">ABRP – canlı veri</string>
+    <string name="ab_send" formatted="false">Verileri ABRP\'ye gönder</string>
+    <string name="ab_st_off" formatted="false">Kapalı</string>
+    <string name="ab_st_no_token" formatted="false">Araç tokenı gerekli</string>
+    <string name="ab_st_waiting" formatted="false">Açık: araç açılınca veya şarjda gönderir</string>
+    <string name="ab_st_ok">Son gönderim %1$s saatinde başarılı</string>
+    <string name="ab_st_error">Son gönderim %1$s saatinde başarısız: %2$s</string>
+    <string name="ab_st_rejected" formatted="false">Token ABRP tarafından reddedildi: yenisini girin</string>
+    <string name="ab_st_workshop" formatted="false">Duraklatıldı: servis modu</string>
+    <string name="ab_token" formatted="false">Araç tokenı</string>
+    <string name="ab_token_none" formatted="false">Token yok</string>
+    <string name="ab_token_wrong" formatted="false">Kayıtlı token geçersiz: yeniden girin</string>
+    <string name="ab_token_add" formatted="false">Gir</string>
+    <string name="ab_token_change" formatted="false">Değiştir</string>
+    <string name="ab_token_clear" formatted="false">Tokenı sil</string>
+    <string name="ab_token_title" formatted="false">ABRP için araç tokenı</string>
+    <string name="ab_token_help" formatted="false">ABRP\'de: araç ayarları → Canlı veri → Bağla → Genel. Tokenı kopyalayıp buraya yapıştırın (alana uzun basın).</string>
+    <string name="ab_token_bad">Token tirelerle 36 karakterdir (8-4-4-4-12): %1$d girdiniz</string>
+    <string name="ab_cancel" formatted="false">İptal</string>
+    <string name="ab_save" formatted="false">Kaydet</string>
+    <string name="ab_clear_q" formatted="false">Token silinsin mi?</string>
+    <string name="ab_clear_sub" formatted="false">ABRP\'ye gönderim kapanır. Yeniden açmak için token tekrar gerekecek.</string>
+    <string name="ab_pos" formatted="false">Konumu da gönder</string>
+    <string name="ab_pos_sub" formatted="false">Aracın GPS\'inden, yalnızca ABRP\'ye, asla kayıtlara değil</string>
+    <string name="ab_test" formatted="false">Gönderimi dene</string>
+    <string name="ab_test_sub" formatted="false">Mevcut verileri hemen gönderir, araç dururken bile</string>
+    <string name="ab_test_running" formatted="false">Gönderiliyor…</string>
+    <string name="ab_test_btn" formatted="false">Dene</string>
+    <string name="ab_e_ok" formatted="false">Başarılı: ABRP verileri aldı</string>
+    <string name="ab_e_token" formatted="false">Token geçersiz</string>
+    <string name="ab_e_net" formatted="false">Ağ yok</string>
+    <string name="ab_e_key" formatted="false">ABRP bu uygulama sürümünü kabul etmiyor</string>
+    <string name="ab_e_server" formatted="false">ABRP sunucu hatası, sonra yeniden denenecek</string>
+    <string name="ab_data">Veri kullanımı: sürüşte saatte yaklaşık %1$s MB, dururken çok daha az</string>
+    <string name="ab_help" formatted="false">Sürüşte 10 saniyede bir, dururken veya şarjda dakikada bir, araç kapalıyken hiç. Veriler yalnızca A Better Routeplanner\'a gider; token araçta kalır.</string>
+    <string name="o_title" formatted="false">Servis modu</string>
+    <string name="o_sub" formatted="false">Bakım için: orijinal uygulama kalır, güncellemeler ve ABRP durur</string>
+    <string name="o_until">%1$s tarihine kadar açık, sonra kendiliğinden kapanır</string>
+    <string name="o_until_store">MG4 Store\'dan %1$s tarihine kadar açık (Store\'dan sonlandırılır)</string>
+    <string name="o_end" formatted="false">Bitir</string>
+    <string name="o_days">%1$d g</string>
+    <string name="nv_title">%1$s sürümündeki yenilikler</string>
+    <string name="nv_026_1" formatted="false">ABRP: canlı şarj ve yolculuk verileri (Ayarlar → Bağlantılar)</string>
+    <string name="nv_026_2" formatted="false">Araç kapalıyken şarj: eksik kWh tahmin edilir, boşluk için artık «kısmi» yok</string>
+    <string name="nv_026_3" formatted="false">SWI132\'de tüketim düzeltildi; aracın vermediği değerler «--» gösterir</string>
+    <string name="nv_026_4" formatted="false">Kablo takılıyken Şarj ekranında «Konnektör kilidini aç» tuşu</string>
+    <string name="nv_026_5" formatted="false">Sistem\'de servis modu; «Kaldır» SWI133\'te de çalışır</string>
 </resources>

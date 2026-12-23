@@ -98,6 +98,11 @@ public final class ChargePack {
         return state;
     }
 
+    /** 0.2.6: il pacchetto aspetta l'ok per scaricare con la connessione dati (né riuscito né fallito). */
+    public static boolean waitingData() {
+        return waiting != null && !failed;
+    }
+
     public static boolean failed() {
         return failed;
     }

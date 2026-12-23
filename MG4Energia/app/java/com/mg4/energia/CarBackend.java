@@ -30,7 +30,9 @@ final class CarBackend implements Backend {
     static final int TOT_START = 0x2160a19a, TOT_CHARGE = 0x2160a199, ACC_START = 0x2160a198, ACC_CHARGE = 0x2160a197,
             REGEN_START = 0x2160a1a1, REGEN_CHARGE = 0x2160a1a2, REGEN_KM_START = 0x2160a1a3, REGEN_KM_CHARGE = 0x2160a1a4,
             TOT_START_2 = 0x2160a1bc, TOT_CHARGE_2 = 0x2160a1bb, ACC_START_2 = 0x2160a1c2, ACC_CHARGE_2 = 0x2160a1c1,
-            REGEN_START_2 = 0x2160a1c0, REGEN_CHARGE_2 = 0x2160a1bf;
+            REGEN_START_2 = 0x2160a1c0, REGEN_CHARGE_2 = 0x2160a1bf,
+            // 0.2.6: accessori a parte nella seconda serie (EvCharge MY24: ENERGY_CONSUMPTION_ACCRY_AFT_ST/CHRG)
+            ACCRY_START_2 = 0x2160a1be, ACCRY_CHARGE_2 = 0x2160a1bd;
     // CarInfoManager: byte di configurazione
     static final int INFO_BATTERY = 0x21704244, INFO_CHARGER = 0x21704261;
     // CarHvacManager: temperatura esterna (EvCharge, °C)
@@ -50,6 +52,10 @@ final class CarBackend implements Backend {
     private final ServiceLink adapter;
     private volatile IBinder carState;
     private volatile long lastTry;
+    /** 0.2.6: scollegamenti del CarService in questa accensione (per i log e la verifica). */
+    private volatile int disconnects;
+    private volatile String altra;
+    private volatile long altraAt;
     private final java.util.Set<Integer> unsupported = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
     CarBackend(Context c) {
@@ -95,6 +101,7 @@ final class CarBackend implements Backend {
                     sensor = manager("sensor");
                     prop = manager("property");
                     state = bms != null ? "collegato" : "manager bms assente";
+                    if (disconnects > 0) Store.event(ctx, "CarService ricollegato (" + state + ")");
                     listenPerKm();
                 }
 
@@ -103,6 +110,17 @@ final class CarBackend implements Backend {
                     bms = aad = info = hvac = sensor = prop = null;
                     perKmListen = "scollegato";
                     state = "scollegato";
+                    disconnects++;
+                    // 0.2.6: prima car restava e read() non si ricollegava più (ricollega solo con car == null).
+                    // Si chiude il vecchio collegamento e read() ne apre uno nuovo entro 15 s.
+                    Object old = car;
+                    car = null;
+                    lastTry = 0;
+                    try {
+                        if (old != null) old.getClass().getMethod("disconnect").invoke(old);
+                    } catch (Throwable ignored) {
+                    }
+                    Store.event(ctx, "CarService scollegato · ricollegamento automatico");
                 }
             });
             carCls.getMethod("connect").invoke(car);
@@ -347,12 +365,28 @@ final class CarBackend implements Backend {
         if (pkv >= 0) evPerKmV = pkv;
         s.distUnit = i(s, bms, DIST_UNIT, "unità");
 
-        s.totStart = pick(s, TOT_START, TOT_START_2);
-        s.totCharge = pick(s, TOT_CHARGE, TOT_CHARGE_2);
-        s.accStart = pick(s, ACC_START, ACC_START_2);
-        s.accCharge = pick(s, ACC_CHARGE, ACC_CHARGE_2);
-        s.regenStart = pick(s, REGEN_START, REGEN_START_2);
-        s.regenCharge = pick(s, REGEN_CHARGE, REGEN_CHARGE_2);
+        // 0.2.6 (segnalazione SWI132 R25): come EvCharge (e0.k(): auto MY24 = SWI132) si legge la seconda serie di ID; la
+        // prima risponde lo stesso (0 o numeri vecchi), quindi «la prima se non è NaN» sceglieva sempre quella sbagliata.
+        boolean second = Model.SWI132.equals(Model.get(ctx));
+        s.consumiSerie = second ? 2 : 1;
+        s.totStart = pick(s, TOT_START, TOT_START_2, second);
+        s.totCharge = pick(s, TOT_CHARGE, TOT_CHARGE_2, second);
+        s.accStart = pick(s, ACC_START, ACC_START_2, second);
+        s.accCharge = pick(s, ACC_CHARGE, ACC_CHARGE_2, second);
+        if (second) {   // MY24: clima (ATC) e accessori (ACCRY) sono due voci; qui «Clima e accessori» è la somma
+            s.accStart = plus(s.accStart, f(s, aad, ACCRY_START_2, "consumi"));
+            s.accCharge = plus(s.accCharge, f(s, aad, ACCRY_CHARGE_2, "consumi"));
+        }
+        s.regenStart = pick(s, REGEN_START, REGEN_START_2, second);
+        s.regenCharge = pick(s, REGEN_CHARGE, REGEN_CHARGE_2, second);
+        // per verifica.statistiche: i valori dell'altra serie, per confronto (al massimo una volta al minuto)
+        long nowA = android.os.SystemClock.elapsedRealtime();
+        if (altra != null && nowA - altraAt < 60_000) s.consumiAltra = altra;
+        else altraAt = nowA;
+        if (s.consumiAltra == null) altra = s.consumiAltra = String.format(java.util.Locale.US, "tot %s/%s · clima %s/%s · recupero %s/%s",
+                v(f(s, aad, second ? TOT_START : TOT_START_2, "consumi.altra")), v(f(s, aad, second ? TOT_CHARGE : TOT_CHARGE_2, "consumi.altra")),
+                v(f(s, aad, second ? ACC_START : ACC_START_2, "consumi.altra")), v(f(s, aad, second ? ACC_CHARGE : ACC_CHARGE_2, "consumi.altra")),
+                v(f(s, aad, second ? REGEN_START : REGEN_START_2, "consumi.altra")), v(f(s, aad, second ? REGEN_CHARGE : REGEN_CHARGE_2, "consumi.altra")));
         s.regenKmStart = f(s, aad, REGEN_KM_START, "consumi.recupero");
         s.regenKmCharge = f(s, aad, REGEN_KM_CHARGE, "consumi.recupero");
 
@@ -369,11 +403,23 @@ final class CarBackend implements Backend {
         return s;
     }
 
-    /** Primo ID leggibile tra quello principale e la variante (NaN se nessuno). */
-    private float pick(Stato s, int id, int alt) {
-        float v = f(s, aad, id, "consumi");
-        if (Float.isNaN(v)) v = f(s, aad, alt, "consumi");
+    /** ID della serie scelta (second = seconda serie, come EvCharge sulle MY24); l'altra solo se questa non si legge. */
+    private float pick(Stato s, int id, int alt, boolean second) {
+        float v = f(s, aad, second ? alt : id, "consumi");
+        if (Float.isNaN(v)) v = f(s, aad, second ? id : alt, "consumi");
         return v;
+    }
+
+    private static float plus(float a, float b) {
+        return Float.isNaN(a) ? b : Float.isNaN(b) ? a : a + b;
+    }
+
+    private static String v(float x) {
+        return Float.isNaN(x) ? "--" : String.format(java.util.Locale.US, "%.0f", x);
+    }
+
+    int disconnects() {
+        return disconnects;
     }
 
     private void readOutside(Stato s) {
@@ -533,6 +579,9 @@ final class CarBackend implements Backend {
                     break;
                 case V2L_LIMIT:
                     set(m, V2X_SP_SOC, a);
+                    break;
+                case UNLOCK:
+                    set(m, LOCK, a);   // 0.2.6: ELEC_CLCK_CTRL, come EvCharge j1()
                     break;
                 default:
                     return "comando sconosciuto";

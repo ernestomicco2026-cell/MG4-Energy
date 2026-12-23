@@ -36,6 +36,8 @@ final class SaicBackend implements Backend {
             PER_KM_LIST = 68, ACC_CHARGE = 73, ACC_START = 74, TOT_CHARGE = 75, TOT_START = 76, REGEN_CHARGE = 77,
             REGEN_START = 78, REGEN_KM_CHARGE = 79, REGEN_KM_START = 80, DIST_UNIT = 82, DOOR = 89;
     // IVehicleChargingService (comandi)
+    /** 0.2.6: setChargingLockSwitch (stessa proprietà del BMS 0x2140f413 che usano gli originali). */
+    private static final int SET_LOCK = 16;
     private static final int SET_CURRENT = 12, SET_LIMIT = 14, SET_CTRL = 18, SET_RES = 20, SET_RES_ST_H = 22,
             SET_RES_ST_M = 24, SET_RES_SP_H = 26, SET_RES_SP_M = 28, SET_HEAT = 38, SET_V2X_LIMIT = 44,
             SET_V2X = 47;
@@ -266,6 +268,9 @@ final class SaicBackend implements Backend {
                     break;
                 case V2L_LIMIT:
                     setInt(c, SET_V2X_LIMIT, a);
+                    break;
+                case UNLOCK:
+                    setInt(c, SET_LOCK, a);
                     break;
                 default:
                     return "comando sconosciuto";

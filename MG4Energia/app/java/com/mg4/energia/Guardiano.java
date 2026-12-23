@@ -186,6 +186,7 @@ public final class Guardiano extends AccessibilityService {
         Tema.start(this);
         Auto.get(this).start();   // consumi salvati anche con la schermata chiusa (SWI69/SWI132)
         Updater.get(this).startAuto();   // aggiornamenti: dopo 2 minuti, poi ogni 6 ore
+        OfficinaStato.osserva(this);     // 0.2.6: chiave comune mg4_officina_fino (la scrive lo Store)
     }
 
     @Override
@@ -194,6 +195,11 @@ public final class Guardiano extends AccessibilityService {
         if (e.getPackageName() == null || !pkg.contentEquals(e.getPackageName())) return;
         CharSequence c = e.getClassName();
         if (c == null || !cls.contentEquals(c)) return;   // solo la schermata Energia
+        // 0.2.6: in modalità officina si lascia l'originale (mai disattivata: semplicemente non la si sostituisce)
+        if (OfficinaStato.attiva(this)) {
+            Store.event(this, "Energia originale lasciata (modalità officina)");
+            return;
+        }
         if (!Store.replace(this)) {
             Store.event(this, "Energia originale lasciata (sostituzione spenta)");
             return;

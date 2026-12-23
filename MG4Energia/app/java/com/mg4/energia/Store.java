@@ -194,6 +194,75 @@ public final class Store {
         sp(c).edit().putBoolean("consumiRiscritti025", true).apply();
     }
 
+    // ---- 0.2.6: modalità officina di Energia (fine in ms UTC, 0 = spenta; quella comune è in Settings.Global) ----------
+
+    public static long officinaFino(Context c) {
+        return sp(c).getLong("officinaFino", 0);
+    }
+
+    public static void setOfficinaFino(Context c, long ms) {
+        sp(c).edit().putLong("officinaFino", Math.max(0, ms)).apply();
+    }
+
+    // ---- 0.2.6: ABRP (il token resta solo qui, mai nei log) ---------------------------------------------------------
+
+    /** Invio ad ABRP acceso (di serie spento). */
+    public static boolean abrpOn(Context c) {
+        return sp(c).getBoolean("abrpOn", false);
+    }
+
+    public static void setAbrpOn(Context c, boolean v) {
+        sp(c).edit().putBoolean("abrpOn", v).apply();
+    }
+
+    /** Invia anche la posizione (di serie acceso; vale solo con l'invio acceso). */
+    public static boolean abrpPos(Context c) {
+        return sp(c).getBoolean("abrpPos", true);
+    }
+
+    public static void setAbrpPos(Context c, boolean v) {
+        sp(c).edit().putBoolean("abrpPos", v).apply();
+    }
+
+    /** Token generico dell'utente, normalizzato ("" = nessuno). */
+    public static String abrpToken(Context c) {
+        return sp(c).getString("abrpToken", "");
+    }
+
+    /** Salva il token (o lo cancella con ""); un token nuovo toglie il blocco «token non valido». */
+    public static void setAbrpToken(Context c, String t) {
+        sp(c).edit().putString("abrpToken", t == null ? "" : t).remove("abrpTokenRifiutato").apply();
+    }
+
+    /** Impronta del token rifiutato da ABRP (stop degli invii finché l'utente non lo cambia); "" = nessuno. */
+    public static String abrpTokenRifiutato(Context c) {
+        return sp(c).getString("abrpTokenRifiutato", "");
+    }
+
+    public static void setAbrpTokenRifiutato(Context c, String impronta) {
+        sp(c).edit().putString("abrpTokenRifiutato", impronta == null ? "" : impronta).apply();
+    }
+
+    // ---- 0.2.6: finestra delle novità -------------------------------------------------------------------------------
+
+    /** Ultima versione per cui la finestra delle novità è stata mostrata ("" = mai). */
+    public static String novitaVista(Context c) {
+        return sp(c).getString("novitaVista", "");
+    }
+
+    public static void setNovitaVista(Context c, String v) {
+        sp(c).edit().putString("novitaVista", v).apply();
+    }
+
+    /** Versione installata all'ultimo avvio ("" = prima installazione di un'app che non lo salvava). */
+    public static String ultimaVersione(Context c) {
+        return sp(c).getString("ultimaVersione", "");
+    }
+
+    public static void setUltimaVersione(Context c, String v) {
+        sp(c).edit().putString("ultimaVersione", v).apply();
+    }
+
     /** 0.2.3: ultimo consumo al km valido con la sua ora («valore;ms», vedi Consumo.Memoria). */
     public static String lastPerKm(Context c) {
         return sp(c).getString("consumoUltimo", "");

@@ -50,6 +50,12 @@ final class Comandi {
     private static volatile Cmd curOrarioCmd;
     /** 0.2.2: esito dell'ultimo orario mandato a mano in questa accensione (per {@link Verifiche#orari}). */
     private static volatile String lastOrari;
+    /** 0.2.6: esito dell'ultimo sblocco del connettore in questa accensione (verifica.sblocco). */
+    private static volatile String lastUnlock;
+
+    static String lastUnlock() {
+        return lastUnlock;
+    }
 
     /** Orologio vero: System.nanoTime (SystemClock.uptimeMillis non avanza nelle prove Robolectric). */
     static final Orari.Orologio OROLOGIO = new Orari.Orologio() {
@@ -187,6 +193,7 @@ final class Comandi {
             msg = L.f(R.string.c_err_send, e.getClass().getSimpleName());
             Store.event(ctx, "comando " + what + " · errore " + e);
         }
+        if (cmd == Cmd.UNLOCK) lastUnlock = (ok ? Verifiche.SI + " sbloccato (riletto 2)" : Verifiche.NO + " non riuscito");
         post(done, ok, msg);
     }
 
@@ -310,6 +317,13 @@ final class Comandi {
             case V2L_LIMIT:
                 if (a < 1 || a > 7) return R.string.c_err_value;
                 break;
+            case UNLOCK:
+                // come gli originali: cavo collegato (non in connessione), niente V2L, blocco letto «bloccato»
+                if (a != 2) return R.string.c_err_value;
+                if (s.discharging()) return R.string.c_err_discharging;
+                if (!s.plugged() || s.status == 5) return R.string.c_err_not_plugged;
+                if (s.lock != 1) return R.string.c_err_not_locked;
+                break;
         }
         return 0;
     }
@@ -335,6 +349,8 @@ final class Comandi {
                 return a == 1 ? s.v2x == 1 || s.v2x == 3 || s.status == 13 : s.v2x == 2 || s.v2x == 0 || s.status != 13;
             case V2L_LIMIT:
                 return s.v2xLimitCode == a;
+            case UNLOCK:
+                return s.lock == a;   // 2 = sbloccato (stessi valori in lettura e scrittura)
         }
         return false;
     }
@@ -360,6 +376,8 @@ final class Comandi {
                 return "V2L " + s.v2x + " stato " + s.status;
             case V2L_LIMIT:
                 return "soglia V2L " + s.v2xLimitCode;
+            case UNLOCK:
+                return "blocco " + s.lock + " stato " + s.status;
         }
         return "?";
     }

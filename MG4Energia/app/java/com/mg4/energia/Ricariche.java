@@ -26,7 +26,10 @@ import java.util.Locale;
  *       Guardiano tiene viva la lettura): ogni 2 s in DC, ogni 10 s in AC, ogni 30 s quando non si carica.</li>
  *   <li>kWh: l'auto non dà l'energia caricata su nessun modello (vedi lo studio), quindi si integra la potenza
  *       (tensione × corrente del pacco) nel tempo. Se tra due letture passano più di 90 s (infotainment spento, app
- *       riavviata) quel tratto non si conta e la ricarica è segnata «parziale»: nessun kWh inventato.</li>
+ *       riavviata) quel tratto non si integra. 0.2.6: i suoi kWh si stimano dalla differenza di percentuale ×
+ *       capacità della batteria ({@link StimaRicarica}) e la ricarica è «con stima»; «parziale» solo se manca la
+ *       percentuale. Una lettura senza dati (servizio scollegato) non chiude più la ricarica: è solo una lettura
+ *       mancante.</li>
  *   <li>Curva DC: un punto (percentuale, kW con un filtro leggero) ogni 1,5 s. Si salvano le curve delle ultime 30
  *       ricariche DC.</li>
  *   <li>Dati solo nell'app (cartella privata ricariche/), tenuti 400 giorni. Nei log mai orari o elenchi: solo
@@ -37,7 +40,7 @@ final class Ricariche {
     /** Una ricarica salvata. */
     static final class Sessione {
         long start, end;
-        boolean dc, partial;
+        boolean dc, partial, estimated;   // 0.2.6: estimated = «con stima» (colonna parziale = 2)
         float socFrom = Float.NaN, socTo = Float.NaN, kwh, maxKw;
         int points;
 
@@ -47,7 +50,7 @@ final class Ricariche {
 
         String csv() {
             return String.format(Locale.US, "%d,%d,%s,%d,%.3f,%.1f,%.1f,%.1f,%d,%d", start, end, dc ? "DC" : "AC",
-                    Math.max(0, (end - start) / 1000), kwh, socFrom, socTo, maxKw, partial ? 1 : 0, points);
+                    Math.max(0, (end - start) / 1000), kwh, socFrom, socTo, maxKw, StimaRicarica.colonna(partial, estimated), points);
         }
 
         static Sessione parse(String line) {
@@ -63,6 +66,7 @@ final class Ricariche {
                 s.socTo = Float.parseFloat(p[6]);
                 s.maxKw = Float.parseFloat(p[7]);
                 s.partial = "1".equals(p[8]);
+                s.estimated = "2".equals(p[8]);
                 s.points = Integer.parseInt(p[9]);
                 return s.end >= s.start && s.start > 0 ? s : null;
             } catch (RuntimeException e) {
@@ -81,6 +85,7 @@ final class Ricariche {
     static final float MAX_KW = 400f;
     private static final long POINT_MS = 1500;
     private static final float FILTER = 0.35f;
+    /** Colonna «parziale»: 0 intera, 1 parziale, 2 con stima (0.2.6). */
     static final String CSV_HEADER = "inizio,fine,tipo,durata_s,kwh,percentuale_da,percentuale_a,potenza_max_kw,parziale,punti_curva";
 
     private static final Object LOCK = new Object();
@@ -89,6 +94,16 @@ final class Ricariche {
     private static Sessione cur;
     private static long lastAt, lastPointAt, lastSave;
     private static float lastKw = Float.NaN, filtKw = Float.NaN;
+    // 0.2.6: percentuale all'ultima lettura, letture senza dati, motivo della pausa (una riga di log per ricarica)
+    private static float lastSoc = Float.NaN;
+    private static int missing;
+    private static boolean pauseLogged;
+    /** Ora di avvio di questo processo: un buco che la comprende è un riavvio (infotainment spento o app riavviata). */
+    private static final long PROCESS_START = System.currentTimeMillis();
+    /** Capacità utile ricavata dalle ricariche intere (NaN = non si sa), aggiornata a ogni rilettura dell'elenco. */
+    private static volatile float capacity = Float.NaN;
+    private static volatile long longestGap;
+    private static volatile String longestGapWhy = "";
     private static int notCharging;
     private static boolean resumed;
     private static float[] curSoc = new float[256], curKw = new float[256];
@@ -137,6 +152,12 @@ final class Ricariche {
     private static boolean step(Context c, Stato s, List<String> logs) {
         long now = s.at > 0 ? s.at : System.currentTimeMillis();
         boolean saved = false;
+        // 0.2.6: una lettura senza dati (servizio dell'auto scollegato, stato non letto) non dice niente sulla
+        // ricarica: prima contava come «non in carica» e due di fila chiudevano la ricarica dopo pochi minuti
+        if (!s.connected || s.status < 0) {
+            if (cur != null) missing++;
+            return false;
+        }
         if (!resumed) {
             resumed = true;
             saved = resume(c, s, now, logs);
@@ -155,12 +176,15 @@ final class Ricariche {
                 lastAt = now;
                 lastKw = Float.NaN;
                 filtKw = Float.NaN;
+                lastSoc = soc;
+                missing = 0;
+                pauseLogged = false;
                 curN = 0;
                 livePoints = 0;
                 lastPointAt = 0;
                 logs.add("ricariche: registrazione avviata (" + (dc ? "DC" : "AC") + ")");
             } else if (now - lastAt > GAP_MS) {
-                cur.partial = true;   // tratto senza letture: non si integra
+                gap(logs, now, soc, why(now));   // tratto senza letture: 0.2.6 stima dalla percentuale
             } else if (!Float.isNaN(kw) && !Float.isNaN(lastKw) && now > lastAt) {
                 cur.kwh += (kw + lastKw) / 2f * (now - lastAt) / 3_600_000f;
             }
@@ -177,6 +201,8 @@ final class Ricariche {
             cur.end = now;
             lastAt = now;
             lastKw = kw;
+            if (!Float.isNaN(soc)) lastSoc = soc;
+            missing = 0;
             notCharging = 0;
             liveMax = cur.maxKw;
             liveDc = dc;
@@ -187,9 +213,56 @@ final class Ricariche {
             }
         } else if (cur != null) {
             notCharging++;
-            if (notCharging >= 2 || now - lastAt > GAP_MS) saved |= close(c, logs, "fine della ricarica");
+            if (now - lastAt > GAP_MS) {
+                // la ricarica è finita durante il buco: la percentuale di adesso è quella di fine ricarica
+                gap(logs, now, soc, why(now));
+                saved |= close(c, logs, "fine della ricarica (dopo un buco)");
+            } else if (notCharging >= 2) {
+                saved |= close(c, logs, "fine della ricarica");
+            }
         }
         return saved;
+    }
+
+    /** Motivo di un buco nelle letture, per il log. */
+    private static String why(long now) {
+        if (lastAt < PROCESS_START) return "app riavviata o infotainment spento (auto spenta)";
+        if (missing > 0) return "servizio dell'auto senza dati (" + missing + " letture)";
+        return "nessuna lettura (auto in sonno o processo fermo)";
+    }
+
+    /**
+     * 0.2.6: tratto di almeno 90 s senza letture nella ricarica in corso (sotto LOCK). Se ci sono la percentuale di
+     * prima e quella di adesso, i kWh si stimano e la ricarica è «con stima»; altrimenti è «parziale». Una riga di log
+     * per ricarica, con il motivo e la ripresa.
+     */
+    private static void gap(List<String> logs, long now, float soc, String why) {
+        long len = now - lastAt;
+        float cap = capacity;
+        boolean presunta = Float.isNaN(cap);
+        if (presunta) cap = StimaRicarica.PRESUNTA;
+        float kwh = StimaRicarica.kwhBuco(lastSoc, soc, cap);
+        if (Float.isNaN(kwh)) {
+            cur.partial = true;
+        } else {
+            cur.kwh += kwh;
+            cur.estimated = true;
+            if (!Float.isNaN(soc)) cur.socTo = soc;
+            float kw = !Float.isNaN(lastKw) ? lastKw : cur.maxKw > 0 ? cur.maxKw : Float.NaN;
+            cur.end = StimaRicarica.fineStimata(lastAt, now, kwh, kw);
+        }
+        if (len > longestGap) {
+            longestGap = len;
+            longestGapWhy = why;
+        }
+        if (!pauseLogged) {
+            pauseLogged = true;
+            logs.add("ricariche: pausa delle letture · " + why + " · riprese · " + StimaRicarica.riga(len, kwh, cap, presunta)
+                    + (Float.isNaN(kwh) ? " · parziale" : ""));
+        }
+        lastSoc = soc;
+        lastKw = Float.NaN;
+        missing = 0;
     }
 
     private static void addPoint(float soc, float kw) {
@@ -207,6 +280,9 @@ final class Ricariche {
     private static boolean close(Context c, List<String> logs, String why) {
         Sessione s = cur;
         cur = null;
+        lastSoc = Float.NaN;
+        missing = 0;
+        pauseLogged = false;
         recording = false;
         livePoints = 0;
         liveMax = Float.NaN;
@@ -226,7 +302,7 @@ final class Ricariche {
         curN = 0;
         logs.add(String.format(Locale.US, "ricariche: salvata %s · %d min · %.2f kWh · %s → %s · max %.1f kW · %d punti%s%s",
                 s.dc ? "DC" : "AC", s.minutes(), s.kwh, pct(s.socFrom), pct(s.socTo), s.maxKw, s.points,
-                s.partial ? " · parziale" : "", ok ? "" : " · ERRORE di scrittura: " + writeError));
+                s.partial ? " · parziale" : s.estimated ? " · con stima" : "", ok ? "" : " · ERRORE di scrittura: " + writeError));
         return ok;
     }
 
@@ -265,18 +341,28 @@ final class Ricariche {
         lastAt = at;
         lastKw = Float.NaN;
         filtKw = Float.NaN;
+        lastSoc = old.socTo;
+        missing = 0;
+        pauseLogged = false;
         curN = 0;
         if (old.dc) {
             float[][] pts = readCurve(c, old.start);
             if (pts != null) for (int k = 0; k < pts[0].length; k++) addPoint(pts[0][k], pts[1][k]);
         }
-        boolean same = s.charging() && s.dcCharging() == old.dc && now - at < 15 * 60_000L;
+        float soc = s.soc >= 0 && s.soc <= 100 ? s.soc : Float.NaN;
+        // 0.2.6: anche dopo ore (ricarica ad auto spenta) la stessa ricarica continua se è ancora in corso
+        boolean same = s.charging() && s.dcCharging() == old.dc && now - at < 24 * 3_600_000L;
         if (same) {
-            if (now - at > GAP_MS) old.partial = true;
+            if (now - at > GAP_MS) gap(logs, now, soc, "app riavviata o infotainment spento (auto spenta)");
             logs.add("ricariche: ripresa la ricarica in corso (" + (old.dc ? "DC" : "AC") + ")");
             return false;
         }
-        old.partial = old.partial || now - at > GAP_MS;
+        // finita mentre l'infotainment era spento: la percentuale di adesso è quella di fine ricarica (entro un giorno,
+        // e con l'auto appena accesa: prima di guidare l'infotainment si riaccende per forza)
+        if (now - at > GAP_MS) {
+            if (now - at < 24 * 3_600_000L) gap(logs, now, soc, "app riavviata o infotainment spento (auto spenta)");
+            else old.partial = true;
+        }
         return close(c, logs, "ripresa dopo il riavvio");
     }
 
@@ -399,6 +485,9 @@ final class Ricariche {
             if (s != null) out.add(s);
         }
         Collections.sort(out, (a, b) -> Long.compare(b.start, a.start));
+        List<StimaRicarica.Dato> d = new ArrayList<>(out.size());
+        for (Sessione x : out) d.add(new StimaRicarica.Dato(x.kwh, x.socFrom, x.socTo, !x.partial && !x.estimated));
+        capacity = StimaRicarica.capacita(d);   // 0.2.6: per la stima dei buchi
         list = Collections.unmodifiableList(out);
         loading = false;
     }
@@ -511,20 +600,40 @@ final class Ricariche {
         String rec = recording ? "in corso (" + (liveDc ? "DC" : "AC") + ")" : "ferma, nessuna ricarica";
         String err = writeError;
         if (l == null) return "… elenco non ancora caricato · registrazione " + rec;
-        int ac = 0, dc = 0, part = 0;
+        int ac = 0, dc = 0, part = 0, est = 0;
         for (Sessione s : l) {
             if (s.dc) dc++;
             else ac++;
             if (s.partial) part++;
+            if (s.estimated) est++;
         }
         String last = "";
         if (!l.isEmpty()) {
             Sessione s = l.get(0);
             last = String.format(Locale.US, " · ultima %s %d min %.2f kWh %s → %s max %.1f kW%s", s.dc ? "DC" : "AC", s.minutes(),
-                    s.kwh, pct(s.socFrom), pct(s.socTo), s.maxKw, s.partial ? " parziale" : "");
+                    s.kwh, pct(s.socFrom), pct(s.socTo), s.maxKw, s.partial ? " parziale" : s.estimated ? " con stima" : "");
         }
         return (err != null ? Verifiche.NO + " errore di scrittura " + err : Verifiche.SI) + " " + l.size()
-                + " ricariche salvate (AC " + ac + ", DC " + dc + ", parziali " + part + ") · kWh integrati dalla potenza · registrazione "
-                + rec + last;
+                + " ricariche salvate (AC " + ac + ", DC " + dc + ", parziali " + part + ", con stima " + est
+                + ") · kWh integrati dalla potenza · registrazione " + rec + last;
+    }
+
+    /** 0.2.6: riga di verifica.ricariche (nessun orario: solo conteggi, durate e motivi). */
+    static String verifyGaps() {
+        List<Sessione> l = list;
+        float cap = capacity;
+        String c = Float.isNaN(cap) ? "capacità presunta " + StimaRicarica.nome(StimaRicarica.PRESUNTA) + " (nessuna ricarica intera)"
+                : "capacità " + StimaRicarica.nome(cap) + " (dalle ricariche intere)";
+        long g = longestGap;
+        String buco = g == 0 ? "nessun buco in questa accensione"
+                : "buco più lungo " + (g >= 3_600_000L ? g / 3_600_000L + " h " + g % 3_600_000L / 60_000 + " min" : g / 60_000 + " min")
+                + " (" + longestGapWhy + ")";
+        if (l == null) return "… elenco non ancora caricato · " + c + " · " + buco;
+        int part = 0, est = 0;
+        for (Sessione s : l) {
+            if (s.partial) part++;
+            if (s.estimated) est++;
+        }
+        return Verifiche.SI + " " + l.size() + " ricariche salvate · parziali " + part + " · con stima " + est + " · " + c + " · " + buco;
     }
 }

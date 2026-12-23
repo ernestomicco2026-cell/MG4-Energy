@@ -24,7 +24,13 @@ interface Backend {
         /** Scarica V2L: 1 avvia, 2 ferma. */
         V2L,
         /** Soglia minima della scarica V2L: codice 1..7 = 20..80 %. */
-        V2L_LIMIT
+        V2L_LIMIT,
+        /**
+         * 0.2.6: blocco del connettore di ricarica (ELEC_CLCK_CTRL): 1 blocca, 2 sblocca. Stessi valori in lettura e
+         * scrittura, come le app originali (EvCharge SWI69/SWI132 ChargeManageFragment, VehicleSettings SWI68
+         * ChargeManagementViewModel, chargesettings SWI133). L'app usa solo 2 (tasto «Sblocca connettore»).
+         */
+        UNLOCK
     }
 
     /** Nome per i log (es. "servizio SAIC"). */

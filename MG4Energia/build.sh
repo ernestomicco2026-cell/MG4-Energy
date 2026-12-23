@@ -57,7 +57,7 @@ hash_ok() {  # $1 = file, $2 = sha256 atteso
 }
 
 TMP_DL="$(mktemp -d)"
-trap 'rm -rf "$TMP_DL"; rm -f "$ROOT/build/gen/com/mg4/energia/LogConfig.java"' EXIT
+trap 'rm -rf "$TMP_DL"; rm -f "$ROOT/build/gen/com/mg4/energia/LogConfig.java" "$ROOT/build/gen/com/mg4/energia/AbrpConfig.java"' EXIT
 
 if [ ! -f "$T/android.jar" ]; then
   echo "==> tools/android.jar mancante: scarico la piattaforma Android API 28 (platform-28_r06)"
@@ -168,16 +168,44 @@ if not tok or not relay:
     print("    Compilo lo stesso, ma questo APK NON invierà i log.")
 PY
 
+# 0.2.6: chiave dell'app per ABRP (Telemetry API di Iternio): tools/abrp-key.txt oppure la variabile MG4_ABRP_KEY.
+# Segreta come la chiave dei log: mai nel repository, mai stampata. Diventa una classe generata in build/, cancellata
+# subito dopo la compilazione. Se manca, l'APK si compila lo stesso e la voce ABRP resta nascosta.
+python3 - "$T/abrp-key.txt" "$OUT/gen/com/mg4/energia/AbrpConfig.java" <<'PY'
+import os, random, re, sys
+src, dst = sys.argv[1], sys.argv[2]
+if os.path.exists(src):
+    key, fonte = open(src).read().strip(), os.path.relpath(src)
+else:
+    key, fonte = os.environ.get("MG4_ABRP_KEY", "").strip(), "variabile MG4_ABRP_KEY"
+key = re.sub(r"[^A-Za-z0-9_\-]", "", key)
+if key.startswith(("ghp_", "github_pat_", "gho_", "ghs_")):
+    print("    ERRORE: tools/abrp-key.txt contiene un token GitHub, non la chiave di ABRP.")
+    sys.exit(1)
+k = [random.randrange(1, 255) for _ in key]
+a = [ord(ch) ^ k[i] for i, ch in enumerate(key)]
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+j = lambda v: ",".join(map(str, v))
+open(dst, "w").write(
+    "package com.mg4.energia;\n\n/** Generato da build.sh: non modificare, non salvare in git. */\n"
+    "final class AbrpConfig {\n    private AbrpConfig() {}\n"
+    "    private static final int[] A = {%s};\n    private static final int[] B = {%s};\n"
+    "    /** Chiave dell'app per la Telemetry API di Iternio (\"\" = assente). */\n    static String key() {\n"
+    "        char[] c = new char[A.length];\n        for (int i = 0; i < A.length; i++) c[i] = (char) (A[i] ^ B[i]);\n"
+    "        return new String(c);\n    }\n}\n" % (j(a), j(k)))
+print("    chiave ABRP: " + ("presente (da %s)" % fonte if key else "ASSENTE: compilo lo stesso, la voce ABRP resta nascosta"))
+PY
+
 echo "==> java (javac, bytecode 8)"
 find "$SRC" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 # API Java 8 dal JDK (lambda), API Android da android.jar
 if ! javac -nowarn -encoding UTF-8 --release 8 -classpath "$ANDROID_JAR" \
      -d "$OUT/classes" @"$OUT/sources.txt" > "$OUT/javac.log" 2>&1; then
   grep -v 'Picked up JAVA_TOOL_OPTIONS' "$OUT/javac.log"
-  rm -f "$OUT/gen/com/mg4/energia/LogConfig.java"
+  rm -f "$OUT/gen/com/mg4/energia/LogConfig.java" "$OUT/gen/com/mg4/energia/AbrpConfig.java"
   echo "compilazione fallita"; exit 1
 fi
-rm -f "$OUT/gen/com/mg4/energia/LogConfig.java"   # non lascio in giro il sorgente col token
+rm -f "$OUT/gen/com/mg4/energia/LogConfig.java" "$OUT/gen/com/mg4/energia/AbrpConfig.java"   # non lascio in giro i sorgenti con le chiavi
 grep -v -E '^(Picked up JAVA_TOOL_OPTIONS|Note: )' "$OUT/javac.log" || true
 
 echo "==> dex (D8)"
