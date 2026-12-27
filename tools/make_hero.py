@@ -102,12 +102,12 @@ def main():
     d.text((x, 150), "MG4 Energia", font=medium(86), fill=TEXT)
     d.text((x, 258), "SWI68 · SWI69 · SWI132 · SWI133", font=regular(40), fill=SUB)
     d.rounded_rectangle((x, 330, x + 64, 336), radius=3, fill=BATTERY)
-    d.text((x, 372), "Ricarica, consumi e V2L", font=regular(38), fill=TEXT)
+    d.text((x, 372), "Ricarica, consumi, V2L e ABRP", font=regular(38), fill=TEXT)
     d.text((x, 420), "per la tua MG4", font=regular(38), fill=TEXT)
-    d.text((x, 488), "Charging, consumption and V2L", font=italic(32), fill=SUB)
+    d.text((x, 488), "Charging, consumption, V2L and ABRP", font=italic(32), fill=SUB)
     d.text((x, 530), "for your MG4", font=italic(32), fill=SUB)
 
-    hero.convert("RGB").save(out, optimize=True)
+    hero.convert("RGB").save(out)
     print("scritta", os.path.normpath(out))
 
 
