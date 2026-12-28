@@ -382,10 +382,9 @@
     <string name="ab_e_server" formatted="false">ABRP server error, it will retry later</string>
     <string name="ab_data">Data use: about %1$s MB per hour while driving, much less when parked</string>
     <string name="ab_help" formatted="false">Every 10 seconds while driving, every minute when parked or charging, nothing when the car is off. Data goes only to A Better Routeplanner; the token stays in the car.</string>
-    <string name="o_title" formatted="false">Workshop mode</string>
-    <string name="o_sub" formatted="false">For servicing: the original app stays, updates and ABRP paused</string>
-    <string name="o_until">On until %1$s, then it turns off by itself</string>
-    <string name="o_until_store">On from MG4 Store until %1$s (end it from the Store)</string>
+    <string name="o_title" formatted="false">Workshop mode (all MG4 apps)</string>
+    <string name="o_sub" formatted="false">Brings back the original MG apps and stops updates and notices of all MG4 apps.</string>
+    <string name="o_until">On until %1$s at %2$s</string>
     <string name="o_end" formatted="false">End</string>
     <string name="o_days">%1$d d</string>
     <string name="nv_title">What\'s new in version %1$s</string>
@@ -394,4 +393,33 @@
     <string name="nv_026_3" formatted="false">Consumption fixed on the SWI132; values the car does not give show «--»</string>
     <string name="nv_026_4" formatted="false">«Unlock connector» button on the Charging screen, with the cable plugged in</string>
     <string name="nv_026_5" formatted="false">Workshop mode in System; «Uninstall» also works on the SWI133</string>
+    <string name="o_start" formatted="false">Turn on</string>
+    <string name="o_open_store" formatted="false">Open MG4 Store</string>
+    <string name="o_q_title">Workshop mode for %1$d days?</string>
+    <string name="o_q_text" formatted="false">• The original MG apps come back (the Energy app too)\n• No updates and no notices in all MG4 apps\n• It ends by itself when it expires, or with «End»</string>
+    <string name="o_no_write" formatted="false">This app cannot change workshop mode: use MG4 Store</string>
+    <string name="o_no_store" formatted="false">MG4 Store is not installed</string>
+    <string name="s_theme_launcher" formatted="false">The theme follows MG4 Launcher</string>
+    <string name="st_charges" formatted="false">Charges</string>
+    <string name="st_trips" formatted="false">Trips</string>
+    <string name="tr_title" formatted="false">Average consumption</string>
+    <string name="tr_months" formatted="false">Months</string>
+    <string name="tr_period_months">last %1$d months</string>
+    <string name="tr_totals">Total: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_last" formatted="false">Latest trips</string>
+    <string name="tr_none" formatted="false">No trips yet: the first one is saved when the car is turned off.</string>
+    <string name="tr_live" formatted="false">In progress</string>
+    <string name="tr_graph_btn" formatted="false">Chart</string>
+    <string name="tr_graph_title" formatted="false">Trip consumption</string>
+    <string name="tr_graph_missing" formatted="false">Chart not available for this trip</string>
+    <string name="tr_avg" formatted="false">Average</string>
+    <string name="tr_used" formatted="false">Energy used</string>
+    <string name="tr_regen" formatted="false">Recovered</string>
+    <string name="tr_battery" formatted="false">Battery used</string>
+    <string name="c_calc_app" formatted="false">calculated by the app</string>
+    <string name="c_below_one" formatted="false">less than 1 kWh</string>
+    <string name="nv_027_1" formatted="false">Trips: consumption, recovery and chart of every trip (Statistics → Trips)</string>
+    <string name="nv_027_2" formatted="false">More precise statistics on the MG4 MY23 and MY24</string>
+    <string name="nv_027_3" formatted="false">Workshop mode shared by all MG4 apps, also from here (Settings → System)</string>
+    <string name="nv_027_4" formatted="false">The day and night theme follows MG4 Launcher</string>
 </resources>

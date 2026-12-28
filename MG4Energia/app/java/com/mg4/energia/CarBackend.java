@@ -399,8 +399,62 @@ final class CarBackend implements Backend {
         readOutside(s);
         readIgnition(s);
         readSpeed(s);
+        readOdo(s);
         readGear(s);
+        studio(s);
         return s;
+    }
+
+    // ---- 0.2.7: contachilometri per i viaggi e studio delle proprietà di consumo (sola lettura) --------------------
+
+    /** Contachilometri standard di Android (PERF_ODOMETER, km), dallo stesso manager della velocità. */
+    static final int PERF_ODOMETER = 291504644;
+    private volatile boolean odoFailed;
+
+    private void readOdo(Stato s) {
+        Object m = prop;
+        if (m == null || odoFailed) return;
+        try {
+            Object v = m.getClass().getMethod("getFloatProperty", int.class, int.class).invoke(m, PERF_ODOMETER, 0);
+            if (v instanceof Float && (Float) v > 0) s.odoKm = (Float) v;
+        } catch (Throwable e) {
+            odoFailed = true;   // un tentativo per accensione: niente errori a ogni lettura
+            Store.event(ctx, "contachilometri: non disponibile (" + cause(e) + ") · km dei viaggi dalla velocità");
+        }
+    }
+
+    private int studioReads;
+
+    /** Intero per lo studio: NaN se non si legge (i() darebbe −1, che si confonde con un valore). */
+    private float iv(Object m, int id) {
+        Object v = get(null, m, Integer.class, id, "studio");
+        return v instanceof Integer ? (float) (Integer) v : Float.NaN;
+    }
+
+    /**
+     * Proprietà del CarService che l'app Energia originale e il quadro usano per i consumi, lette in sola lettura alla
+     * terza lettura e poi ogni 300 letture (circa 10 minuti in marcia): valore, tipo e se cambia (StudioConsumi).
+     */
+    private void studio(Stato s) {
+        studioReads++;
+        if (studioReads != 3 && studioReads % 300 != 0) return;
+        StudioConsumi.prova("CRNT_AVG_ELEC_CSUMP", f(null, bms, 560002075, "studio"));
+        StudioConsumi.prova("BAT_ELEC_ENRG_AVG_RATE", f(null, bms, 560002081, "studio"));
+        StudioConsumi.prova("VEH_ACTU_ELEC_CSUMP", f(null, bms, 560002127, "studio"));
+        StudioConsumi.prova("VEH_ACTU_ELEC_CSUMP_V", iv(bms, 557904976));
+        StudioConsumi.prova("VEH_CLTC_ELEC_CSUMP", f(null, bms, 560002125, "studio"));
+        StudioConsumi.prova("VEH_CLTC_ELEC_CSUMP_V", iv(bms, 557904974));
+        StudioConsumi.prova("BMS_ODO_FCT", iv(bms, 557904967));
+        StudioConsumi.prova("BMS_ODO_FCTV", iv(bms, 557904968));
+        StudioConsumi.prova("VEHICLE_SPEED_AVG", iv(aad, 557883870));
+        StudioConsumi.prova("VEHICLE_SPEED_AVG_V", iv(aad, 557883869));
+        StudioConsumi.prova("TOTAL_MILEAGE", iv(sensor, 557847910));
+        StudioConsumi.prova("DISTANCE_ROLLING_COUNT_AVERAGE_DRIVEN", f(null, sensor, 559945126, "studio"));
+        StudioConsumi.prova("PERF_ODOMETER", s.odoKm);
+        StudioConsumi.prova("TOTAL_AFT_ST (serie 1/2)", s.totStart);
+        StudioConsumi.prova("ACC_AFT_ST (serie 1/2)", s.accStart);
+        StudioConsumi.prova("RGEN_AFT_ST (serie 1/2)", s.regenStart);
+        if (studioReads == 3) Store.event(ctx, "studio.consumi: " + StudioConsumi.riga(Model.get(ctx)));
     }
 
     /** ID della serie scelta (second = seconda serie, come EvCharge sulle MY24); l'altra solo se questa non si legge. */

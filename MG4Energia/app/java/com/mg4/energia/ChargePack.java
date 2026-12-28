@@ -87,7 +87,7 @@ public final class ChargePack {
         String log = ChargePackLogic.logText(slug(color), w, used, busy);
         if (!log.equals(lastUseLog)) {
             lastUseLog = log;
-            Diag.put("animazione.pacchetto", log);
+            Diag.putDaily("animazione.pacchetto", log);   // 0.2.7: la stessa riga una volta al giorno
         }
         return used;
     }
@@ -158,6 +158,13 @@ public final class ChargePack {
                 if (complete(c, color, wheel)) {
                     removeOthers(c, color, wheel);   // il nuovo è scaricato e controllato: il vecchio (e il ripiego) non serve più
                     buildFrames(c, color, wheel);
+                } else if (!ChargePackLogic.AERO.equals(wheel) && !inAttesa(color, wheel) && !complete(c, color, ChargePackLogic.AERO)) {
+                    // 0.2.7: il pacchetto del cerchio non è arrivato e il ripiego Aero 17" non c'è: si scarica il ripiego
+                    Diag.putDaily("ricarica.pacchetto", "ripiego: scarico Aero 17\" di " + color + " (il pacchetto " + wheel + " non è arrivato)");
+                    String err = state;
+                    download(c, color, ChargePackLogic.AERO, dataOk);
+                    if (complete(c, color, ChargePackLogic.AERO)) buildFrames(c, color, ChargePackLogic.AERO);
+                    state = err + " · ripiego Aero 17\": " + state;   // il motivo del pacchetto mancante resta visibile
                 }
                 generation++;
             } finally {
@@ -171,6 +178,12 @@ public final class ChargePack {
                 if (a != null && (!same || (Boolean) a[3])) ensure(c, (String) a[0], (String) a[1], true, (Boolean) a[3]);
             }
         }, "mg4-animazione").start();
+    }
+
+    /** 0.2.7: questo pacchetto aspetta l'ok per la rete dati o il Wi-Fi (allora niente riserva: arriva dopo). */
+    private static boolean inAttesa(String color, String wheel) {
+        String[] w = waiting;
+        return w != null && w[0].equals(color) && ChargePackLogic.norm(w[1]).equals(wheel);
     }
 
     /** 0.2.2: richiesta arrivata mentre un controllo era in corso {colore, cerchio, force, dataOk}, null se nessuna. */
@@ -297,13 +310,15 @@ public final class ChargePack {
         try {
             entry = entry(color, wheel);
         } catch (Exception e) {
-            state = "pacchetto " + name + " assente (animazioni.json non disponibile)";
-            Diag.put("ricarica.pacchetto", state);
+            // 0.2.7: con il motivo (codice HTTP o tipo di errore) e una volta al giorno
+            state = "pacchetto " + name + " assente (animazioni.json non disponibile: " + e.getClass().getSimpleName()
+                    + (e.getMessage() == null ? "" : " " + e.getMessage()) + ")";
+            Diag.putDaily("ricarica.pacchetto", state);
             return;
         }
         if (entry == null) {
             state = "pacchetto " + name + " assente (non c'è in animazioni.json)";
-            Diag.put("ricarica.pacchetto", state);
+            Diag.putDaily("ricarica.pacchetto", state);
             return;
         }
         String url = entry.optString("url", ""), sha = entry.optString("sha256", "").toLowerCase(Locale.ROOT);
@@ -362,7 +377,8 @@ public final class ChargePack {
             state = "pacchetto " + name + " · errore di download: " + e.getClass().getSimpleName()
                     + (e.getMessage() == null ? "" : " " + e.getMessage()) + " (riprende la prossima volta)";
         }
-        Diag.put("ricarica.pacchetto", state);
+        if (failed) Diag.putDaily("ricarica.pacchetto", state);   // 0.2.7: l'errore che si ripete una volta al giorno
+        else Diag.put("ricarica.pacchetto", state);
     }
 
     /** Download con ripresa: se c'è già una parte del file si chiede solo il resto (Range). */

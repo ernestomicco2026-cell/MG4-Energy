@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.2.6.apk"><img alt="Scarica / Download 0.2.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.2.7.apk"><img alt="Scarica / Download 0.2.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -43,6 +43,12 @@
 <sub><b>Curva DC</b> in tempo reale nella ricarica rapida · <i><b>DC curve</b> in real time while fast charging</i></sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="docs/energia-0.2.7-viaggi-notte.png" alt="Viaggi" width="100%"><br>
+<sub><b>Viaggi</b>: consumo medio per giorno, settimana o mese e ultimi viaggi · <i><b>Trips</b>: average consumption per day, week or month and latest trips</i></sub></td>
+<td width="50%" valign="top"><img src="docs/energia-0.2.7-viaggio-grafico-giorno.png" alt="Grafico del viaggio" width="100%"><br>
+<sub><b>Grafico del viaggio</b>, con il recupero in verde sotto lo zero · <i><b>Trip chart</b>, with recovery in green below zero</i></sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/energia-0.2.6-statistiche-notte.png" alt="Statistiche" width="100%"><br>
 <sub><b>Statistiche</b>: kWh in AC e DC, ultime ricariche · <i><b>Statistics</b>: AC and DC kWh, recent charges</i></sub></td>
 <td width="50%" valign="top"><img src="docs/energia-0.2.6-programma-giorno.png" alt="Programma" width="100%"><br>
@@ -61,10 +67,10 @@
 <sub><b>Sblocca connettore</b>, con il cavo collegato · <i><b>Unlock connector</b>, with the cable plugged in</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/energia-0.2.6-novita-notte.png" alt="Novità della versione" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/energia-0.2.7-novita-notte.png" alt="Novità della versione" width="100%"><br>
 <sub><b>Novità della versione</b>, dopo ogni aggiornamento · <i><b>What's new</b>, after every update</i></sub></td>
-<td width="50%" valign="top"><img src="docs/energia-0.2.6-sistema-giorno.png" alt="Sistema" width="100%"><br>
-<sub><b>Sistema</b>: modalità officina, Licenza e Disinstalla · <i><b>System</b>: workshop mode, License and Uninstall</i></sub></td>
+<td width="50%" valign="top"><img src="docs/energia-0.2.7-officina-giorno.png" alt="Sistema" width="100%"><br>
+<sub><b>Sistema</b>: modalità officina per tutte le app MG4, Licenza e Disinstalla · <i><b>System</b>: workshop mode for all MG4 apps, License and Uninstall</i></sub></td>
 </tr>
 </table>
 
@@ -89,12 +95,16 @@ puoi tornarci quando vuoi.
 - **Curva DC e statistiche:** curva della ricarica rapida in tempo reale, kWh in AC e DC per giorno e settimana,
   elenco delle ricariche (solo nell'app), esportazione in CSV. Se l'infotainment resta spento durante una ricarica, i
   kWh mancanti si stimano dalla percentuale.
+- **Viaggi:** ogni viaggio, dall'accensione allo spegnimento, con durata, km, kWh usati e recuperati, media e batteria
+  usata; grafico del consumo (scala da −10 a 30 kWh/100 km, il recupero in verde) e medie per giorno, settimana e mese.
+  Restano solo nell'app.
 - **V2L** (se l'auto ce l'ha): soglia minima dal 20 all'80 %, tempo e autonomia a fine scarica.
 - **ABRP:** dati dal vivo verso A Better Routeplanner.
-- **Modalità officina:** per 1, 3 o 7 giorni resta l'app originale.
+- **Modalità officina (tutte le app MG4):** per 1, 3 o 7 giorni tornano le app originali MG e si fermano aggiornamenti
+  e avvisi di tutte le app MG4.
 - **Autodiagnosi** al primo avvio: controlla permessi e dati dell'auto, sistema da sola quello che può e spegne quello
   che sull'auto non si legge.
-- **Tema** giorno e notte come il launcher. **8 lingue:** italiano, inglese, spagnolo, tedesco, portoghese, francese,
+- **Tema** giorno e notte: segue MG4 Launcher. **8 lingue:** italiano, inglese, spagnolo, tedesco, portoghese, francese,
   turco e polacco.
 
 Ogni comando parte solo ad auto ferma in **P**: l'app ricontrolla l'auto subito prima dell'invio, rilegge il valore
@@ -114,7 +124,7 @@ Apri [MG4 Store](https://github.com/ernestomicco2026-cell/store) (è già nel la
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Energia-0.2.6.apk
+adb install -r -f MG4Energia-0.2.7.apk
 ```
 
 Alla prima apertura MG4 Energia attiva il suo servizio di accessibilità (serve solo a sapere quando si apre l'app
@@ -141,7 +151,8 @@ il token, incollalo in MG4 Energia e accendi «Invia i dati ad ABRP».
 
 - **Per un momento:** Impostazioni → App originale → «App Energia originale» → **Apri**.
 - **Per sempre, senza disinstallare:** spegni «Usa MG4 Energia al posto dell'originale».
-- **Per il tagliando:** Impostazioni → Sistema → **Modalità officina**, per 1, 3 o 7 giorni. Finisce da sola.
+- **Per il tagliando:** Impostazioni → Sistema → **Modalità officina (tutte le app MG4)**, per 1, 3 o 7 giorni, poi
+  **Attiva**. Vale per tutte le app MG4 e finisce da sola; **Termina** la chiude prima.
 - **Disinstallare:** Impostazioni → Sistema → **Disinstalla**, oppure da MG4 Store.
 
 ### Segnalare un problema
@@ -159,17 +170,17 @@ MG4 Energia è e resterà **gratuita**. Se ti è utile puoi lasciare un'offerta 
 
 ### Versioni
 
-#### 0.2.6
+#### 0.2.7
 Novità
-- ABRP: dati dal vivo verso A Better Routeplanner (Impostazioni → Collegamenti), con il token dell'auto; posizione facoltativa
-- Ricarica: tasto «Sblocca connettore», solo con il cavo collegato e il connettore bloccato
-- Sistema: modalità officina per 1, 3 o 7 giorni
-- Dopo un aggiornamento, una finestra con le novità della versione
+- Viaggi (Statistiche → Viaggi): ogni viaggio con durata, km, kWh usati e recuperati, media e batteria usata; grafico del consumo con il recupero sotto lo zero; medie per giorno, settimana e mese
+- Modalità officina comune a tutte le app MG4: si accende e si termina anche da MG4 Energia (Impostazioni → Sistema)
+- Il tema giorno e notte segue MG4 Launcher; in Aspetto e lingua c'è la riga «Il tema segue MG4 Launcher»
+- Una versione saltata in MG4 Store non viene più proposta (gli aggiornamenti obbligatori restano)
 
 Correzioni
-- Ricariche: quando l'infotainment resta spento durante la ricarica, i kWh mancanti si stimano dalla percentuale e la ricarica è «con stima» invece di «parziale». Le letture senza dati non chiudono più la ricarica a metà; il servizio dell'auto si ricollega da solo
-- Consumi: sulla SWI132 si leggono i valori giusti, come nell'app originale; i valori che l'auto non dà mostrano «--» con «non disponibile su questa auto»
-- «Disinstalla» funziona anche sulla SWI133 e, se non riesce, indica MG4 Store
+- Statistiche più precise sulle MG4 MY23 e MY24 (SWI69 e SWI132): l'auto dà i kWh solo interi, quindi «Dall'accensione» usa i kWh calcolati dall'app e uno 0 diventa «--» con «meno di 1 kWh»
+- Animazione di ricarica: se il pacchetto dei cerchi non arriva si scarica l'Aero 17" come riserva; gli errori che si ripetono finiscono nel log una volta al giorno
+- All'accensione dell'auto nulla legge le preferenze prima dello sblocco del sistema
 
 Versioni precedenti: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -191,12 +202,16 @@ can go back whenever you want.
 - **Consumption:** average, total, climate and accessories, recovered energy, with the trend chart.
 - **DC curve and statistics:** real-time fast-charging curve, AC and DC kWh per day and week, list of charges (only in
   the app), CSV export. If the infotainment stays off during a charge, the missing kWh are estimated from the percentage.
+- **Trips:** every trip, from switching on to switching off, with duration, km, kWh used and recovered, average and
+  battery used; consumption chart (scale from −10 to 30 kWh/100 km, recovery in green) and averages per day, week and
+  month. They stay only in the app.
 - **V2L** (if the car has it): minimum level from 20 to 80 %, time and range at the end of discharge.
 - **ABRP:** live data to A Better Routeplanner.
-- **Workshop mode:** for 1, 3 or 7 days the original app stays.
+- **Workshop mode (all MG4 apps):** for 1, 3 or 7 days the original MG apps come back and updates and notices of all
+  MG4 apps stop.
 - **Self-check** on first start: it checks permissions and car data, fixes what it can by itself and turns off whatever
   cannot be read on the car.
-- Day and night **theme** like the launcher. **8 languages:** Italian, English, Spanish, German, Portuguese, French,
+- Day and night **theme**: it follows MG4 Launcher. **8 languages:** Italian, English, Spanish, German, Portuguese, French,
   Turkish and Polish.
 
 Every command is sent only with the car stopped in **P**: the app checks the car again right before sending, reads the
@@ -216,7 +231,7 @@ Energia and tap **Install**.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Energia-0.2.6.apk
+adb install -r -f MG4Energia-0.2.7.apk
 ```
 
 On first opening MG4 Energy turns on its accessibility service (only to know when the original app opens, it does not
@@ -243,7 +258,8 @@ MG4 Energy and turn on «Send data to ABRP».
 
 - **For a moment:** Settings → Original app → «Original Energy app» → **Open**.
 - **For good, without uninstalling:** turn off «Use MG4 Energy instead of the original».
-- **For servicing:** Settings → System → **Workshop mode**, for 1, 3 or 7 days. It ends by itself.
+- **For servicing:** Settings → System → **Workshop mode (all MG4 apps)**, for 1, 3 or 7 days, then **Turn on**. It
+  applies to all MG4 apps and ends by itself; **End** stops it earlier.
 - **Uninstalling:** Settings → System → **Uninstall**, or from MG4 Store.
 
 ### Reporting a problem
@@ -261,17 +277,17 @@ amount: even **€2** is a precious help. So are a star on the repository or a p
 
 ### Changelog
 
-#### 0.2.6
+#### 0.2.7
 New
-- ABRP: live data to A Better Routeplanner (Settings → Connections), with the car token; position optional
-- Charging: «Unlock connector» button, only with the cable plugged in and the connector locked
-- System: workshop mode for 1, 3 or 7 days
-- After an update, a window with what's new in the version
+- Trips (Statistics → Trips): every trip with duration, km, kWh used and recovered, average and battery used; consumption chart with recovery below zero; averages per day, week and month
+- Workshop mode shared by all MG4 apps: it can be turned on and ended from MG4 Energy too (Settings → System)
+- The day and night theme follows MG4 Launcher; in Look and language there is the line «The theme follows MG4 Launcher»
+- A version skipped in MG4 Store is no longer offered (mandatory updates stay)
 
 Fixes
-- Charges: when the infotainment stays off during charging, the missing kWh are estimated from the percentage and the charge is «estimated» instead of «partial». Readings without data no longer end a charge halfway; the car service reconnects by itself
-- Consumption: on the SWI132 the right values are read, like in the original app; values the car does not give show «--» with «not available on this car»
-- «Uninstall» also works on the SWI133 and, if it fails, points to MG4 Store
+- More precise statistics on the MG4 MY23 and MY24 (SWI69 and SWI132): the car gives kWh only as whole numbers, so «Since start» uses the kWh calculated by the app and a 0 becomes «--» with «less than 1 kWh»
+- Charging animation: if the wheel package does not arrive, the 17" Aero is downloaded as a fallback; repeated errors go into the log once a day
+- When the car starts, nothing reads the preferences before the system is unlocked
 
 Earlier versions: [`CHANGELOG.md`](CHANGELOG.md).
 

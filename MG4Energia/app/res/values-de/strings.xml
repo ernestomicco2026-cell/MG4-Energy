@@ -382,10 +382,9 @@
     <string name="ab_e_server" formatted="false">ABRP-Serverfehler, später neuer Versuch</string>
     <string name="ab_data">Datenverbrauch: etwa %1$s MB pro Stunde während der Fahrt, viel weniger im Stand</string>
     <string name="ab_help" formatted="false">Alle 10 Sekunden während der Fahrt, jede Minute im Stand oder beim Laden, nichts bei ausgeschaltetem Auto. Die Daten gehen nur an A Better Routeplanner; das Token bleibt im Auto.</string>
-    <string name="o_title" formatted="false">Werkstattmodus</string>
-    <string name="o_sub" formatted="false">Für die Inspektion: Original-App bleibt, Updates und ABRP pausiert</string>
-    <string name="o_until">Aktiv bis %1$s, dann schaltet er sich selbst aus</string>
-    <string name="o_until_store">Von MG4 Store aktiv bis %1$s (im Store beenden)</string>
+    <string name="o_title" formatted="false">Werkstattmodus (alle MG4-Apps)</string>
+    <string name="o_sub" formatted="false">Stellt die originalen MG-Apps wieder her und stoppt Updates und Hinweise aller MG4-Apps.</string>
+    <string name="o_until">Aktiv bis %1$s um %2$s</string>
     <string name="o_end" formatted="false">Beenden</string>
     <string name="o_days">%1$d T</string>
     <string name="nv_title">Neu in Version %1$s</string>
@@ -394,4 +393,33 @@
     <string name="nv_026_3" formatted="false">Verbrauch auf der SWI132 korrigiert; Werte, die das Auto nicht liefert, zeigen «--»</string>
     <string name="nv_026_4" formatted="false">Taste «Stecker entriegeln» im Bildschirm Laden, bei eingestecktem Kabel</string>
     <string name="nv_026_5" formatted="false">Werkstattmodus unter System; «Deinstallieren» funktioniert auch auf der SWI133</string>
+    <string name="o_start" formatted="false">Aktivieren</string>
+    <string name="o_open_store" formatted="false">MG4 Store öffnen</string>
+    <string name="o_q_title">Werkstattmodus für %1$d Tage?</string>
+    <string name="o_q_text" formatted="false">• Die originalen MG-Apps kommen zurück (auch die Energie-App)\n• Keine Updates und keine Hinweise in allen MG4-Apps\n• Endet von selbst zum Ablauf oder mit «Beenden»</string>
+    <string name="o_no_write" formatted="false">Diese App kann den Werkstattmodus nicht ändern: MG4 Store verwenden</string>
+    <string name="o_no_store" formatted="false">MG4 Store ist nicht installiert</string>
+    <string name="s_theme_launcher" formatted="false">Das Design folgt MG4 Launcher</string>
+    <string name="st_charges" formatted="false">Ladungen</string>
+    <string name="st_trips" formatted="false">Fahrten</string>
+    <string name="tr_title" formatted="false">Durchschnittsverbrauch</string>
+    <string name="tr_months" formatted="false">Monate</string>
+    <string name="tr_period_months">letzte %1$d Monate</string>
+    <string name="tr_totals">Gesamt: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_last" formatted="false">Letzte Fahrten</string>
+    <string name="tr_none" formatted="false">Noch keine Fahrten: Die erste wird beim Ausschalten des Autos gespeichert.</string>
+    <string name="tr_live" formatted="false">Läuft</string>
+    <string name="tr_graph_btn" formatted="false">Diagramm</string>
+    <string name="tr_graph_title" formatted="false">Verbrauch der Fahrt</string>
+    <string name="tr_graph_missing" formatted="false">Diagramm für diese Fahrt nicht verfügbar</string>
+    <string name="tr_avg" formatted="false">Durchschnitt</string>
+    <string name="tr_used" formatted="false">Verbrauchte Energie</string>
+    <string name="tr_regen" formatted="false">Zurückgewonnen</string>
+    <string name="tr_battery" formatted="false">Akku verbraucht</string>
+    <string name="c_calc_app" formatted="false">von der App berechnet</string>
+    <string name="c_below_one" formatted="false">weniger als 1 kWh</string>
+    <string name="nv_027_1" formatted="false">Fahrten: Verbrauch, Rückgewinnung und Diagramm jeder Fahrt (Statistik → Fahrten)</string>
+    <string name="nv_027_2" formatted="false">Genauere Statistik auf MG4 MY23 und MY24</string>
+    <string name="nv_027_3" formatted="false">Werkstattmodus für alle MG4-Apps, auch von hier (Einstellungen → System)</string>
+    <string name="nv_027_4" formatted="false">Das Tag- und Nachtdesign folgt MG4 Launcher</string>
 </resources>

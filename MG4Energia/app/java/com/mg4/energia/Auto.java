@@ -138,7 +138,7 @@ final class Auto {
             }
             // 0.1.8: con la schermata chiusa si legge più spesso solo mentre si carica (registro delle ricariche);
             // 0.2.6: e ogni 10 s in marcia se l'invio ad ABRP è acceso
-            work.postDelayed(this, listener != null ? 2000 : Math.min(Ricariche.pollMs(last), AbrpInvio.get(ctx).pollMs(last)));
+            work.postDelayed(this, listener != null ? 2000 : Math.min(Math.min(Ricariche.pollMs(last), AbrpInvio.get(ctx).pollMs(last)), ViaggiStore.pollMs(last)));
         }
     };
 
@@ -153,6 +153,11 @@ final class Auto {
             AbrpInvio.get(ctx).onState(s);
         } catch (Throwable e) {
             Store.event(ctx, "abrp: errore " + e.getClass().getSimpleName());
+        }
+        try {
+            ViaggiStore.onState(ctx, s);   // 0.2.7: storico dei consumi (viaggi)
+        } catch (Throwable e) {
+            Store.event(ctx, "viaggi: errore " + e.getClass().getSimpleName());
         }
         try {
             Sblocco.studio(ctx, s);

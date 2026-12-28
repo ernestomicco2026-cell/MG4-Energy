@@ -7,6 +7,18 @@ Earlier versions. The latest one is in the [README](README.md#changelog).
 
 ## Italiano
 
+#### 0.2.6
+Novità
+- ABRP: dati dal vivo verso A Better Routeplanner (Impostazioni → Collegamenti), con il token dell'auto; posizione facoltativa
+- Ricarica: tasto «Sblocca connettore», solo con il cavo collegato e il connettore bloccato
+- Sistema: modalità officina per 1, 3 o 7 giorni
+- Dopo un aggiornamento, una finestra con le novità della versione
+
+Correzioni
+- Ricariche: quando l'infotainment resta spento durante la ricarica, i kWh mancanti si stimano dalla percentuale e la ricarica è «con stima» invece di «parziale». Le letture senza dati non chiudono più la ricarica a metà; il servizio dell'auto si ricollega da solo
+- Consumi: sulla SWI132 si leggono i valori giusti, come nell'app originale; i valori che l'auto non dà mostrano «--» con «non disponibile su questa auto»
+- «Disinstalla» funziona anche sulla SWI133 e, se non riesce, indica MG4 Store
+
 #### 0.2.5
 - Consumi: su SWI69 e SWI132 il consumo medio torna visibile anche quando la lista era stata salvata da una versione vecchia con la virgola.
 - Licenza: il copyright indica l'account GitHub ernestomicco2026-cell.
@@ -68,6 +80,18 @@ Earlier versions. The latest one is in the [README](README.md#changelog).
 - Schermata a tutto schermo, senza barre di sistema; colore dell'auto preso dal launcher MG4 quando lo comunica.
 
 ## English
+
+#### 0.2.6
+New
+- ABRP: live data to A Better Routeplanner (Settings → Connections), with the car token; position optional
+- Charging: «Unlock connector» button, only with the cable plugged in and the connector locked
+- System: workshop mode for 1, 3 or 7 days
+- After an update, a window with what's new in the version
+
+Fixes
+- Charges: when the infotainment stays off during charging, the missing kWh are estimated from the percentage and the charge is «estimated» instead of «partial». Readings without data no longer end a charge halfway; the car service reconnects by itself
+- Consumption: on the SWI132 the right values are read, like in the original app; values the car does not give show «--» with «not available on this car»
+- «Uninstall» also works on the SWI133 and, if it fails, points to MG4 Store
 
 #### 0.2.5
 - Consumption: on SWI69 and SWI132 the average consumption shows again when the list had been saved by an old version with a decimal comma.

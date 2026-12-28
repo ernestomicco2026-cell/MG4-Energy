@@ -144,6 +144,17 @@ final class Updater {
                 autoState = base + " · aggiornata";
                 return;
             }
+            // 0.2.7: versione saltata da MG4 Store: niente avviso né installazione automatica (gli obbligatori no)
+            boolean obbl = !r.minima.isEmpty() && compare(mine, r.minima) < 0;
+            String saltata = saltata();
+            if (Salta.salta(saltata, r.version, obbl)) {
+                autoState = base + " · versione " + r.version + " saltata in MG4 Store (non proposta)";
+                if (!r.version.equals(saltataLog)) {
+                    saltataLog = r.version;
+                    Store.event(ctx, "aggiornamenti: versione " + r.version + " saltata in MG4 Store, non proposta");
+                }
+                return;
+            }
             if (!busy) last = r;
             autoState = base + " · nuova versione (avviso all'apertura)";
             main.post(() -> {
@@ -158,6 +169,17 @@ final class Updater {
                 Store.setUpdateErrorDay(ctx, day);
                 Store.event(ctx, "aggiornamenti: " + autoState + " (prossima riga domani, lo stato aggiornato è in testa al log)");
             }
+        }
+    }
+
+    private String saltataLog;
+
+    /** 0.2.7: versione saltata in MG4 Store (Settings.Global «mg4_salta_com.mg4.energia»), null se nessuna. */
+    String saltata() {
+        try {
+            return android.provider.Settings.Global.getString(ctx.getContentResolver(), Salta.CHIAVE);
+        } catch (Throwable e) {
+            return null;
         }
     }
 
@@ -289,7 +311,14 @@ final class Updater {
     /** Riprende lo scaricamento in pausa (dal lavoro pianificato quando torna il Wi-Fi). */
     void resumePaused() {
         Release r = paused;
-        if (r != null) main.post(() -> install(r, false));
+        if (r == null) return;
+        // 0.2.7: in officina non si scarica nulla (riprende alla fine); una versione saltata in MG4 Store non riprende
+        if (OfficinaStato.attiva(ctx)) {
+            autoState = "download in pausa: modalità officina (riprende alla fine)";
+            return;
+        }
+        if (Salta.salta(saltata(), r.version, !r.minima.isEmpty() && compare(BuildInfo.version(ctx), r.minima) < 0)) return;
+        main.post(() -> install(r, false));
     }
 
     /** Toglie gli APK scaricati per altre versioni (resta solo la parte di quella in corso). */

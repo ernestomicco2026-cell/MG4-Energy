@@ -382,10 +382,9 @@
     <string name="ab_e_server" formatted="false">ABRP sunucu hatası, sonra yeniden denenecek</string>
     <string name="ab_data">Veri kullanımı: sürüşte saatte yaklaşık %1$s MB, dururken çok daha az</string>
     <string name="ab_help" formatted="false">Sürüşte 10 saniyede bir, dururken veya şarjda dakikada bir, araç kapalıyken hiç. Veriler yalnızca A Better Routeplanner\'a gider; token araçta kalır.</string>
-    <string name="o_title" formatted="false">Servis modu</string>
-    <string name="o_sub" formatted="false">Bakım için: orijinal uygulama kalır, güncellemeler ve ABRP durur</string>
-    <string name="o_until">%1$s tarihine kadar açık, sonra kendiliğinden kapanır</string>
-    <string name="o_until_store">MG4 Store\'dan %1$s tarihine kadar açık (Store\'dan sonlandırılır)</string>
+    <string name="o_title" formatted="false">Servis modu (tüm MG4 uygulamaları)</string>
+    <string name="o_sub" formatted="false">Orijinal MG uygulamalarını geri getirir, tüm MG4 uygulamalarının güncelleme ve uyarılarını durdurur.</string>
+    <string name="o_until">%1$s %2$s saatine kadar açık</string>
     <string name="o_end" formatted="false">Bitir</string>
     <string name="o_days">%1$d g</string>
     <string name="nv_title">%1$s sürümündeki yenilikler</string>
@@ -394,4 +393,33 @@
     <string name="nv_026_3" formatted="false">SWI132\'de tüketim düzeltildi; aracın vermediği değerler «--» gösterir</string>
     <string name="nv_026_4" formatted="false">Kablo takılıyken Şarj ekranında «Konnektör kilidini aç» tuşu</string>
     <string name="nv_026_5" formatted="false">Sistem\'de servis modu; «Kaldır» SWI133\'te de çalışır</string>
+    <string name="o_start" formatted="false">Aç</string>
+    <string name="o_open_store" formatted="false">MG4 Store\'u aç</string>
+    <string name="o_q_title">%1$d gün servis modu?</string>
+    <string name="o_q_text" formatted="false">• Orijinal MG uygulamaları geri gelir (Enerji uygulaması da)\n• Tüm MG4 uygulamalarında güncelleme ve uyarı yok\n• Süre bitince ya da «Bitir» ile kendiliğinden sona erer</string>
+    <string name="o_no_write" formatted="false">Bu uygulama servis modunu değiştiremez: MG4 Store\'u kullanın</string>
+    <string name="o_no_store" formatted="false">MG4 Store yüklü değil</string>
+    <string name="s_theme_launcher" formatted="false">Tema MG4 Launcher\'ı izler</string>
+    <string name="st_charges" formatted="false">Şarjlar</string>
+    <string name="st_trips" formatted="false">Yolculuklar</string>
+    <string name="tr_title" formatted="false">Ortalama tüketim</string>
+    <string name="tr_months" formatted="false">Aylar</string>
+    <string name="tr_period_months">son %1$d ay</string>
+    <string name="tr_totals">Toplam: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_last" formatted="false">Son yolculuklar</string>
+    <string name="tr_none" formatted="false">Henüz yolculuk yok: ilki araç kapatılınca kaydedilir.</string>
+    <string name="tr_live" formatted="false">Sürüyor</string>
+    <string name="tr_graph_btn" formatted="false">Grafik</string>
+    <string name="tr_graph_title" formatted="false">Yolculuk tüketimi</string>
+    <string name="tr_graph_missing" formatted="false">Bu yolculuk için grafik yok</string>
+    <string name="tr_avg" formatted="false">Ortalama</string>
+    <string name="tr_used" formatted="false">Kullanılan enerji</string>
+    <string name="tr_regen" formatted="false">Geri kazanılan</string>
+    <string name="tr_battery" formatted="false">Kullanılan batarya</string>
+    <string name="c_calc_app" formatted="false">uygulama tarafından hesaplandı</string>
+    <string name="c_below_one" formatted="false">1 kWh\'den az</string>
+    <string name="nv_027_1" formatted="false">Yolculuklar: her yolculuğun tüketimi, geri kazanımı ve grafiği (İstatistikler → Yolculuklar)</string>
+    <string name="nv_027_2" formatted="false">MG4 MY23 ve MY24\'te daha hassas istatistikler</string>
+    <string name="nv_027_3" formatted="false">Tüm MG4 uygulamaları için ortak servis modu, buradan da (Ayarlar → Sistem)</string>
+    <string name="nv_027_4" formatted="false">Gündüz ve gece teması MG4 Launcher\'ı izler</string>
 </resources>

@@ -382,10 +382,9 @@
     <string name="ab_e_server" formatted="false">Erreur du serveur ABRP, nouvel essai plus tard</string>
     <string name="ab_data">Données : environ %1$s Mo par heure en roulant, bien moins à l\'arrêt</string>
     <string name="ab_help" formatted="false">Toutes les 10 secondes en roulant, chaque minute à l\'arrêt ou en charge, rien voiture éteinte. Les données vont seulement à A Better Routeplanner ; le jeton reste dans la voiture.</string>
-    <string name="o_title" formatted="false">Mode atelier</string>
-    <string name="o_sub" formatted="false">Pour l\'entretien : l\'appli d\'origine reste, mises à jour et ABRP en pause</string>
-    <string name="o_until">Actif jusqu\'à %1$s, puis s\'arrête tout seul</string>
-    <string name="o_until_store">Activé par MG4 Store jusqu\'à %1$s (à terminer depuis le Store)</string>
+    <string name="o_title" formatted="false">Mode atelier (toutes les applis MG4)</string>
+    <string name="o_sub" formatted="false">Rend les applis MG d\'origine et arrête mises à jour et avis de toutes les applis MG4.</string>
+    <string name="o_until">Actif jusqu\'au %1$s à %2$s</string>
     <string name="o_end" formatted="false">Terminer</string>
     <string name="o_days">%1$d j</string>
     <string name="nv_title">Nouveautés de la version %1$s</string>
@@ -394,4 +393,33 @@
     <string name="nv_026_3" formatted="false">Consommations corrigées sur la SWI132 ; les valeurs que la voiture ne donne pas affichent «--»</string>
     <string name="nv_026_4" formatted="false">Bouton «Déverrouiller le connecteur» sur l\'écran Recharge, câble branché</string>
     <string name="nv_026_5" formatted="false">Mode atelier dans Système ; «Désinstaller» fonctionne aussi sur la SWI133</string>
+    <string name="o_start" formatted="false">Activer</string>
+    <string name="o_open_store" formatted="false">Ouvrir MG4 Store</string>
+    <string name="o_q_title">Mode atelier pendant %1$d jours ?</string>
+    <string name="o_q_text" formatted="false">• Les applis MG d\'origine reviennent (l\'appli Énergie aussi)\n• Ni mises à jour ni avis dans toutes les applis MG4\n• Se termine seul à l\'échéance, ou avec «Terminer»</string>
+    <string name="o_no_write" formatted="false">Cette appli ne peut pas changer le mode atelier : utilisez MG4 Store</string>
+    <string name="o_no_store" formatted="false">MG4 Store n\'est pas installé</string>
+    <string name="s_theme_launcher" formatted="false">Le thème suit MG4 Launcher</string>
+    <string name="st_charges" formatted="false">Recharges</string>
+    <string name="st_trips" formatted="false">Trajets</string>
+    <string name="tr_title" formatted="false">Consommation moyenne</string>
+    <string name="tr_months" formatted="false">Mois</string>
+    <string name="tr_period_months">%1$d derniers mois</string>
+    <string name="tr_totals">Total : %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_last" formatted="false">Derniers trajets</string>
+    <string name="tr_none" formatted="false">Pas encore de trajet : le premier est enregistré à l\'arrêt de la voiture.</string>
+    <string name="tr_live" formatted="false">En cours</string>
+    <string name="tr_graph_btn" formatted="false">Graphique</string>
+    <string name="tr_graph_title" formatted="false">Consommation du trajet</string>
+    <string name="tr_graph_missing" formatted="false">Graphique indisponible pour ce trajet</string>
+    <string name="tr_avg" formatted="false">Moyenne</string>
+    <string name="tr_used" formatted="false">Énergie utilisée</string>
+    <string name="tr_regen" formatted="false">Récupérée</string>
+    <string name="tr_battery" formatted="false">Batterie utilisée</string>
+    <string name="c_calc_app" formatted="false">calculé par l\'appli</string>
+    <string name="c_below_one" formatted="false">moins de 1 kWh</string>
+    <string name="nv_027_1" formatted="false">Trajets : consommation, récupération et graphique de chaque trajet (Statistiques → Trajets)</string>
+    <string name="nv_027_2" formatted="false">Statistiques plus précises sur les MG4 MY23 et MY24</string>
+    <string name="nv_027_3" formatted="false">Mode atelier commun à toutes les applis MG4, aussi d\'ici (Réglages → Système)</string>
+    <string name="nv_027_4" formatted="false">Le thème jour et nuit suit MG4 Launcher</string>
 </resources>

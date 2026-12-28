@@ -56,20 +56,22 @@ public class StimaOfficinaTest {
 
         // ---- officina
         long now = 1_766_500_000_000L;
-        long propria = Officina.nuova(3, now);
-        check("officina propria di 3 giorni", propria == now + 3 * Officina.GIORNO_MS && Officina.attiva(propria, null, now));
+        long tre = Officina.nuova(3, now);
+        check("officina di 3 giorni", tre == now + 3 * Officina.GIORNO_MS && Officina.attiva(String.valueOf(tre), now));
         check("solo 1, 3 o 7 giorni", Officina.nuova(2, now) == 0 && Officina.nuova(7, now) == now + 7 * Officina.GIORNO_MS);
-        check("officina comune attiva", Officina.attiva(0, String.valueOf(now + 60_000), now)
-                && "comune".equals(Officina.fonte(0, String.valueOf(now + 60_000), now)));
-        check("comune: chiave a 0, vuota o non numerica = nessuna", !Officina.attiva(0, "0", now) && !Officina.attiva(0, "", now)
-                && !Officina.attiva(0, null, now) && !Officina.attiva(0, "domani", now));
-        check("comune già passata = nessuna", !Officina.attiva(0, String.valueOf(now - 1), now));
-        check("comune con spazi intorno", Officina.attiva(0, " " + (now + 1000) + " ", now));
-        check("propria scaduta = nessuna", !Officina.attiva(now - 1, null, now) && Officina.fonte(now - 1, "0", now) == null);
-        check("tutte e due: fine la più lontana, fonte Energia e comune",
-                Officina.fine(now + 5000, String.valueOf(now + 9000), now) == now + 9000
-                        && "Energia e comune".equals(Officina.fonte(now + 5000, String.valueOf(now + 9000), now)));
-        check("scadenza: un istante dopo la fine non è più attiva", !Officina.attiva(propria, null, propria));
+        check("chiave futura = attiva", Officina.attiva(String.valueOf(now + 60_000), now));
+        check("chiave a 0, vuota, assente o testo = spenta", !Officina.attiva("0", now) && !Officina.attiva("", now)
+                && !Officina.attiva(null, now) && !Officina.attiva("domani", now));
+        check("chiave già passata = spenta", !Officina.attiva(String.valueOf(now - 1), now));
+        check("chiave con spazi intorno", Officina.attiva(" " + (now + 1000) + " ", now));
+        check("scadenza: un istante dopo la fine non è più attiva", !Officina.attiva(String.valueOf(tre), tre));
+        check("passaggio: vecchia più lontana si scrive", String.valueOf(now + 9000).equals(Officina.passaggio(now + 9000, String.valueOf(now + 5000), now)));
+        check("passaggio: comune più lontana resta", Officina.passaggio(now + 5000, String.valueOf(now + 9000), now) == null);
+        check("passaggio: vecchia scaduta non si scrive", Officina.passaggio(now - 1, null, now) == null && Officina.passaggio(0, "0", now) == null);
+        check("passaggio: comune vuota", String.valueOf(now + 9000).equals(Officina.passaggio(now + 9000, "", now)));
+        check("riga accesa", Officina.rigaAccesa("com.mg4.energia", 0).equals("officina.stato = accesa da com.mg4.energia fino al 1970-01-01 00:00 UTC"));
+        check("riga Termina", Officina.rigaSpenta("0", "com.mg4.store", now).equals("officina.stato = spenta (Termina da com.mg4.store)"));
+        check("riga scaduta", Officina.rigaSpenta(String.valueOf(now - 5), "com.mg4.store", now).equals("officina.stato = spenta (scaduta)"));
         check("ora di fine in UTC", Officina.ora(0).equals("1970-01-01 00:00 UTC"));
 
         if (fails > 0) {

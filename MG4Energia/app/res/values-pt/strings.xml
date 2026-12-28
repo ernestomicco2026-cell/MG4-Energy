@@ -382,10 +382,9 @@
     <string name="ab_e_server" formatted="false">Erro do servidor ABRP, volta a tentar mais tarde</string>
     <string name="ab_data">Dados: cerca de %1$s MB por hora em andamento, muito menos parado</string>
     <string name="ab_help" formatted="false">A cada 10 segundos em andamento, a cada minuto parado ou a carregar, nada com o carro desligado. Os dados vão só para o A Better Routeplanner; o token fica no carro.</string>
-    <string name="o_title" formatted="false">Modo oficina</string>
-    <string name="o_sub" formatted="false">Para a revisão: fica a app original, atualizações e ABRP em pausa</string>
-    <string name="o_until">Ativo até %1$s, depois desliga-se sozinho</string>
-    <string name="o_until_store">Ativado pela MG4 Store até %1$s (termina-se na Store)</string>
+    <string name="o_title" formatted="false">Modo oficina (todas as apps MG4)</string>
+    <string name="o_sub" formatted="false">Devolve as apps originais da MG e para atualizações e avisos de todas as apps MG4.</string>
+    <string name="o_until">Ativo até %1$s às %2$s</string>
     <string name="o_end" formatted="false">Terminar</string>
     <string name="o_days">%1$d d</string>
     <string name="nv_title">Novidades da versão %1$s</string>
@@ -394,4 +393,33 @@
     <string name="nv_026_3" formatted="false">Consumos corrigidos na SWI132; os valores que o carro não dá mostram «--»</string>
     <string name="nv_026_4" formatted="false">Botão «Desbloquear conector» no ecrã Carga, com o cabo ligado</string>
     <string name="nv_026_5" formatted="false">Modo oficina em Sistema; «Desinstalar» funciona também na SWI133</string>
+    <string name="o_start" formatted="false">Ativar</string>
+    <string name="o_open_store" formatted="false">Abrir MG4 Store</string>
+    <string name="o_q_title">Modo oficina durante %1$d dias?</string>
+    <string name="o_q_text" formatted="false">• Voltam as apps originais da MG (também a app Energia)\n• Sem atualizações nem avisos em todas as apps MG4\n• Termina sozinho no fim, ou com «Terminar»</string>
+    <string name="o_no_write" formatted="false">Esta app não pode mudar o modo oficina: usa a MG4 Store</string>
+    <string name="o_no_store" formatted="false">A MG4 Store não está instalada</string>
+    <string name="s_theme_launcher" formatted="false">O tema segue o MG4 Launcher</string>
+    <string name="st_charges" formatted="false">Cargas</string>
+    <string name="st_trips" formatted="false">Viagens</string>
+    <string name="tr_title" formatted="false">Consumo médio</string>
+    <string name="tr_months" formatted="false">Meses</string>
+    <string name="tr_period_months">últimos %1$d meses</string>
+    <string name="tr_totals">Total: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_last" formatted="false">Últimas viagens</string>
+    <string name="tr_none" formatted="false">Ainda sem viagens: a primeira é guardada ao desligar o carro.</string>
+    <string name="tr_live" formatted="false">A decorrer</string>
+    <string name="tr_graph_btn" formatted="false">Gráfico</string>
+    <string name="tr_graph_title" formatted="false">Consumo da viagem</string>
+    <string name="tr_graph_missing" formatted="false">Gráfico não disponível para esta viagem</string>
+    <string name="tr_avg" formatted="false">Média</string>
+    <string name="tr_used" formatted="false">Energia usada</string>
+    <string name="tr_regen" formatted="false">Recuperada</string>
+    <string name="tr_battery" formatted="false">Bateria usada</string>
+    <string name="c_calc_app" formatted="false">calculado pela app</string>
+    <string name="c_below_one" formatted="false">menos de 1 kWh</string>
+    <string name="nv_027_1" formatted="false">Viagens: consumo, recuperação e gráfico de cada viagem (Estatísticas → Viagens)</string>
+    <string name="nv_027_2" formatted="false">Estatísticas mais precisas nos MG4 MY23 e MY24</string>
+    <string name="nv_027_3" formatted="false">Modo oficina comum a todas as apps MG4, também daqui (Definições → Sistema)</string>
+    <string name="nv_027_4" formatted="false">O tema de dia e noite segue o MG4 Launcher</string>
 </resources>

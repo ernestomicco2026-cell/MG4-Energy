@@ -260,9 +260,25 @@ final class Verifiche {
         return l.isEmpty() ? "consumo.grezzo: nessuna lettura ancora" : l;
     }
 
+    /** 0.2.7: studio.consumi (sul CarService): quali proprietà cambiano e cosa mostra la schermata. */
+    static String consumi(Context c) {
+        if (Model.saic(c)) return SI + " SAIC: valori con i decimali dell'auto, studio non necessario";
+        Viaggi.Viaggio v = ViaggiStore.current();
+        return SI + " CarService: 0 dell'auto mostrato «--» (meno di 1 kWh), valori interi senza decimali · dall'accensione "
+                + (v == null ? "dall'auto (nessun viaggio in corso)" : "calcolato dall'app") + " · " + StudioConsumi.cambi();
+    }
+
+    /** 0.2.7: «Salta questa versione» di MG4 Store. */
+    static String salta(Context c) {
+        String s = Updater.get(c).saltata();
+        return SI + " chiave " + Salta.CHIAVE + " " + (s == null || s.trim().isEmpty() ? "vuota" : "= " + s.trim()) + " · "
+                + Updater.get(c).autoState();
+    }
+
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.6 · verifica.abrp: " + AbrpInvio.get(c).verifica() + " · verifica.ricariche: " + Ricariche.verifyGaps()
+        return "verifica 0.2.7 · verifica.viaggi: " + ViaggiStore.verify() + " · verifica.consumi: " + consumi(c)
+                + " · verifica.tema: " + Tema.verify(c) + " · verifica.salta: " + salta(c) + " · verifica.abrp: " + AbrpInvio.get(c).verifica() + " · verifica.ricariche: " + Ricariche.verifyGaps()
                 + " · verifica.statistiche: " + statistiche(c) + " · verifica.officina: " + OfficinaStato.verifica(c)
                 + " · verifica.sblocco: " + Sblocco.verifica(ultima()) + " · verifica.novita: " + Novita.verifica(c)
                 + " · verifica.consumo: " + consumo() + " · verifica.tasti: " + tasti() + " · verifica.licenza: "

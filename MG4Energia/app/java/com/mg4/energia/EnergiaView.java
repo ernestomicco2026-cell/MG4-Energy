@@ -46,6 +46,7 @@ final class EnergiaView extends FrameLayout {
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
             Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48, Z_UNLOCK = 90, Z_ABRP_ON = 91, Z_ABRP_TOKEN = 92, Z_ABRP_CLEAR = 93,
             Z_ABRP_POS = 94, Z_ABRP_TEST = 95, Z_OFF_DAYS = 96, Z_OFF_END = 97, Z_NOVITA_OK = 98, Z_NOV_TEXT = 99,
+            Z_TRIPS = 100, Z_TR_MODE = 101, Z_TR_PAGE = 102, Z_TR_GRAPH = 103, Z_TR_CLOSE = 104, Z_OFF_START = 105, Z_OFF_STORE = 106,
             Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55, Z_WHEEL = 56,
             Z_LICENSE = 57, Z_LIC_CLOSE = 58, Z_LIC_TEXT = 59;
 
@@ -108,6 +109,13 @@ final class EnergiaView extends FrameLayout {
     // 0.1.8: statistiche (giorni o settimane, pagina dell'elenco) e curva di una ricarica DC salvata
     private boolean statsWeeks;
     private int statsPage;
+    // 0.2.7: viaggi nella scheda Statistiche
+    private boolean statsTrips;
+    private int tripMode = Viaggi.MODO_GIORNI, tripPage;
+    private Viaggi.Viaggio tripOf;
+    private boolean tripLive, tripLoading;
+    private float[] tripPts;
+    private final List<Viaggi.Viaggio> tripShown = new ArrayList<>();
     private Ricariche.Sessione curveOf;
     private float[][] curveData;
     private boolean curveLoading;
@@ -202,6 +210,12 @@ final class EnergiaView extends FrameLayout {
         if (curveOf != null && dlgTitle == null && timeEdit == 0 && !diagOpen) {
             curveOf = null;
             curveData = null;
+            invalidate();
+            return true;
+        }
+        if (tripOf != null && dlgTitle == null && timeEdit == 0 && !diagOpen) {
+            tripOf = null;
+            tripPts = null;
             invalidate();
             return true;
         }
@@ -714,10 +728,16 @@ final class EnergiaView extends FrameLayout {
                 java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(st.perKmLastAt)))
                 : st.perKmFrom == Consumo.NESSUNO ? L.s(R.string.c_avg_need) : null;
         if (note != null) ui.textFit(note, 284, 272, 20, 360, ui.sub, Ui.REG);
-        // 0.2.6: un valore che su quest'auto non si legge mostra «--» e «non disponibile su questa auto», mai 0
-        statOr(680, L.s(R.string.c_total), tot, "kWh");
-        statOr(1060, L.s(R.string.c_acc), acc, "kWh");
-        statOr(1440, L.s(R.string.c_regen), regen, "kWh" + (Float.isNaN(regenKm) || regenKm <= 0 ? "" : " · +" + Math.round(regenKm) + " " + unit()));
+        // 0.2.6: un valore che su quest'auto non si legge mostra «--» e «non disponibile su questa auto», mai 0.
+        // 0.2.7 (issue #2): sul CarService (SWI69/SWI132) l'auto dà solo kWh interi: «Dall'accensione» usa i kWh
+        // calcolati dall'app nel viaggio in corso (tensione × corrente del pacco), e uno 0 dell'auto diventa «--» con
+        // «meno di 1 kWh» invece di uno 0 che sembra un errore.
+        boolean carInt = !Model.saic(ctx);
+        Viaggi.Viaggio trip = carInt && sinceStart ? ViaggiStore.current() : null;
+        boolean calc = trip != null && (trip.used >= 0.05f || trip.km >= Viaggi.MIN_KM);
+        consStat(680, L.s(R.string.c_total), calc ? trip.used : tot, "kWh", carInt, calc);
+        consStat(1060, L.s(R.string.c_acc), acc, "kWh", carInt, false);
+        consStat(1440, L.s(R.string.c_regen), calc ? trip.regen : regen, "kWh" + (Float.isNaN(regenKm) || regenKm <= 0 ? "" : " · +" + Math.round(regenKm) + " " + unit()), carInt, calc);
 
         ui.panel(CL, 324, CR, CB);
         ui.text(L.s(R.string.c_trend), 284, 372, 30, ui.text, Ui.BOLD);
@@ -758,6 +778,24 @@ final class EnergiaView extends FrameLayout {
         ui.textR(L.s(R.string.c_new), gr + 14, 684, 20, ui.sub, Ui.REG);
     }
 
+    /**
+     * 0.2.7: valore dei consumi. calc = calcolato dall'app (con un decimale e la nota); carInt = l'auto dà kWh interi:
+     * 0 diventa «--» con «meno di 1 kWh» e i valori si mostrano senza decimali finti.
+     */
+    private void consStat(float l, String label, float v, String unit, boolean carInt, boolean calc) {
+        if (calc) {
+            stat(l, label, num(v), unit);
+            ui.textFit(L.s(R.string.c_calc_app), l, 272, 20, 360, ui.sub, Ui.REG);
+        } else if (carInt && !Float.isNaN(v) && v < 0.5f) {
+            stat(l, label, "--", "");
+            ui.textFit(L.s(R.string.c_below_one), l, 272, 20, 360, ui.sub, Ui.REG);
+        } else if (carInt && !Float.isNaN(v)) {
+            stat(l, label, String.format(L.locale(), "%.0f", v), unit);
+        } else {
+            statOr(l, label, v, unit);
+        }
+    }
+
     private void statOr(float l, String label, float v, String unit) {
         if (Float.isNaN(v)) {
             stat(l, label, "--", "");
@@ -775,7 +813,24 @@ final class EnergiaView extends FrameLayout {
 
     // ---- 5. STATISTICHE (0.1.8, issue #1) -------------------------------------------------------------------------
 
+    /** 0.2.7: scelta «Ricariche | Viaggi» in alto a sinistra della scheda Statistiche. */
+    private void statsSwitch() {
+        float w1 = Math.max(184, ui.width(L.s(R.string.st_charges), 24, Ui.REG) + 56);
+        float w2 = Math.max(160, ui.width(L.s(R.string.st_trips), 24, Ui.REG) + 56);
+        ui.chip(L.s(R.string.st_charges), 284, 44, w1, 56, !statsTrips, true);
+        ui.chip(L.s(R.string.st_trips), 284 + w1 + 12, 44, w2, 56, statsTrips, true);
+        zones.add(new Zone(284, 44, 284 + w1, 100, Z_TRIPS, 0));
+        zones.add(new Zone(284 + w1 + 12, 44, 284 + w1 + 12 + w2, 100, Z_TRIPS, 1));
+        statsTitleX = 284 + w1 + 12 + w2 + 36;
+    }
+
+    private float statsTitleX = 700;
+
     private void stats() {
+        if (statsTrips) {
+            trips();
+            return;
+        }
         List<Ricariche.Sessione> all = Ricariche.list(ctx);
         long now = System.currentTimeMillis();
         int n = statsWeeks ? WEEKS : DAYS;
@@ -783,7 +838,8 @@ final class EnergiaView extends FrameLayout {
         long[] starts = Ricariche.bucketStarts(statsWeeks, n, now);
         // ---- barre: kWh AC (verde) e DC (arancio) per giorno o settimana
         ui.panel(CL, CT, CR, 360);
-        float lx = 284 + ui.text(L.s(R.string.t_energy), 284, 82, 30, ui.text, Ui.BOLD) + 40;
+        statsSwitch();
+        float lx = statsTitleX + ui.textFit(L.s(R.string.t_energy), statsTitleX, 82, 30, 1300 - statsTitleX, ui.text, Ui.BOLD) + 40;
         ui.rect(lx, 64, lx + 20, 84, 6, ui.battery);
         ui.text("AC", lx + 30, 82, 20, ui.sub, Ui.REG);
         ui.rect(lx + 86, 64, lx + 106, 84, 6, ui.warm);
@@ -861,6 +917,190 @@ final class EnergiaView extends FrameLayout {
                 ui.chip(L.s(R.string.t_curve_btn), 1700, y + 6, 156, 48, false, true);
                 zones.add(new Zone(1700, y, 1856, y + 60, Z_ST_CURVE, i));
             }
+        }
+    }
+
+    // ---- 0.2.7: VIAGGI (storico dei consumi) -----------------------------------------------------------------------
+
+    private void trips() {
+        List<Viaggi.Viaggio> all = ViaggiStore.list(ctx);
+        Viaggi.Viaggio live = ViaggiStore.current();
+        long now = System.currentTimeMillis();
+        int n = tripMode == Viaggi.MODO_MESI ? Viaggi.MESI : tripMode == Viaggi.MODO_SETTIMANE ? Viaggi.SETTIMANE : Viaggi.GIORNI;
+        java.util.TimeZone tz = java.util.TimeZone.getDefault();
+        float[][] m = Viaggi.medie(all, tripMode, n, now, tz);
+        long[] starts = Viaggi.periodi(tripMode, n, now, tz);
+        ui.panel(CL, CT, CR, 360);
+        statsSwitch();
+        float tw = ui.textFit(L.s(R.string.tr_title), statsTitleX, 82, 30, 1150 - statsTitleX, ui.text, Ui.BOLD);
+        ui.textFit(L.s(R.string.c_unit_per100), statsTitleX + tw + 16, 82, 20, 1150 - statsTitleX - tw, ui.sub, Ui.REG);
+        int[] labels = {R.string.t_days, R.string.t_weeks, R.string.tr_months};
+        float x = 1780;
+        float[] cw = new float[3];
+        for (int i = 2; i >= 0; i--) {
+            cw[i] = Math.max(170, ui.width(L.s(labels[i]), 24, Ui.REG) + 52);
+            x -= cw[i];
+            ui.chip(L.s(labels[i]), x, 44, cw[i], 56, tripMode == i, true);
+            zones.add(new Zone(x, 44, x + cw[i], 100, Z_TR_MODE, i));
+            x -= 12;
+        }
+        float gl = 340, gr = 1860, gt = 140, gb = 290;
+        float mx = 0, km = 0, kwh = 0;
+        for (int k = 0; k < n; k++) {
+            if (!Float.isNaN(m[2][k])) mx = Math.max(mx, m[2][k]);
+            km += m[0][k];
+            kwh += m[1][k];
+        }
+        float top = mx < 20 ? 20 : (float) Math.ceil(mx * 1.1f / 5f) * 5f;
+        for (int g = 0; g <= 2; g++) {
+            float y = gb - (gb - gt) * g / 2f;
+            ui.line(gl, y, gr, ui.track);
+            ui.textR(String.format(L.locale(), "%.0f", top * g / 2f), gl - 12, y + 7, 18, ui.sub, Ui.REG);
+        }
+        float slot = (gr - gl) / n, bw = Math.min(56, slot * 0.6f);
+        java.text.SimpleDateFormat lab = new java.text.SimpleDateFormat(tripMode == Viaggi.MODO_MESI ? "MMM" : tripMode == Viaggi.MODO_SETTIMANE ? "dd/MM" : "d", L.locale());
+        for (int k = 0; k < n; k++) {
+            float cx = gl + slot * (k + 0.5f);
+            float v = m[2][k];
+            if (!Float.isNaN(v) && v > 0) {
+                float h = (gb - gt) * Math.min(v, top) / top;
+                ui.rect(cx - bw / 2, gb - h, cx + bw / 2, gb, 6, ui.text);
+                if (slot >= 70) ui.textC(String.format(L.locale(), "%.1f", v), cx, gb - h - 8, 16, ui.sub, Ui.REG);
+            }
+            ui.textC(lab.format(new java.util.Date(starts[k])), cx, gb + 28, 18, k == n - 1 ? ui.text : ui.sub, Ui.REG);
+        }
+        String per = tripMode == Viaggi.MODO_MESI ? L.f(R.string.tr_period_months, n)
+                : tripMode == Viaggi.MODO_SETTIMANE ? L.f(R.string.t_period_weeks, n) : L.f(R.string.t_period_days, n);
+        String avg = km >= 1 ? String.format(L.locale(), "%.1f", kwh / km * 100f) : "--";
+        ui.textFit(L.f(R.string.tr_totals, String.format(L.locale(), "%.0f", km), kwh(Math.max(0, kwh)), avg) + " · " + per, 284, 346, 22, 1560, ui.text, Ui.MED);
+
+        // ---- elenco: il viaggio in corso in cima, poi gli ultimi salvati
+        ui.panel(CL, 384, CR, CB);
+        ui.text(L.s(R.string.tr_last), 284, 432, 28, ui.text, Ui.BOLD);
+        tripShown.clear();
+        List<Viaggi.Viaggio> rows = new ArrayList<>();
+        if (live != null) rows.add(live);
+        if (all != null) rows.addAll(all);
+        if (all == null && live == null) {
+            ui.textC(L.s(R.string.t_loading), (CL + CR) / 2, 560, 24, ui.sub, Ui.REG);
+            return;
+        }
+        if (rows.isEmpty()) {
+            ui.wrap(L.s(R.string.tr_none), 284, 520, 24, 1500, 34, ui.sub, Ui.REG);
+            return;
+        }
+        int pages = (rows.size() + ROWS - 1) / ROWS;
+        tripPage = Math.max(0, Math.min(tripPage, pages - 1));
+        if (pages > 1) {
+            ui.textR((tripPage + 1) + " / " + pages, 1700, 432, 22, ui.sub, Ui.REG);
+            ui.chip("‹", 1716, 396, 64, 52, false, tripPage > 0);
+            ui.chip("›", 1792, 396, 64, 52, false, tripPage < pages - 1);
+            zones.add(new Zone(1716, 392, 1780, 452, Z_TR_PAGE, -1));
+            zones.add(new Zone(1792, 392, 1856, 452, Z_TR_PAGE, 1));
+        }
+        java.text.SimpleDateFormat when = new java.text.SimpleDateFormat("dd/MM HH:mm", L.locale());
+        for (int i = 0; i < ROWS; i++) {
+            int k = tripPage * ROWS + i;
+            if (k >= rows.size()) break;
+            Viaggi.Viaggio v = rows.get(k);
+            boolean isLive = v == live;
+            tripShown.add(v);
+            float y = 452 + i * 60;
+            if (i > 0) ui.rect(284, y - 1, 1864, y + 1, 0, ui.bg);
+            float base = y + 40;
+            if (isLive) {
+                ui.rect(284, y + 14, 284 + 150, y + 48, 17, ui.chip);
+                ui.textC(L.s(R.string.tr_live), 284 + 75, y + 39, 20, ui.text, Ui.BOLD);
+            } else {
+                ui.text(when.format(new java.util.Date(v.start)), 284, base, 22, ui.sub, Ui.REG);
+            }
+            ui.text(duration((int) v.minutes()), 470, base, 22, ui.text, Ui.REG);
+            ui.text(String.format(L.locale(), "%.1f km", v.km), 640, base, 22, ui.text, Ui.MED);
+            ui.text(kwh(v.used) + " kWh", 820, base, 22, ui.text, Ui.REG);
+            ui.text("+" + kwh(v.regen) + " kWh", 1000, base, 22, ui.battery, Ui.REG);
+            float a = v.avg();
+            ui.text((Float.isNaN(a) ? "--" : String.format(L.locale(), "%.1f", a)) + " " + L.s(R.string.c_unit_per100), 1190, base, 22, ui.text, Ui.MED);
+            float su = v.socUsed();
+            if (!Float.isNaN(su)) ui.text(String.format(L.locale(), "%.0f %%", su), 1520, base, 22, ui.sub, Ui.REG);
+            if (v.points >= 2) {
+                ui.chip(L.s(R.string.tr_graph_btn), 1700, y + 6, 156, 48, false, true);
+                zones.add(new Zone(1700, y, 1856, y + 60, Z_TR_GRAPH, i));
+            }
+        }
+    }
+
+    /** Apre il grafico di un viaggio (quello in corso dal vivo, gli altri letti dal thread di lavoro). */
+    private void openTrip(Viaggi.Viaggio v) {
+        tripOf = v;
+        tripLive = v.start == (ViaggiStore.current() == null ? -1 : ViaggiStore.current().start);
+        tripPts = null;
+        tripLoading = !tripLive;
+        if (!tripLive) {
+            Auto.get(ctx).work().post(() -> {
+                float[] d = ViaggiStore.readGraph(ctx, v.start);
+                post(() -> {
+                    if (tripOf == v) {
+                        tripPts = d;
+                        tripLoading = false;
+                        invalidate();
+                    }
+                });
+            });
+        }
+        invalidate();
+    }
+
+    /** Grafico del viaggio sopra la schermata, con la X piccola dei pannelli. */
+    private void tripGraph() {
+        Viaggi.Viaggio v = tripOf;
+        if (tripLive) {
+            Viaggi.Viaggio c = ViaggiStore.current();
+            if (c != null) v = c;
+            tripPts = ViaggiStore.currentPoints();
+        }
+        ui.panel(140, 60, 1780, 660);
+        zones.add(new Zone(140, 60, 1780, 660, Z_BLOCK, 0));
+        java.text.SimpleDateFormat when = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", L.locale());
+        ui.text(L.s(R.string.tr_graph_title), 196, 124, 30, ui.text, Ui.BOLD);
+        ui.text((tripLive ? L.s(R.string.tr_live) : when.format(new java.util.Date(v.start))) + " · " + duration((int) v.minutes())
+                + " · " + String.format(L.locale(), "%.1f km", v.km), 196, 164, 22, ui.sub, Ui.REG);
+        smallClose("grafico del viaggio", 1780, 60, Z_TR_CLOSE);
+        tripChart(tripLoading ? null : tripPts, 270, 220, 1360, 600, L.s(tripLoading ? R.string.t_loading : R.string.tr_graph_missing));
+        float a = v.avg(), su = v.socUsed();
+        ui.text(L.s(R.string.tr_avg), 1430, 236, 24, ui.sub, Ui.REG);
+        float w = ui.text(Float.isNaN(a) ? "--" : String.format(L.locale(), "%.1f", a), 1430, 296, 52, ui.text, Ui.BOLD);
+        ui.text(L.s(R.string.c_unit_per100), 1430 + w + 10, 296, 22, ui.sub, Ui.REG);
+        ui.text(L.s(R.string.tr_used), 1430, 356, 24, ui.sub, Ui.REG);
+        ui.text(kwh(v.used) + " kWh", 1430, 404, 40, ui.text, Ui.BOLD);
+        ui.text(L.s(R.string.tr_regen), 1430, 458, 24, ui.sub, Ui.REG);
+        ui.text(kwh(v.regen) + " kWh", 1430, 506, 40, ui.battery, Ui.BOLD);
+        ui.text(L.s(R.string.tr_battery), 1430, 560, 24, ui.sub, Ui.REG);
+        ui.text(Float.isNaN(su) ? "--" : String.format(L.locale(), "%.0f %%", su), 1430, 608, 40, ui.text, Ui.BOLD);
+    }
+
+    /**
+     * Consumo del viaggio in kWh/100 km, scala fissa da −10 a 30 come il launcher: barre sopra lo zero col colore del
+     * testo, recupero sotto lo zero in verde (Ui.battery). Un punto ogni 2 s, ridotto alla larghezza del grafico.
+     */
+    private void tripChart(float[] pts, float gl, float gt, float gr, float gb, String empty) {
+        for (int g = (int) Viaggi.SCALA_MIN; g <= (int) Viaggi.SCALA_MAX; g += 10) {
+            float y = gb - (gb - gt) * Viaggi.scala(g);
+            if (g == 0) ui.rect(gl, y - 1.5f, gr, y + 1.5f, 0, ui.sub);
+            else ui.line(gl, y, gr, ui.track);
+            ui.textR(String.valueOf(g), gl - 12, y + 7, 18, ui.sub, Ui.REG);
+        }
+        if (pts == null || pts.length < 2) {
+            ui.textC(empty, (gl + gr) / 2, (gt + gb) / 2, 24, ui.sub, Ui.REG);
+            return;
+        }
+        float[] r = Viaggi.riduci(pts, (int) ((gr - gl) / 4));
+        float zero = gb - (gb - gt) * Viaggi.scala(0), cw = (gr - gl) / r.length;
+        for (int i = 0; i < r.length; i++) {
+            if (Float.isNaN(r[i])) continue;
+            float y = gb - (gb - gt) * Viaggi.scala(r[i]);
+            float l = gl + i * cw, rr = l + Math.max(1.5f, cw - 1);
+            if (r[i] >= 0) ui.rect(l, Math.min(y, zero - 1), rr, zero, 0, ui.text);
+            else ui.rect(l, zero, rr, Math.max(y, zero + 1), 0, ui.battery);
         }
     }
 
@@ -1231,13 +1471,18 @@ final class EnergiaView extends FrameLayout {
 
     private void secLook() {
         float top = group(130, R.string.g_theme, 1, 96);
-        line2(top, 96, L.s(R.string.s_theme), L.s(R.string.s_theme_sub), 700);
-        int tm = Store.themeMode(ctx);
-        int[] names = {R.string.s_auto, R.string.s_light, R.string.s_dark};
-        for (int i = 0; i < 3; i++) {
-            float x = RR - 28 - (3 - i) * 182 + 12;
-            ui.choice(L.s(names[i]), x, top + 18, 170, 60, tm == i, true, false);
-            zones.add(new Zone(x, top, x + 170, top + 96, Z_THEME, i));
+        if (Tema.followsLauncher(ctx)) {
+            // 0.2.7 (regola comune): il launcher scrive mg4_tema: la scelta si nasconde (resta salvata) e c'è la riga
+            line2(top, 96, L.s(R.string.s_theme), L.s(R.string.s_theme_launcher), 1500);
+        } else {
+            line2(top, 96, L.s(R.string.s_theme), L.s(R.string.s_theme_sub), 700);
+            int tm = Store.themeMode(ctx);
+            int[] names = {R.string.s_auto, R.string.s_light, R.string.s_dark};
+            for (int i = 0; i < 3; i++) {
+                float x = RR - 28 - (3 - i) * 182 + 12;
+                ui.choice(L.s(names[i]), x, top + 18, 170, 60, tm == i, true, false);
+                zones.add(new Zone(x, top, x + 170, top + 96, Z_THEME, i));
+            }
         }
         float t2 = group(top + 96 + 20, R.string.g_lang, 1, 96);
         String lang = Store.language(ctx);
@@ -1303,31 +1548,40 @@ final class EnergiaView extends FrameLayout {
         rowButton(t3 + 2 * h, h, L.s(R.string.s_uninstall_btn), Z_UNINSTALL, 0, true, true);
     }
 
+    /** 0.2.7: giorni scelti per l'officina comune prima di «Attiva». */
+    private int offGiorni = 1;
+
     /**
-     * 0.2.6: «Modalità officina» (1, 3 o 7 giorni, «Termina»). L'app originale resta (mai disattivata), aggiornamenti
-     * automatici, prova automatica, novità e ABRP in pausa; finisce da sola. Se l'ha accesa MG4 Store (chiave comune) qui
-     * si vede, ma si termina dallo Store: Energia non scrive mai la chiave comune.
+     * 0.2.7 (regola comune, allegato 1): «Modalità officina (tutte le app MG4)». Spenta: riga, bottoni 1/3/7 giorni e
+     * «Attiva» con la finestra di conferma; attiva: «Attiva fino al … alle …» e «Termina» (scrive «0»). Senza permesso di
+     * scrittura solo lo stato e «Apri MG4 Store», mai un errore in rosso.
      */
     private void officinaRow(float top, float h) {
         long fine = OfficinaStato.fine(ctx);
-        boolean on = OfficinaStato.attiva(ctx);
-        long propria = Store.officinaFino(ctx);
-        boolean mia = propria > System.currentTimeMillis();
-        String sub = !on ? L.s(R.string.o_sub)
-                : L.f(mia ? R.string.o_until : R.string.o_until_store, java.text.DateFormat.getDateTimeInstance(
-                java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(fine)));
-        line2(top, h, L.s(R.string.o_title), sub, on ? 1000 : 820);
-        if (on) {
-            if (mia) rowButton(top, h, L.s(R.string.o_end), Z_OFF_END, 0, true, false);
+        boolean on = fine > 0, puo = OfficinaStato.puoScrivere(ctx);
+        String sub = on ? L.f(R.string.o_until, java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(fine)),
+                java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(fine)))
+                : L.s(R.string.o_sub);
+        if (!puo) {
+            line2(top, h, L.s(R.string.o_title), sub, 1000);
+            rowButton(top, h, L.s(R.string.o_open_store), Z_OFF_STORE, 0, true, false);
             return;
         }
+        if (on) {
+            line2(top, h, L.s(R.string.o_title), sub, 1000);
+            rowButton(top, h, L.s(R.string.o_end), Z_OFF_END, 0, true, false);
+            return;
+        }
+        float wa = Math.max(170, ui.width(L.s(R.string.o_start), 24, Ui.REG) + 56);
         int[] g = Officina.GIORNI;
-        float w = 120, gap = 12;
+        float w = 120, gap = 12, right = RR - 28 - wa - 24;
+        line2(top, h, L.s(R.string.o_title), sub, right - g.length * (w + gap) - 330);
         for (int i = 0; i < g.length; i++) {
-            float x = RR - 28 - (g.length - i) * w - (g.length - 1 - i) * gap;
-            ui.choice(L.f(R.string.o_days, g[i]), x, top + (h - 60) / 2, w, 60, false, true, false);
+            float x = right - (g.length - i) * w - (g.length - 1 - i) * gap;
+            ui.choice(L.f(R.string.o_days, g[i]), x, top + (h - 60) / 2, w, 60, offGiorni == g[i], true, false);
             zones.add(new Zone(x, top, x + w, top + h, Z_OFF_DAYS, g[i]));
         }
+        rowButton(top, h, L.s(R.string.o_start), Z_OFF_START, 0, true, false);
     }
 
     // ---- 0.2.6: COLLEGAMENTI (ABRP) ----------------------------------------------------------------------------------
@@ -1437,13 +1691,16 @@ final class EnergiaView extends FrameLayout {
 
     private void overlays() {
         if (tab != TAB_SETTINGS) closeButton();
-        if (tab != TAB_STATS) curveOf = null;
+        if (tab != TAB_STATS) {
+            curveOf = null;
+            tripOf = null;
+        }
         Rete.Ask ask = Rete.pending();   // 0.2.0: domanda della rete dati in attesa
         if (tab != TAB_SETTINGS) licView = 0;
-        if (ask != null && dlgTitle == null && timeEdit == 0 && !diagOpen && curveOf == null && licView == 0) askData(ask);
+        if (ask != null && dlgTitle == null && timeEdit == 0 && !diagOpen && curveOf == null && tripOf == null && licView == 0) askData(ask);
         else if (ask == null && dlgAsk != null) closeDialog();   // risolta da sola (tornato il Wi-Fi)
         // 0.1.9: i comandi si inviano in silenzio (niente finestra «Invio»), l'esito arriva come avviso in alto
-        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null || licView != 0;
+        boolean modal = diagOpen || dlgTitle != null || timeEdit != 0 || curveOf != null || tripOf != null || licView != 0;
         // 0.2.6: finestra delle novità, solo quando non c'è altro sopra e l'auto è ferma in P
         if (!modal && ask == null && Novita.inSospeso(ctx)) {
             String why = Novita.motivoAttesa(ctx, st);
@@ -1455,6 +1712,7 @@ final class EnergiaView extends FrameLayout {
         }
         if (modal) dim();
         if (curveOf != null && !diagOpen) savedCurve();   // 0.1.8: curva di una ricarica DC salvata
+        if (tripOf != null && !diagOpen) tripGraph();     // 0.2.7: grafico di un viaggio
         if (licView != 0 && !diagOpen) license();         // 0.2.4: licenza (da Sistema)
         if (diagOpen) diagnosis();
         if (timeEdit != 0) {
@@ -1926,12 +2184,29 @@ final class EnergiaView extends FrameLayout {
                 invalidate();
                 break;
             case Z_OFF_DAYS:
-                OfficinaStato.inizia(ctx, z.arg);
+                offGiorni = z.arg;
                 invalidate();
                 break;
+            case Z_OFF_START: {
+                final int g = offGiorni;
+                confirm(L.f(R.string.o_q_title, g), L.s(R.string.o_q_text), () -> {
+                    if (!OfficinaStato.inizia(ctx, g)) showBanner(L.s(R.string.o_no_write));
+                    invalidate();
+                });
+                break;
+            }
             case Z_OFF_END:
-                OfficinaStato.termina(ctx);
+                if (!OfficinaStato.termina(ctx)) showBanner(L.s(R.string.o_no_write));
                 invalidate();
+                break;
+            case Z_OFF_STORE:
+                try {
+                    android.content.Intent it = ctx.getPackageManager().getLaunchIntentForPackage("com.mg4.store");
+                    if (it == null) showBanner(L.s(R.string.o_no_store));
+                    else ctx.startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable e) {
+                    showBanner(L.s(R.string.o_no_store));
+                }
                 break;
             case Z_UNLOCK:
                 if (z.arg != 0) showBanner(L.s(z.arg));
@@ -2045,6 +2320,26 @@ final class EnergiaView extends FrameLayout {
                 break;
             case Z_ST_MODE:
                 statsWeeks = z.arg == 1;
+                invalidate();
+                break;
+            case Z_TRIPS:
+                statsTrips = z.arg == 1;
+                invalidate();
+                break;
+            case Z_TR_MODE:
+                tripMode = z.arg;
+                invalidate();
+                break;
+            case Z_TR_PAGE:
+                tripPage += z.arg;
+                invalidate();
+                break;
+            case Z_TR_GRAPH:
+                if (z.arg >= 0 && z.arg < tripShown.size()) openTrip(tripShown.get(z.arg));
+                break;
+            case Z_TR_CLOSE:
+                tripOf = null;
+                tripPts = null;
                 invalidate();
                 break;
             case Z_ST_PAGE:

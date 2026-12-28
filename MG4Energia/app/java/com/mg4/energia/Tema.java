@@ -43,6 +43,12 @@ final class Tema {
     private static Boolean pending;
     private static long pendingSince;
     private static String source = "—", detail = "", lastChange = "—";
+    /** 0.2.7: fonte breve per tema.cambio e verifica.tema (launcher / sistema / scelta dell'app). */
+    private static String fonte = TemaLauncher.FONTE_SISTEMA;
+    private static long keyChangedAt = -1;
+    private static boolean keyObserver;
+    /** Solo per i test e gli screenshot: valore simulato di mg4_tema (null = leggere quello vero). */
+    static volatile String testKey;
     private static int lastUiNight = -1;
     private static long onTickAt, onPending, onSavedAt;
     private static Handler work;
@@ -87,6 +93,19 @@ final class Tema {
                 work.postDelayed(this, TICK_MS);
             }
         });
+        try {   // 0.2.7: chiave comune mg4_tema scritta da MG4 Launcher, seguita entro 1 s
+            ctx.getContentResolver().registerContentObserver(Settings.Global.getUriFor(TemaLauncher.KEY), false,
+                    new ContentObserver(work) {
+                        @Override
+                        public void onChange(boolean self) {
+                            keyChangedAt = SystemClock.elapsedRealtime();
+                            evaluate(ctx, true);
+                        }
+                    });
+            keyObserver = true;
+        } catch (Throwable e) {
+            Store.event(ctx, "tema: osservatore di mg4_tema non registrato (" + e.getClass().getSimpleName() + ")");
+        }
         try {   // SWI69/SWI132: il launcher scrive SKIN_THEME_CONFIG e manda com.saicmotor.changeSkin
             ctx.getContentResolver().registerContentObserver(Settings.System.getUriFor(SKIN_KEY), false,
                     new ContentObserver(work) {
@@ -124,12 +143,21 @@ final class Tema {
         boolean fromLauncher;
         try {
             int mode = Store.themeMode(c);
-            if (mode != Store.THEME_AUTO) {   // 1.4.6: scelta a mano nelle impostazioni di MG4 Energia
+            Boolean key = TemaLauncher.valore(launcherKey(c));
+            if (key != null) {   // 0.2.7: MG4 Launcher dice giorno o notte: vince su tutto, subito
+                target = key;
+                source = "MG4 Launcher (mg4_tema " + (target ? "giorno" : "notte") + ")";
+                detail = "";
+                fonte = TemaLauncher.FONTE_LAUNCHER;
+                fromLauncher = true;
+            } else if (mode != Store.THEME_AUTO) {
+                fonte = TemaLauncher.FONTE_SCELTA;   // 1.4.6: scelta a mano nelle impostazioni di MG4 Energia
                 target = mode == Store.THEME_LIGHT;
                 source = "scelta nelle impostazioni (" + (target ? "Chiaro" : "Scuro") + ")";
                 detail = "";
                 fromLauncher = true;   // si applica subito
             } else {
+                fonte = TemaLauncher.FONTE_SISTEMA;
                 target = compute(c);
                 fromLauncher = fromSystem;   // tema scritto dal launcher: già deciso da lui, si applica subito
             }
@@ -158,9 +186,40 @@ final class Tema {
         }
     }
 
+    /** 0.2.7: valore di Settings.Global «mg4_tema» (null se non c'è). */
+    static String launcherKey(Context c) {
+        if (testKey != null) return testKey;
+        try {
+            return Settings.Global.getString(c.getContentResolver(), TemaLauncher.KEY);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** 0.2.7: il tema segue MG4 Launcher (in Aspetto e lingua la scelta del tema si nasconde). */
+    static boolean followsLauncher(Context c) {
+        return TemaLauncher.valore(launcherKey(c)) != null;
+    }
+
+    /** Riga di verifica.tema. */
+    static synchronized String verify(Context c) {
+        String k = launcherKey(c);
+        int ui = c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        boolean ok = applied != null && (TemaLauncher.valore(k) == null || TemaLauncher.valore(k).equals(applied));
+        return (ok ? "✓" : "✗") + " mg4_tema " + (k == null ? "assente" : k.isEmpty() ? "vuota" : "«" + k + "»")
+                + " · uiMode " + (ui == android.content.res.Configuration.UI_MODE_NIGHT_YES ? "notte" : ui == android.content.res.Configuration.UI_MODE_NIGHT_NO ? "giorno" : "non definito")
+                + " · in uso " + (applied == null ? "—" : applied ? "giorno" : "notte") + " · fonte " + fonte
+                + " · osservatore " + (keyObserver ? "sì" : "no");
+    }
+
     private static void applyNow(Context c, boolean day, String how) {
         boolean changed = applied != null && applied != day;
         applied = day;
+        if (changed) {   // 0.2.7: tema.cambio solo quando cambia
+            long ms = TemaLauncher.FONTE_LAUNCHER.equals(fonte) && keyChangedAt > 0 ? SystemClock.elapsedRealtime() - keyChangedAt : -1;
+            Store.event(c, TemaLauncher.riga(day, fonte, ms));
+        }
+        keyChangedAt = -1;
         lastChange = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US).format(new Date()) + " (" + how + ")";
         Store.event(c, "tema = fonte " + source + " · applicato " + (day ? "giorno" : "notte") + " (" + how + ")");
         if (changed) {
@@ -225,11 +284,23 @@ final class Tema {
     }
 
     private static boolean compute(Context c) {
-        SharedPreferences sp = sp(c);
         fromSystem = false;
         int uiNight = systemNight(c);
         String uiTxt = uiNight == 1 ? "notte" : uiNight == 0 ? "giorno" : "non c'è";
         boolean sysNight = uiNight == 1;
+        if (!Utente.sbloccato(c)) {
+            // 0.2.7: prima dello sblocco le preferenze (memoria cifrata) non si leggono: solo il tema di sistema o il sole
+            // dal fuso orario, senza salvare nulla; dopo lo sblocco il giro dei 20 s rifà il calcolo completo
+            if (uiNight >= 0) {
+                source = "sistema (" + sysName + ", prima dello sblocco)";
+                fromSystem = true;
+                return !sysNight;
+            }
+            source = "orario (prima dello sblocco)";
+            TimeZone tz = TimeZone.getDefault();
+            return sun(ITALY_LAT, tz.getRawOffset() / 3_600_000.0 * 15.0, System.currentTimeMillis()).elevation >= -0.833;
+        }
+        SharedPreferences sp = sp(c);
         // 1.4.6 (issue #13): con il launcher MG4 che scrive il tema, Clima lo segue SEMPRE: niente protezione contro il
         // tema bloccato (scattava a vuoto quando nel launcher si sceglie "Notte" a mano). La protezione resta per le
         // auto senza il nostro launcher.

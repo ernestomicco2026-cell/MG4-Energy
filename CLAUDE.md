@@ -86,10 +86,17 @@
 - Sblocco connettore (0.2.6, `Sblocco.java`, `Cmd.UNLOCK`): ELEC_CLCK_CTRL 0x2140f413 (SAIC: setter 16), 1 = bloccato,
   2 = sbloccato, uguali in lettura e scrittura su tutti e 4 i modelli. Tasto solo con cavo collegato (stati 1–4, 6–10),
   niente V2L e blocco letto 1; regole di `Comandi`. Riga `studio.sblocco` quando cambia; `verifica.sblocco`.
-- Modalità officina (0.2.6, `Officina.java` + `OfficinaStato.java`): Sistema, 1/3/7 giorni o «Termina». Guardiano non
-  sostituisce (l'originale mai disattivata), niente aggiornamenti automatici, prova automatica, novità e ABRP; finisce
-  da sola. Chiave comune Settings.Global `mg4_officina_fino` (ms UTC come testo): la scrive lo Store, Energia la legge
-  con un ContentObserver e **non la scrive mai**; meta-data `mg4.officina_comune`="1". `verifica.officina`.
+- Modalità officina (dalla 0.2.7 **solo comune**, allegato 1 del prompt 0.2.7, `Officina.java` logica pura +
+  `OfficinaStato.java`): Settings.Global `mg4_officina_fino` (ms UTC come testo; vuota, «0», non numerica o passata =
+  spenta) e `mg4_officina_da` (pacchetto, facoltativa); meta-data `mg4.officina_comune`="1". Energia la legge
+  all'avvio, la segue con un ContentObserver, alla scadenza parte un allarme (AlarmManager con listener, thread
+  dell'officina); con WRITE_SECURE_SETTINGS la **scrive** (riquadro «Modalità officina (tutte le app MG4)» in Sistema:
+  1/3/7 giorni, «Attiva» con conferma, «Termina» = «0»); senza permesso solo stato e «Apri MG4 Store». La vecchia
+  officina propria (`Store.officinaFino`) passa nella chiave comune solo se più lontana e poi si cancella (log
+  `officina.passaggio`). In officina: Guardiano non sostituisce (originale mai disattivata), niente aggiornamenti (anche
+  la ripresa in Wi-Fi), prova automatica, novità e ABRP; alla fine ripartono gli aggiornamenti rimandati. Log
+  `officina.stato = accesa da … fino al … | spenta (scaduta / Termina da …)`, al massimo una riga al giorno mentre è
+  attiva. `verifica.officina`.
 - Disinstalla (0.2.6, `Disinstalla.java`): PackageInstaller.uninstall come MG4 Store (DELETE_PACKAGES); il log
   «disinstallazione esito» parte prima; se non riesce, messaggio con «Disinstalla da MG4 Store».
 - `verifica.animazione` (0.2.6): «in attesa» (né ✓ né ✗) quando il pacchetto aspetta l'ok per i dati; ✗ solo se il
@@ -97,6 +104,25 @@
 - Finestra delle novità (0.2.6, regola comune, `Novita.java`): riquadro 1000, angoli 28, solo «OK»; solo dopo un
   aggiornamento, una volta per versione, ad auto ferma in P e senza chiamata. Voci (3–5) in `i18n.py` (`nv_XYZ_n`) e in
   `Novita.ids()`. `verifica.novita`.
+- Viaggi (0.2.7, `Viaggi.java` logica pura, `ViaggiStore.java`): un viaggio = auto accesa e non in ricarica/V2L (due
+  letture «spenta» lo chiudono; buco > 10 min = viaggio nuovo; buco > 30 s non si integra). kWh da V×A del pacco (usati e
+  recuperati a parte), km dal contachilometri PERF_ODOMETER se plausibile (da 5 km, fra 0,5× e 2× della velocità
+  integrata) altrimenti dalla velocità. Punto del grafico ogni 2 s = energia/distanza (vuoto sotto 10 m), scala fissa
+  −10..30 kWh/100 km. Sotto 0,1 km il viaggio non si salva. Dati in `files/viaggi/` (elenco.csv 400 giorni, ultimi 30
+  grafici), nei log solo conteggi. Schermata: Statistiche → «Ricariche | Viaggi», Giorni/Settimane/Mesi, elenco, finestra
+  «Grafico». Stessa cadenza di `Auto` (2 s ad auto accesa). `verifica.viaggi`.
+- Consumi SWI69/SWI132 (0.2.7): l'auto dà kWh interi: «Dall'accensione» totale e recupero calcolati dall'app dal viaggio
+  in corso (nota «calcolato dall'app»), 0 dell'auto = «--» con «meno di 1 kWh», interi senza decimali. Studio in sola
+  lettura `studio.consumi` (`StudioConsumi.java`, `CarBackend.studio`), `verifica.consumi`.
+- Animazione (0.2.7): se il pacchetto del cerchio non arriva (e non aspetta l'ok per i dati) si scarica l'Aero 17" come
+  riserva; motivo dell'errore del catalogo nella riga; `Diag.putDaily` = stessa riga al massimo una volta al giorno.
+- Tema dal launcher (0.2.7, allegato 2, `TemaLauncher.java` + `Tema.java`): Settings.Global `mg4_tema` = giorno/notte
+  vince su tutto (ContentObserver, subito); in Aspetto e lingua la scelta si nasconde (resta salvata) e c'è «Il tema segue
+  MG4 Launcher». Log `tema.cambio` solo quando cambia, `verifica.tema`.
+- Salta versione (0.2.7, `Salta.java`): Settings.Global `mg4_salta_com.mg4.energia` = versione saltata in MG4 Store,
+  non proposta né installata da sola (la successiva sì, gli obbligatori sotto «minima» mai saltati). `verifica.salta`.
+- Prima dello sblocco (0.2.7, `Utente.sbloccato`): Ricariche, Viaggi e il calcolo del tema non toccano `files/` né
+  preferenze CE; `Store` è nella memoria non cifrata (device protected) e si legge sempre.
 - Licenza: GNU GPL-3.0 o successive (file `LICENSE`, paragrafo nel README, voce Licenza in Sistema, riga SPDX in cima
   ai file di codice): non toglierli. Il codice sorgente resta pubblico.
   (0.2.4: `build.sh` copia `LICENSE` negli assets dell'APK; prova `test/prova_spdx.py`; verifica `verifica.licenza`.)

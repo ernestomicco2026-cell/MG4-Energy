@@ -200,8 +200,9 @@ public final class Store {
         return sp(c).getLong("officinaFino", 0);
     }
 
-    public static void setOfficinaFino(Context c, long ms) {
-        sp(c).edit().putLong("officinaFino", Math.max(0, ms)).apply();
+    /** 0.2.7: dopo il passaggio all'officina comune il vecchio stato si cancella. */
+    public static void removeOfficinaFino(Context c) {
+        sp(c).edit().remove("officinaFino").apply();
     }
 
     // ---- 0.2.6: ABRP (il token resta solo qui, mai nei log) ---------------------------------------------------------

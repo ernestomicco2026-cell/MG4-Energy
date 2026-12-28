@@ -382,10 +382,9 @@
     <string name="ab_e_server" formatted="false">Błąd serwera ABRP, ponowna próba później</string>
     <string name="ab_data">Zużycie danych: ok. %1$s MB na godzinę w jeździe, dużo mniej na postoju</string>
     <string name="ab_help" formatted="false">Co 10 sekund w jeździe, co minutę na postoju lub podczas ładowania, nic przy wyłączonym aucie. Dane trafiają tylko do A Better Routeplanner; token zostaje w aucie.</string>
-    <string name="o_title" formatted="false">Tryb serwisowy</string>
-    <string name="o_sub" formatted="false">Na przegląd: zostaje oryginalna aplikacja, aktualizacje i ABRP wstrzymane</string>
-    <string name="o_until">Włączony do %1$s, potem wyłączy się sam</string>
-    <string name="o_until_store">Włączony z MG4 Store do %1$s (zakończ w Store)</string>
+    <string name="o_title" formatted="false">Tryb serwisowy (wszystkie aplikacje MG4)</string>
+    <string name="o_sub" formatted="false">Przywraca oryginalne aplikacje MG i wstrzymuje aktualizacje i komunikaty wszystkich aplikacji MG4.</string>
+    <string name="o_until">Włączony do %1$s, godz. %2$s</string>
     <string name="o_end" formatted="false">Zakończ</string>
     <string name="o_days">%1$d d</string>
     <string name="nv_title">Nowości w wersji %1$s</string>
@@ -394,4 +393,33 @@
     <string name="nv_026_3" formatted="false">Poprawione zużycie na SWI132; wartości, których auto nie podaje, pokazują «--»</string>
     <string name="nv_026_4" formatted="false">Przycisk «Odblokuj złącze» na ekranie Ładowanie, przy podłączonym kablu</string>
     <string name="nv_026_5" formatted="false">Tryb serwisowy w System; «Odinstaluj» działa też na SWI133</string>
+    <string name="o_start" formatted="false">Włącz</string>
+    <string name="o_open_store" formatted="false">Otwórz MG4 Store</string>
+    <string name="o_q_title">Tryb serwisowy na %1$d dni?</string>
+    <string name="o_q_text" formatted="false">• Wracają oryginalne aplikacje MG (także aplikacja Energia)\n• Brak aktualizacji i komunikatów we wszystkich aplikacjach MG4\n• Kończy się sam po czasie albo przyciskiem «Zakończ»</string>
+    <string name="o_no_write" formatted="false">Ta aplikacja nie może zmienić trybu serwisowego: użyj MG4 Store</string>
+    <string name="o_no_store" formatted="false">MG4 Store nie jest zainstalowany</string>
+    <string name="s_theme_launcher" formatted="false">Motyw podąża za MG4 Launcher</string>
+    <string name="st_charges" formatted="false">Ładowania</string>
+    <string name="st_trips" formatted="false">Podróże</string>
+    <string name="tr_title" formatted="false">Średnie zużycie</string>
+    <string name="tr_months" formatted="false">Miesiące</string>
+    <string name="tr_period_months">ostatnie %1$d mies.</string>
+    <string name="tr_totals">Razem: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_last" formatted="false">Ostatnie podróże</string>
+    <string name="tr_none" formatted="false">Brak podróży: pierwsza zapisze się po wyłączeniu auta.</string>
+    <string name="tr_live" formatted="false">W toku</string>
+    <string name="tr_graph_btn" formatted="false">Wykres</string>
+    <string name="tr_graph_title" formatted="false">Zużycie podróży</string>
+    <string name="tr_graph_missing" formatted="false">Wykres niedostępny dla tej podróży</string>
+    <string name="tr_avg" formatted="false">Średnia</string>
+    <string name="tr_used" formatted="false">Zużyta energia</string>
+    <string name="tr_regen" formatted="false">Odzyskana</string>
+    <string name="tr_battery" formatted="false">Zużyta bateria</string>
+    <string name="c_calc_app" formatted="false">obliczone przez aplikację</string>
+    <string name="c_below_one" formatted="false">mniej niż 1 kWh</string>
+    <string name="nv_027_1" formatted="false">Podróże: zużycie, odzysk i wykres każdej podróży (Statystyki → Podróże)</string>
+    <string name="nv_027_2" formatted="false">Dokładniejsze statystyki w MG4 MY23 i MY24</string>
+    <string name="nv_027_3" formatted="false">Wspólny tryb serwisowy wszystkich aplikacji MG4, także stąd (Ustawienia → System)</string>
+    <string name="nv_027_4" formatted="false">Motyw dzienny i nocny podąża za MG4 Launcher</string>
 </resources>

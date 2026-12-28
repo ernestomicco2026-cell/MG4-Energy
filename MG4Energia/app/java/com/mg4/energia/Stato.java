@@ -71,6 +71,8 @@ final class Stato {
 
     // ---- auto
     float speedKmh = Float.NaN;
+    /** 0.2.7: contachilometri (km), solo dove il CarService lo dà; NaN = non letto. */
+    float odoKm = Float.NaN;
     int gear = UNKNOWN;               // marcia nella numerazione del servizio usato
     boolean parked;                   // marcia P letta
     boolean gearKnown;
