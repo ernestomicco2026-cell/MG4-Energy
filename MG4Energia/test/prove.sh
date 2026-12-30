@@ -20,7 +20,8 @@ javac -nowarn -encoding UTF-8 --release 8 -d "$OUT" \
   app/java/com/mg4/energia/StimaRicarica.java app/java/com/mg4/energia/Officina.java \
   test/com/mg4/energia/StimaOfficinaTest.java \
   app/java/com/mg4/energia/Viaggi.java test/com/mg4/energia/ViaggiTest.java \
-  app/java/com/mg4/energia/TemaLauncher.java app/java/com/mg4/energia/Salta.java test/com/mg4/energia/RegoleComuniTest.java
+  app/java/com/mg4/energia/TemaLauncher.java app/java/com/mg4/energia/Salta.java test/com/mg4/energia/RegoleComuniTest.java \
+  app/java/com/mg4/energia/Unita.java app/java/com/mg4/energia/AvvioCoda.java test/com/mg4/energia/UnitaAvvioTest.java
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ReteSceltaTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.OrariTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ChargePackLogicTest
@@ -31,4 +32,5 @@ java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.Ab
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.StimaOfficinaTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.ViaggiTest
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.RegoleComuniTest
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT" com.mg4.energia.UnitaAvvioTest
 python3 test/prova_spdx.py

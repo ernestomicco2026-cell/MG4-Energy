@@ -13,5 +13,8 @@ public final class BootReceiver extends BroadcastReceiver {
         Diag.init(c);
         Guardiano.ensureEnabled(c);
         Store.event(c, "avvio: " + (i == null ? "?" : i.getAction()));
+        // 0.2.8: LOCKED_BOOT_COMPLETED = utente ancora bloccato (si segna e si aspetta lo sblocco); BOOT_COMPLETED arriva
+        // dopo lo sblocco: se il ricevitore di ACTION_USER_UNLOCKED non c'era, i lavori rimandati partono da qui
+        AvvioBloccato.pronto(c, "avvio.ricevitore", null);
     }
 }

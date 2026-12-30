@@ -1,7 +1,7 @@
 {
-  "version": "0.2.7",
-  "apk": "releases/MG4Energia-0.2.7.apk",
-  "size": 415369,
-  "sha256": "c27c6f289811e566231baba16e09724ffef824bf1f07be3766bc0d0dee1d5b88",
-  "notes": "Viaggi: consumo, recupero e grafico di ogni viaggio (Statistiche → Viaggi). Statistiche più precise sulle MG4 MY23 e MY24. Modalità officina comune a tutte le app MG4. Il tema segue MG4 Launcher. Versione saltata in MG4 Store non più proposta."
+  "version": "0.2.8",
+  "apk": "releases/MG4Energia-0.2.8.apk",
+  "size": 423561,
+  "sha256": "8601a5ff968fcbfa7126baa63bc5977f179e3c109d07616fc67dd016f2f345ef",
+  "notes": "Nuova unità di consumo mi/kWh (Impostazioni → Aspetto e lingua), in Consumi, Statistiche e Viaggi. Avvio dell'auto più sicuro: nulla legge le impostazioni prima dello sblocco."
 }

@@ -74,6 +74,15 @@ public final class Store {
     /** Tema: Automatico (come il launcher), Chiaro, Scuro. */
     public static final int THEME_AUTO = 0, THEME_LIGHT = 1, THEME_DARK = 2;
 
+    /** 0.2.8 (issue #4): unità del consumo (Unita.KWH100 di serie, Unita.MIKWH). Memoria non cifrata: sempre leggibile. */
+    public static int consumoUnita(Context c) {
+        return Unita.norm(sp(c).getInt("consumoUnita", Unita.KWH100));
+    }
+
+    public static void setConsumoUnita(Context c, int u) {
+        sp(c).edit().putInt("consumoUnita", Unita.norm(u)).apply();
+    }
+
     public static int themeMode(Context c) {
         return sp(c).getInt("temaScelto", THEME_AUTO);
     }

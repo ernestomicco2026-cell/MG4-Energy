@@ -123,6 +123,17 @@
   non proposta né installata da sola (la successiva sì, gli obbligatori sotto «minima» mai saltati). `verifica.salta`.
 - Prima dello sblocco (0.2.7, `Utente.sbloccato`): Ricariche, Viaggi e il calcolo del tema non toccano `files/` né
   preferenze CE; `Store` è nella memoria non cifrata (device protected) e si legge sempre.
+- Unità del consumo (0.2.8, issue #4, `Unita.java` logica pura): `Store.consumoUnita` (kWh/100 km di serie, mi/kWh),
+  riga in Aspetto e lingua (gruppo «Lingua e unità»). Dentro l'app tutto resta in kWh/100 km (medie = energia/distanza),
+  si converte solo per scrivere: mi/kWh = 62,137 / (kWh/100 km); fermo, 0, recupero o oltre 99,9 mi/kWh = «—». Nei
+  grafici la scala resta in kWh/100 km e ogni riga della griglia porta il valore convertito, con «mi/kWh · scala in
+  kWh/100 km» nell'intestazione. Km/miglia restano quelli dell'auto. Valore sotto il dito nel grafico del viaggio.
+  `verifica.unita`.
+- Avvio prima dello sblocco (0.2.8, regola comune completa): ogni accesso a file, cache e preferenze normali passa da
+  `Ce` (conta le violazioni); chi serve all'avvio chiede `AvvioBloccato.pronto(punto, lavoro)`: prima dello sblocco il
+  lavoro va in coda (una volta per punto) e parte una volta sola a ACTION_USER_UNLOCKED (ricevitore registrato) o al
+  BOOT_COMPLETED. Una riga `avvio.bloccato` per accensione, `verifica.avvioBloccato`. Prova Robolectric
+  `AvvioBloccatoRoboTest` (avvio bloccato → eventi → sblocco) e `UnitaAvvioTest` senza Android.
 - Licenza: GNU GPL-3.0 o successive (file `LICENSE`, paragrafo nel README, voce Licenza in Sistema, riga SPDX in cima
   ai file di codice): non toglierli. Il codice sorgente resta pubblico.
   (0.2.4: `build.sh` copia `LICENSE` negli assets dell'APK; prova `test/prova_spdx.py`; verifica `verifica.licenza`.)

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Energia-0.2.7.apk"><img alt="Scarica / Download 0.2.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Energia-0.2.8.apk"><img alt="Scarica / Download 0.2.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.2.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -67,10 +67,16 @@
 <sub><b>Sblocca connettore</b>, con il cavo collegato · <i><b>Unlock connector</b>, with the cable plugged in</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/energia-0.2.7-novita-notte.png" alt="Novità della versione" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/energia-0.2.8-novita-notte.png" alt="Novità della versione" width="100%"><br>
 <sub><b>Novità della versione</b>, dopo ogni aggiornamento · <i><b>What's new</b>, after every update</i></sub></td>
 <td width="50%" valign="top"><img src="docs/energia-0.2.7-officina-giorno.png" alt="Sistema" width="100%"><br>
 <sub><b>Sistema</b>: modalità officina per tutte le app MG4, Licenza e Disinstalla · <i><b>System</b>: workshop mode for all MG4 apps, License and Uninstall</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/energia-0.2.8-unita-giorno.png" alt="Unità di consumo" width="100%"><br>
+<sub><b>Aspetto e lingua</b>: unità di consumo kWh/100 km o mi/kWh · <i><b>Look and language</b>: consumption unit kWh/100 km or mi/kWh</i></sub></td>
+<td width="50%" valign="top"><img src="docs/energia-0.2.8-viaggio-grafico-mikwh-notte.png" alt="Grafico in mi/kWh" width="100%"><br>
+<sub><b>Grafico del viaggio in mi/kWh</b>, con il valore sotto il dito · <i><b>Trip chart in mi/kWh</b>, with the value under your finger</i></sub></td>
 </tr>
 </table>
 
@@ -104,6 +110,7 @@ puoi tornarci quando vuoi.
   e avvisi di tutte le app MG4.
 - **Autodiagnosi** al primo avvio: controlla permessi e dati dell'auto, sistema da sola quello che può e spegne quello
   che sull'auto non si legge.
+- **Unità di consumo:** kWh/100 km o mi/kWh (Aspetto e lingua), ovunque compaia il consumo.
 - **Tema** giorno e notte: segue MG4 Launcher. **8 lingue:** italiano, inglese, spagnolo, tedesco, portoghese, francese,
   turco e polacco.
 
@@ -124,7 +131,7 @@ Apri [MG4 Store](https://github.com/ernestomicco2026-cell/store) (è già nel la
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Energia-0.2.7.apk
+adb install -r -f MG4Energia-0.2.8.apk
 ```
 
 Alla prima apertura MG4 Energia attiva il suo servizio di accessibilità (serve solo a sapere quando si apre l'app
@@ -170,17 +177,12 @@ MG4 Energia è e resterà **gratuita**. Se ti è utile puoi lasciare un'offerta 
 
 ### Versioni
 
-#### 0.2.7
+#### 0.2.8
 Novità
-- Viaggi (Statistiche → Viaggi): ogni viaggio con durata, km, kWh usati e recuperati, media e batteria usata; grafico del consumo con il recupero sotto lo zero; medie per giorno, settimana e mese
-- Modalità officina comune a tutte le app MG4: si accende e si termina anche da MG4 Energia (Impostazioni → Sistema)
-- Il tema giorno e notte segue MG4 Launcher; in Aspetto e lingua c'è la riga «Il tema segue MG4 Launcher»
-- Una versione saltata in MG4 Store non viene più proposta (gli aggiornamenti obbligatori restano)
+- Nuova unità di consumo mi/kWh (Impostazioni → Aspetto e lingua): vale per Consumi, Statistiche e Viaggi, compreso il valore toccato nel grafico; km e miglia restano quelli dell'auto (issue #4)
 
 Correzioni
-- Statistiche più precise sulle MG4 MY23 e MY24 (SWI69 e SWI132): l'auto dà i kWh solo interi, quindi «Dall'accensione» usa i kWh calcolati dall'app e uno 0 diventa «--» con «meno di 1 kWh»
-- Animazione di ricarica: se il pacchetto dei cerchi non arriva si scarica l'Aero 17" come riserva; gli errori che si ripetono finiscono nel log una volta al giorno
-- All'accensione dell'auto nulla legge le preferenze prima dello sblocco del sistema
+- Avvio dell'auto: prima dello sblocco del sistema nessuna parte dell'app apre file o impostazioni; quello che serve parte una volta sola allo sblocco
 
 Versioni precedenti: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -211,6 +213,7 @@ can go back whenever you want.
   MG4 apps stop.
 - **Self-check** on first start: it checks permissions and car data, fixes what it can by itself and turns off whatever
   cannot be read on the car.
+- **Consumption unit:** kWh/100 km or mi/kWh (Look and language), wherever consumption is shown.
 - Day and night **theme**: it follows MG4 Launcher. **8 languages:** Italian, English, Spanish, German, Portuguese, French,
   Turkish and Polish.
 
@@ -231,7 +234,7 @@ Energia and tap **Install**.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Energia-0.2.7.apk
+adb install -r -f MG4Energia-0.2.8.apk
 ```
 
 On first opening MG4 Energy turns on its accessibility service (only to know when the original app opens, it does not
@@ -277,17 +280,12 @@ amount: even **€2** is a precious help. So are a star on the repository or a p
 
 ### Changelog
 
-#### 0.2.7
+#### 0.2.8
 New
-- Trips (Statistics → Trips): every trip with duration, km, kWh used and recovered, average and battery used; consumption chart with recovery below zero; averages per day, week and month
-- Workshop mode shared by all MG4 apps: it can be turned on and ended from MG4 Energy too (Settings → System)
-- The day and night theme follows MG4 Launcher; in Look and language there is the line «The theme follows MG4 Launcher»
-- A version skipped in MG4 Store is no longer offered (mandatory updates stay)
+- New consumption unit mi/kWh (Settings → Look and language): it applies to Consumption, Statistics and Trips, including the value you touch in the chart; km and miles stay as set in the car (issue #4)
 
 Fixes
-- More precise statistics on the MG4 MY23 and MY24 (SWI69 and SWI132): the car gives kWh only as whole numbers, so «Since start» uses the kWh calculated by the app and a 0 becomes «--» with «less than 1 kWh»
-- Charging animation: if the wheel package does not arrive, the 17" Aero is downloaded as a fallback; repeated errors go into the log once a day
-- When the car starts, nothing reads the preferences before the system is unlocked
+- Car start: before the system is unlocked no part of the app opens files or settings; what is needed starts once, at unlock
 
 Earlier versions: [`CHANGELOG.md`](CHANGELOG.md).
 

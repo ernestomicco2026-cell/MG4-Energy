@@ -46,7 +46,7 @@ final class EnergiaView extends FrameLayout {
             Z_DIAG_TEST = 40, Z_DIAG_CLOSE = 41, Z_SEC = 42, Z_SET_CLOSE = 43, Z_AUTOTEST = 44, Z_UNINSTALL = 45,
             Z_AT_CANCEL = 46, Z_AT_NOW = 47, Z_CLOSE = 48, Z_UNLOCK = 90, Z_ABRP_ON = 91, Z_ABRP_TOKEN = 92, Z_ABRP_CLEAR = 93,
             Z_ABRP_POS = 94, Z_ABRP_TEST = 95, Z_OFF_DAYS = 96, Z_OFF_END = 97, Z_NOVITA_OK = 98, Z_NOV_TEXT = 99,
-            Z_TRIPS = 100, Z_TR_MODE = 101, Z_TR_PAGE = 102, Z_TR_GRAPH = 103, Z_TR_CLOSE = 104, Z_OFF_START = 105, Z_OFF_STORE = 106,
+            Z_TRIPS = 100, Z_TR_MODE = 101, Z_TR_PAGE = 102, Z_TR_GRAPH = 103, Z_TR_CLOSE = 104, Z_OFF_START = 105, Z_OFF_STORE = 106, Z_UNIT = 107, Z_TR_TOUCH = 108,
             Z_ST_MODE = 49, Z_ST_PAGE = 50, Z_ST_CURVE = 51, Z_CURVE_CLOSE = 52, Z_ST_EXPORT = 53, Z_ST_CLEAR = 54, Z_ASK_DATA = 55, Z_WHEEL = 56,
             Z_LICENSE = 57, Z_LIC_CLOSE = 58, Z_LIC_TEXT = 59;
 
@@ -115,6 +115,8 @@ final class EnergiaView extends FrameLayout {
     private Viaggi.Viaggio tripOf;
     private boolean tripLive, tripLoading;
     private float[] tripPts;
+    /** 0.2.8: punto toccato nel grafico del viaggio (x sullo schermo, -1 = nessuno) e x dell'ultimo tocco. */
+    private float tripTouchX = -1, tapX;
     private final List<Viaggi.Viaggio> tripShown = new ArrayList<>();
     private Ricariche.Sessione curveOf;
     private float[][] curveData;
@@ -723,7 +725,7 @@ final class EnergiaView extends FrameLayout {
         float regenKm = sinceStart ? st.regenKmStart : st.regenKmCharge;
         // 0.2.3 (issue #2): media della lista come le app originali, poi l'ultimo valore valido (con la sua ora, non
         // come se fosse di adesso), poi «--» con «Serve un po' di strada»: il numero non sparisce più a ogni lettura
-        stat(284, L.s(R.string.c_avg), consumoText(), L.s(R.string.c_unit_per100));
+        stat(284, L.s(R.string.c_avg), consumoText(), cUnit());
         String note = st.perKmFrom == Consumo.ULTIMO ? L.f(R.string.c_avg_last, java.text.DateFormat.getDateTimeInstance(
                 java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(st.perKmLastAt)))
                 : st.perKmFrom == Consumo.NESSUNO ? L.s(R.string.c_avg_need) : null;
@@ -741,7 +743,7 @@ final class EnergiaView extends FrameLayout {
 
         ui.panel(CL, 324, CR, CB);
         ui.text(L.s(R.string.c_trend), 284, 372, 30, ui.text, Ui.BOLD);
-        ui.textR(L.s(R.string.c_unit_per100), 1852, 372, 22, ui.sub, Ui.REG);
+        ui.textR(cAxis(), 1852, 372, 22, ui.sub, Ui.REG);
         float[] v = st.history;
         if (v == null || v.length < 2) {
             ui.textC(L.s(R.string.c_none), (CL + CR) / 2, 530, 26, ui.sub, Ui.REG);
@@ -759,7 +761,7 @@ final class EnergiaView extends FrameLayout {
             float val = lo + (hi - lo) * g / 3f;
             float yy = gb - (gb - gt) * g / 3f;
             ui.line(gl, yy, gr, ui.track);
-            ui.textR(String.format(L.locale(), "%.0f", val), gl - 12, yy + 8, 20, ui.sub, Ui.REG);
+            ui.textR(cTick(val), gl - 12, yy + 8, 20, ui.sub, Ui.REG);
         }
         float[] xs = new float[v.length], ys = new float[v.length];
         for (int i = 0; i < v.length; i++) {
@@ -772,7 +774,7 @@ final class EnergiaView extends FrameLayout {
         if (!Float.isNaN(avg)) {
             float ya = gb - (gb - gt) * (avg - lo) / (hi - lo);
             ui.dashed(gl, ya, gr, ya, ui.battery);
-            ui.textR(L.f(R.string.c_avg_line, String.format(L.locale(), "%.1f", avg)), gr, ya + 34, 22, ui.battery, Ui.BOLD);
+            ui.textR(L.f(R.string.c_avg_line, cTxt(avg)), gr, ya + 34, 22, ui.battery, Ui.BOLD);
         }
         ui.text(L.s(R.string.c_old), gl - 40, 684, 20, ui.sub, Ui.REG);
         ui.textR(L.s(R.string.c_new), gr + 14, 684, 20, ui.sub, Ui.REG);
@@ -933,7 +935,7 @@ final class EnergiaView extends FrameLayout {
         ui.panel(CL, CT, CR, 360);
         statsSwitch();
         float tw = ui.textFit(L.s(R.string.tr_title), statsTitleX, 82, 30, 1150 - statsTitleX, ui.text, Ui.BOLD);
-        ui.textFit(L.s(R.string.c_unit_per100), statsTitleX + tw + 16, 82, 20, 1150 - statsTitleX - tw, ui.sub, Ui.REG);
+        ui.textFit(cAxis(), statsTitleX + tw + 16, 82, 20, 1150 - statsTitleX - tw, ui.sub, Ui.REG);
         int[] labels = {R.string.t_days, R.string.t_weeks, R.string.tr_months};
         float x = 1780;
         float[] cw = new float[3];
@@ -955,7 +957,7 @@ final class EnergiaView extends FrameLayout {
         for (int g = 0; g <= 2; g++) {
             float y = gb - (gb - gt) * g / 2f;
             ui.line(gl, y, gr, ui.track);
-            ui.textR(String.format(L.locale(), "%.0f", top * g / 2f), gl - 12, y + 7, 18, ui.sub, Ui.REG);
+            ui.textR(cTick(top * g / 2f), gl - 12, y + 7, 18, ui.sub, Ui.REG);
         }
         float slot = (gr - gl) / n, bw = Math.min(56, slot * 0.6f);
         java.text.SimpleDateFormat lab = new java.text.SimpleDateFormat(tripMode == Viaggi.MODO_MESI ? "MMM" : tripMode == Viaggi.MODO_SETTIMANE ? "dd/MM" : "d", L.locale());
@@ -965,14 +967,14 @@ final class EnergiaView extends FrameLayout {
             if (!Float.isNaN(v) && v > 0) {
                 float h = (gb - gt) * Math.min(v, top) / top;
                 ui.rect(cx - bw / 2, gb - h, cx + bw / 2, gb, 6, ui.text);
-                if (slot >= 70) ui.textC(String.format(L.locale(), "%.1f", v), cx, gb - h - 8, 16, ui.sub, Ui.REG);
+                if (slot >= 70) ui.textC(cTxt(v), cx, gb - h - 8, 16, ui.sub, Ui.REG);
             }
             ui.textC(lab.format(new java.util.Date(starts[k])), cx, gb + 28, 18, k == n - 1 ? ui.text : ui.sub, Ui.REG);
         }
         String per = tripMode == Viaggi.MODO_MESI ? L.f(R.string.tr_period_months, n)
                 : tripMode == Viaggi.MODO_SETTIMANE ? L.f(R.string.t_period_weeks, n) : L.f(R.string.t_period_days, n);
-        String avg = km >= 1 ? String.format(L.locale(), "%.1f", kwh / km * 100f) : "--";
-        ui.textFit(L.f(R.string.tr_totals, String.format(L.locale(), "%.0f", km), kwh(Math.max(0, kwh)), avg) + " · " + per, 284, 346, 22, 1560, ui.text, Ui.MED);
+        String avg = km >= 1 ? cTxt(kwh / km * 100f) : "--";   // energia / distanza, convertita solo alla fine
+        ui.textFit(L.f(R.string.tr_totals, String.format(L.locale(), "%.0f", km), kwh(Math.max(0, kwh)), avg, cUnit()) + " · " + per, 284, 346, 22, 1560, ui.text, Ui.MED);
 
         // ---- elenco: il viaggio in corso in cima, poi gli ultimi salvati
         ui.panel(CL, 384, CR, CB);
@@ -1019,7 +1021,7 @@ final class EnergiaView extends FrameLayout {
             ui.text(kwh(v.used) + " kWh", 820, base, 22, ui.text, Ui.REG);
             ui.text("+" + kwh(v.regen) + " kWh", 1000, base, 22, ui.battery, Ui.REG);
             float a = v.avg();
-            ui.text((Float.isNaN(a) ? "--" : String.format(L.locale(), "%.1f", a)) + " " + L.s(R.string.c_unit_per100), 1190, base, 22, ui.text, Ui.MED);
+            ui.text(cTxt(a) + " " + cUnit(), 1190, base, 22, ui.text, Ui.MED);
             float su = v.socUsed();
             if (!Float.isNaN(su)) ui.text(String.format(L.locale(), "%.0f %%", su), 1520, base, 22, ui.sub, Ui.REG);
             if (v.points >= 2) {
@@ -1032,6 +1034,7 @@ final class EnergiaView extends FrameLayout {
     /** Apre il grafico di un viaggio (quello in corso dal vivo, gli altri letti dal thread di lavoro). */
     private void openTrip(Viaggi.Viaggio v) {
         tripOf = v;
+        tripTouchX = -1;
         tripLive = v.start == (ViaggiStore.current() == null ? -1 : ViaggiStore.current().start);
         tripPts = null;
         tripLoading = !tripLive;
@@ -1064,12 +1067,14 @@ final class EnergiaView extends FrameLayout {
         ui.text(L.s(R.string.tr_graph_title), 196, 124, 30, ui.text, Ui.BOLD);
         ui.text((tripLive ? L.s(R.string.tr_live) : when.format(new java.util.Date(v.start))) + " · " + duration((int) v.minutes())
                 + " · " + String.format(L.locale(), "%.1f km", v.km), 196, 164, 22, ui.sub, Ui.REG);
+        zones.add(new Zone(270, 220, 1360, 600, Z_TR_TOUCH, 0));   // 0.2.8: valore sotto il dito
+        if (cu() == Unita.MIKWH) ui.textR(cAxis(), 1360, 164, 20, ui.sub, Ui.REG);   // l'asse resta in kWh/100 km
         smallClose("grafico del viaggio", 1780, 60, Z_TR_CLOSE);
         tripChart(tripLoading ? null : tripPts, 270, 220, 1360, 600, L.s(tripLoading ? R.string.t_loading : R.string.tr_graph_missing));
         float a = v.avg(), su = v.socUsed();
         ui.text(L.s(R.string.tr_avg), 1430, 236, 24, ui.sub, Ui.REG);
-        float w = ui.text(Float.isNaN(a) ? "--" : String.format(L.locale(), "%.1f", a), 1430, 296, 52, ui.text, Ui.BOLD);
-        ui.text(L.s(R.string.c_unit_per100), 1430 + w + 10, 296, 22, ui.sub, Ui.REG);
+        float w = ui.text(cTxt(a), 1430, 296, 52, ui.text, Ui.BOLD);
+        ui.text(cUnit(), 1430 + w + 10, 296, 22, ui.sub, Ui.REG);
         ui.text(L.s(R.string.tr_used), 1430, 356, 24, ui.sub, Ui.REG);
         ui.text(kwh(v.used) + " kWh", 1430, 404, 40, ui.text, Ui.BOLD);
         ui.text(L.s(R.string.tr_regen), 1430, 458, 24, ui.sub, Ui.REG);
@@ -1087,7 +1092,7 @@ final class EnergiaView extends FrameLayout {
             float y = gb - (gb - gt) * Viaggi.scala(g);
             if (g == 0) ui.rect(gl, y - 1.5f, gr, y + 1.5f, 0, ui.sub);
             else ui.line(gl, y, gr, ui.track);
-            ui.textR(String.valueOf(g), gl - 12, y + 7, 18, ui.sub, Ui.REG);
+            ui.textR(cTick(g), gl - 12, y + 7, 18, ui.sub, Ui.REG);
         }
         if (pts == null || pts.length < 2) {
             ui.textC(empty, (gl + gr) / 2, (gt + gb) / 2, 24, ui.sub, Ui.REG);
@@ -1101,6 +1106,15 @@ final class EnergiaView extends FrameLayout {
             float l = gl + i * cw, rr = l + Math.max(1.5f, cw - 1);
             if (r[i] >= 0) ui.rect(l, Math.min(y, zero - 1), rr, zero, 0, ui.text);
             else ui.rect(l, zero, rr, Math.max(y, zero + 1), 0, ui.battery);
+        }
+        if (tripTouchX >= gl && tripTouchX < gr) {   // 0.2.8: valore sotto il dito, nell'unità scelta
+            int k = Math.min(r.length - 1, (int) ((tripTouchX - gl) / cw));
+            ui.rect(tripTouchX - 1.5f, gt, tripTouchX + 1.5f, gb, 0, ui.sub);
+            String t = cTxt(r[k]) + " " + cUnit();
+            float tw = ui.width(t, 22, Ui.BOLD) + 32;
+            float bx = Math.max(gl, Math.min(gr - tw, tripTouchX - tw / 2));
+            ui.rect(bx, gt - 50, bx + tw, gt - 10, 20, ui.chip);
+            ui.textC(t, bx + tw / 2, gt - 22, 22, ui.text, Ui.BOLD);
         }
     }
 
@@ -1484,7 +1498,7 @@ final class EnergiaView extends FrameLayout {
                 zones.add(new Zone(x, top, x + 170, top + 96, Z_THEME, i));
             }
         }
-        float t2 = group(top + 96 + 20, R.string.g_lang, 1, 96);
+        float t2 = group(top + 96 + 20, R.string.g_lang_units, 2, 96);
         String lang = Store.language(ctx);
         line2(t2, 96, L.s(R.string.s_lang), L.AUTO.equals(lang) ? L.s(R.string.s_lang_auto) : L.nameOf(lang), 360);
         int n = L.CODES.length + 1;
@@ -1496,8 +1510,18 @@ final class EnergiaView extends FrameLayout {
             ui.choice(label, x, t2 + 18, w, 60, code.equals(lang), true, false);
             zones.add(new Zone(x, t2, x + w, t2 + 96, Z_LANG, i));
         }
+        // 0.2.8 (issue #4): unità del consumo; separata dai km/miglia, che restano quelli dell'auto
+        float tu = t2 + 96;
+        line2(tu, 96, L.s(R.string.s_cons_unit), L.s(R.string.s_cons_unit_sub), 900);
+        int cu = cu();
+        int[] un = {R.string.c_unit_per100, R.string.c_unit_mikwh};
+        for (int i = 0; i < un.length; i++) {
+            float x = RR - 28 - (un.length - i) * 222 + 12;
+            ui.choice(L.s(un[i]), x, tu + 18, 210, 60, cu == i, true, false);
+            zones.add(new Zone(x, tu, x + 210, tu + 96, Z_UNIT, i));
+        }
         // 0.2.2: cerchi dell'animazione; se il launcher scrive mg4_car_wheel si vede il suo con «scelto nel launcher»
-        float t3 = group(t2 + 96 + 20, R.string.g_anim, 1, 96);
+        float t3 = group(tu + 96 + 20, R.string.g_anim, 1, 96);
         boolean fromLauncher = Store.launcherWheel(ctx) != null;
         String wheel = Store.wheel(ctx);
         line2(t3, 96, L.s(R.string.s_wheels), L.s(fromLauncher ? R.string.s_wheels_launcher : R.string.s_wheels_sub), 560);
@@ -2087,6 +2111,7 @@ final class EnergiaView extends FrameLayout {
                     invalidate();
                 } else {
                     Zone z = find(x, y);
+                    tapX = x;
                     if (z != null && down != null && z.id == down.id && z.arg == down.arg) click(z);
                 }
                 down = null;
@@ -2337,6 +2362,15 @@ final class EnergiaView extends FrameLayout {
             case Z_TR_GRAPH:
                 if (z.arg >= 0 && z.arg < tripShown.size()) openTrip(tripShown.get(z.arg));
                 break;
+            case Z_TR_TOUCH:
+                tripTouchX = tapX;
+                invalidate();
+                break;
+            case Z_UNIT:
+                Store.setConsumoUnita(ctx, z.arg);
+                Store.event(ctx, "unità del consumo = " + (z.arg == Unita.MIKWH ? "mi/kWh" : "kWh/100 km"));
+                invalidate();
+                break;
             case Z_TR_CLOSE:
                 tripOf = null;
                 tripPts = null;
@@ -2493,7 +2527,36 @@ final class EnergiaView extends FrameLayout {
 
     /** 0.2.3: testo di «Consumo medio» (anche per le prove: non deve mai lampeggiare). */
     String consumoText() {
-        return st.perKmFrom == Consumo.NESSUNO ? "--" : num(st.perKmShown);
+        return st.perKmFrom == Consumo.NESSUNO ? "--" : cTxt(st.perKmShown);
+    }
+
+    // ---- 0.2.8 (issue #4): unità del consumo. Dentro l'app tutto resta in kWh/100 km; si converte solo per scrivere.
+
+    private int cu() {
+        return Store.consumoUnita(ctx);
+    }
+
+    /** Unità del consumo scelta (kWh/100 km o mi/kWh). */
+    private String cUnit() {
+        return L.s(cu() == Unita.MIKWH ? R.string.c_unit_mikwh : R.string.c_unit_per100);
+    }
+
+    /** Consumo (kWh/100 km) scritto nell'unità scelta, un decimale; «—» se in mi/kWh non esiste. */
+    private String cTxt(float kwh100) {
+        return Unita.testo(kwh100, cu(), L.locale());
+    }
+
+    /**
+     * Etichetta di una riga della griglia dei grafici. La scala resta in kWh/100 km (più in alto = consumo maggiore);
+     * con mi/kWh ogni riga porta il suo valore convertito, «—» sullo zero e nel recupero.
+     */
+    private String cTick(float kwh100) {
+        return cu() == Unita.MIKWH ? Unita.testo(kwh100, Unita.MIKWH, L.locale()) : String.format(L.locale(), "%.0f", kwh100);
+    }
+
+    /** Intestazione dell'unità dei grafici: con mi/kWh dice anche che la scala è in kWh/100 km. */
+    private String cAxis() {
+        return cu() == Unita.MIKWH ? L.s(R.string.c_unit_mikwh) + " · " + L.s(R.string.c_axis_kwh) : L.s(R.string.c_unit_per100);
     }
 
     private static String num(float v) {

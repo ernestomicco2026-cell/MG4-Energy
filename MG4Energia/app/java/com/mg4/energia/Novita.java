@@ -17,6 +17,7 @@ final class Novita {
 
     /** Voci per versione (3–5, brevi). */
     private static int[] ids(String version) {
+        if ("0.2.8".equals(version)) return new int[]{R.string.nv_028_1, R.string.nv_028_2};
         if ("0.2.7".equals(version)) return new int[]{R.string.nv_027_1, R.string.nv_027_2, R.string.nv_027_3,
                 R.string.nv_027_4};
         if ("0.2.6".equals(version)) return new int[]{R.string.nv_026_1, R.string.nv_026_2, R.string.nv_026_3,

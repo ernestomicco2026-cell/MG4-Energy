@@ -255,7 +255,9 @@ final class Updater {
      */
     void install(Release r, boolean dataOk) {
         if (busy || r == null || r.apk.isEmpty()) return;
-        File f = new File(ctx.getCacheDir(), "aggiornamento-" + r.version + ".apk");
+        // 0.2.8: lo scaricamento va nella cache (memoria cifrata): prima dello sblocco si rimanda, una volta sola
+        if (!AvvioBloccato.pronto(ctx, "aggiornamento.scarica", () -> main.post(() -> install(r, dataOk)))) return;
+        File f = new File(Ce.cache(ctx, "aggiornamento"), "aggiornamento-" + r.version + ".apk");
         long have = f.isFile() ? f.length() : 0;
         if (!dataOk && Rete.mustAsk(ctx)) {
             status(L.f(R.string.u_wait_data, Rete.mb(r.size)), r, false);
@@ -323,7 +325,7 @@ final class Updater {
 
     /** Toglie gli APK scaricati per altre versioni (resta solo la parte di quella in corso). */
     private void cleanOld(File keep) {
-        File[] l = ctx.getCacheDir().listFiles((d, n) -> n.startsWith("aggiornamento") && n.endsWith(".apk"));
+        File[] l = Ce.cache(ctx, "aggiornamento.pulizia").listFiles((d, n) -> n.startsWith("aggiornamento") && n.endsWith(".apk"));
         if (l != null) for (File x : l) if (!x.equals(keep)) //noinspection ResultOfMethodCallIgnored
             x.delete();
     }

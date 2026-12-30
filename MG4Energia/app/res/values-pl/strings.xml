@@ -405,7 +405,7 @@
     <string name="tr_title" formatted="false">Średnie zużycie</string>
     <string name="tr_months" formatted="false">Miesiące</string>
     <string name="tr_period_months">ostatnie %1$d mies.</string>
-    <string name="tr_totals">Razem: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_totals">Razem: %1$s km · %2$s kWh · %3$s %4$s</string>
     <string name="tr_last" formatted="false">Ostatnie podróże</string>
     <string name="tr_none" formatted="false">Brak podróży: pierwsza zapisze się po wyłączeniu auta.</string>
     <string name="tr_live" formatted="false">W toku</string>
@@ -422,4 +422,11 @@
     <string name="nv_027_2" formatted="false">Dokładniejsze statystyki w MG4 MY23 i MY24</string>
     <string name="nv_027_3" formatted="false">Wspólny tryb serwisowy wszystkich aplikacji MG4, także stąd (Ustawienia → System)</string>
     <string name="nv_027_4" formatted="false">Motyw dzienny i nocny podąża za MG4 Launcher</string>
+    <string name="c_unit_mikwh" formatted="false">mi/kWh</string>
+    <string name="c_axis_kwh" formatted="false">skala w kWh/100 km</string>
+    <string name="g_lang_units" formatted="false">Język i jednostki</string>
+    <string name="s_cons_unit" formatted="false">Jednostka zużycia</string>
+    <string name="s_cons_unit_sub" formatted="false">Przy mi/kWh wyższa liczba jest lepsza. Km i mile pozostają jak w aucie.</string>
+    <string name="nv_028_1" formatted="false">Nowa jednostka zużycia mi/kWh (Ustawienia → Wygląd i język)</string>
+    <string name="nv_028_2" formatted="false">Bezpieczniejszy start: nic nie czyta ustawień przed odblokowaniem</string>
 </resources>

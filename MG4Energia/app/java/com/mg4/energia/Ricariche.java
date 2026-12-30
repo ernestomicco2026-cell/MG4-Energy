@@ -122,7 +122,7 @@ final class Ricariche {
     }
 
     private static File dir(Context c) {
-        File d = new File(c.getFilesDir(), "ricariche");
+        File d = new File(Ce.files(c, "ricariche"), "ricariche");
         if (!d.isDirectory()) //noinspection ResultOfMethodCallIgnored
             d.mkdirs();
         return d;
@@ -140,7 +140,7 @@ final class Ricariche {
 
     /** A ogni lettura dell'auto (thread di lavoro). I log si scrivono fuori dal lock. */
     static void onState(Context c, Stato s) {
-        if (!Utente.sbloccato(c)) return;   // 0.2.7: files/ è nella memoria cifrata: prima dello sblocco non si scrive
+        if (!AvvioBloccato.pronto(c, "ricariche.registro", null)) return;   // 0.2.8: prima dello sblocco nessuna lettura salvata
         List<String> logs = new ArrayList<>(2);
         boolean changed;
         synchronized (LOCK) {
@@ -479,6 +479,7 @@ final class Ricariche {
 
     /** Rilegge l'elenco dal file (thread di lavoro). */
     static void reload(Context c) {
+        if (!AvvioBloccato.pronto(c, "ricariche.elenco", () -> Auto.get(c).work().post(() -> reload(c)))) return;
         String all = read(new File(dir(c), "elenco.csv"));
         List<Sessione> out = new ArrayList<>();
         if (all != null) for (String l : all.split("\n")) {

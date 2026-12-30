@@ -7,6 +7,18 @@ Earlier versions. The latest one is in the [README](README.md#changelog).
 
 ## Italiano
 
+#### 0.2.7
+Novità
+- Viaggi (Statistiche → Viaggi): ogni viaggio con durata, km, kWh usati e recuperati, media e batteria usata; grafico del consumo con il recupero sotto lo zero; medie per giorno, settimana e mese
+- Modalità officina comune a tutte le app MG4: si accende e si termina anche da MG4 Energia (Impostazioni → Sistema)
+- Il tema giorno e notte segue MG4 Launcher; in Aspetto e lingua c'è la riga «Il tema segue MG4 Launcher»
+- Una versione saltata in MG4 Store non viene più proposta (gli aggiornamenti obbligatori restano)
+
+Correzioni
+- Statistiche più precise sulle MG4 MY23 e MY24 (SWI69 e SWI132): l'auto dà i kWh solo interi, quindi «Dall'accensione» usa i kWh calcolati dall'app e uno 0 diventa «--» con «meno di 1 kWh»
+- Animazione di ricarica: se il pacchetto dei cerchi non arriva si scarica l'Aero 17" come riserva; gli errori che si ripetono finiscono nel log una volta al giorno
+- All'accensione dell'auto nulla legge le preferenze prima dello sblocco del sistema
+
 #### 0.2.6
 Novità
 - ABRP: dati dal vivo verso A Better Routeplanner (Impostazioni → Collegamenti), con il token dell'auto; posizione facoltativa
@@ -80,6 +92,18 @@ Correzioni
 - Schermata a tutto schermo, senza barre di sistema; colore dell'auto preso dal launcher MG4 quando lo comunica.
 
 ## English
+
+#### 0.2.7
+New
+- Trips (Statistics → Trips): every trip with duration, km, kWh used and recovered, average and battery used; consumption chart with recovery below zero; averages per day, week and month
+- Workshop mode shared by all MG4 apps: it can be turned on and ended from MG4 Energy too (Settings → System)
+- The day and night theme follows MG4 Launcher; in Look and language there is the line «The theme follows MG4 Launcher»
+- A version skipped in MG4 Store is no longer offered (mandatory updates stay)
+
+Fixes
+- More precise statistics on the MG4 MY23 and MY24 (SWI69 and SWI132): the car gives kWh only as whole numbers, so «Since start» uses the kWh calculated by the app and a 0 becomes «--» with «less than 1 kWh»
+- Charging animation: if the wheel package does not arrive, the 17" Aero is downloaded as a fallback; repeated errors go into the log once a day
+- When the car starts, nothing reads the preferences before the system is unlocked
 
 #### 0.2.6
 New

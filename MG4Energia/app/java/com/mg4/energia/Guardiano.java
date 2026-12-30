@@ -183,6 +183,7 @@ public final class Guardiano extends AccessibilityService {
         pkg = originalPkg(this);
         cls = originalCls(this);
         Store.event(this, "servizio collegato · " + Model.get(this) + " · originale " + originalLine(this));
+        AvvioBloccato.pronto(this, "avvio.servizio", null);   // 0.2.8: segna l'avvio a utente bloccato e si iscrive allo sblocco
         Tema.start(this);
         Auto.get(this).start();   // consumi salvati anche con la schermata chiusa (SWI69/SWI132)
         Updater.get(this).startAuto();   // aggiornamenti: dopo 2 minuti, poi ogni 6 ore

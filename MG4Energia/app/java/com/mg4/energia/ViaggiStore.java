@@ -52,7 +52,7 @@ final class ViaggiStore {
     }
 
     private static File dir(Context c) {
-        File d = new File(c.getFilesDir(), "viaggi");
+        File d = new File(Ce.files(c, "viaggi"), "viaggi");
         if (!d.isDirectory()) //noinspection ResultOfMethodCallIgnored
             d.mkdirs();
         return d;
@@ -60,7 +60,7 @@ final class ViaggiStore {
 
     /** A ogni lettura di Auto (thread di Auto). */
     static void onState(Context c, Stato s) {
-        if (!Utente.sbloccato(c)) return;   // 0.2.7: i viaggi stanno in files/ (memoria cifrata): si aspetta lo sblocco
+        if (!AvvioBloccato.pronto(c, "viaggi.registro", null)) return;   // 0.2.8: i viaggi stanno nella memoria cifrata
         if (s == null || !s.connected) return;   // lettura senza dati: non dice niente sul viaggio
         long now = s.at > 0 ? s.at : System.currentTimeMillis();
         float kw = Float.isNaN(s.packV) || Float.isNaN(s.packA) ? Float.NaN : s.packV * s.packA / 1000f;
@@ -183,6 +183,7 @@ final class ViaggiStore {
 
     /** Punti del grafico di un viaggio salvato (thread di lavoro); null se non ci sono più. */
     static float[] readGraph(Context c, long start) {
+        if (!AvvioBloccato.pronto(c, "viaggi.grafico", null)) return null;
         String s = read(new File(dir(c), "punti-" + start + ".txt"));
         return s == null ? null : Viaggi.puntiDa(s);
     }
@@ -198,6 +199,7 @@ final class ViaggiStore {
     }
 
     static void reload(Context c) {
+        if (!AvvioBloccato.pronto(c, "viaggi.elenco", () -> Auto.get(c).work().post(() -> reload(c)))) return;
         String all = read(new File(dir(c), "elenco.csv"));
         List<Viaggi.Viaggio> out = new ArrayList<>();
         if (all != null) for (String l : all.split("\n")) {

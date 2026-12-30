@@ -27,13 +27,14 @@ final class Diag {
      * un errore che si ripete una sola volta al giorno). Il giorno si salva solo dopo lo sblocco dell'utente.
      */
     static void putDaily(String key, String value) {
-        if (value == null || value.equals(LAST.put(key, value))) return;
+        if (value == null || value.equals(LAST.get(key))) return;
         Context c = ctx;
         if (c == null) return;
         try {
-            android.os.UserManager um = (android.os.UserManager) c.getSystemService(Context.USER_SERVICE);
-            if (um != null && !um.isUserUnlocked()) return;
-            android.content.SharedPreferences sp = c.getSharedPreferences("mg4energia_diag", Context.MODE_PRIVATE);
+            // 0.2.8: prima dello sblocco il giorno salvato non si legge: la riga si riprova alla prossima occasione
+            if (!AvvioBloccato.pronto(c, "diag.giorno", null)) return;
+            LAST.put(key, value);
+            android.content.SharedPreferences sp = Ce.prefs(c, "mg4energia_diag");
             String day = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(new java.util.Date());
             String mark = day + "|" + value;
             if (mark.equals(sp.getString("giorno." + key, null))) return;

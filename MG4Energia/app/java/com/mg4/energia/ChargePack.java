@@ -54,7 +54,7 @@ public final class ChargePack {
     }
 
     public static File root(Context c) {
-        return new File(c.getFilesDir(), "animazione");
+        return new File(Ce.files(c, "animazione"), "animazione");
     }
 
     /** 0.2.2: cartella del pacchetto di quel colore e cerchio («arctic-white» per Aero 17", «arctic-white-nero16»). */
@@ -64,12 +64,14 @@ public final class ChargePack {
 
     /** Clip di una fase del pacchetto di quel colore e cerchio, null se manca. */
     public static File clip(Context c, String color, String wheel, boolean day, String phase) {
+        if (!Utente.sbloccato(c)) return null;
         File f = new File(dir(c, color, wheel), ChargePackLogic.clipName(slug(color), wheel, day, phase));
         return f.isFile() && f.length() > 0 ? f : null;
     }
 
     /** True se ci sono tutte le 8 clip del pacchetto di quel colore e cerchio. */
     public static boolean complete(Context c, String color, String wheel) {
+        if (!Utente.sbloccato(c)) return false;   // 0.2.8: le clip stanno nella memoria cifrata
         for (String ph : PHASES) {
             if (clip(c, color, wheel, true, ph) == null || clip(c, color, wheel, false, ph) == null) return false;
         }
@@ -81,6 +83,7 @@ public final class ChargePack {
      * altrimenti null (niente animazione). Una riga animazione.pacchetto quando cambia.
      */
     public static String use(Context c, String color, String wheel) {
+        if (!AvvioBloccato.pronto(c, "animazione.uso", null)) return null;   // 0.2.8: niente animazione prima dello sblocco
         String w = ChargePackLogic.norm(wheel);
         boolean wc = complete(c, color, w);
         String used = ChargePackLogic.choose(w, wc, !wc && !ChargePackLogic.AERO.equals(w) && complete(c, color, ChargePackLogic.AERO));
@@ -125,7 +128,9 @@ public final class ChargePack {
     /** 0.2.0: dataOk = l'utente ha detto «Scarica» con la connessione dati. */
     public static synchronized void ensure(Context ctx, String color, String wheelIn, boolean force, boolean dataOk) {
         Context c = ctx.getApplicationContext();
-        SharedPreferences sp = c.getSharedPreferences("mg4energia_animazione", Context.MODE_PRIVATE);
+        // 0.2.8: pacchetti e stato nella memoria cifrata: prima dello sblocco il controllo si rimanda (una volta sola)
+        if (!AvvioBloccato.pronto(c, "animazione.pacchetto", () -> ensure(c, color, wheelIn, force, dataOk))) return;
+        SharedPreferences sp = Ce.prefs(c, "mg4energia_animazione");
         if (busy) {
             // 0.2.2: cambio di colore o di cerchio (o «Scarica» con i dati) mentre un altro pacchetto è in controllo:
             // si rifà subito dopo, con l'eventuale ok per i dati

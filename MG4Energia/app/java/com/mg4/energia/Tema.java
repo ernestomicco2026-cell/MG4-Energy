@@ -62,7 +62,7 @@ final class Tema {
     }
 
     private static SharedPreferences sp(Context c) {
-        return c.getSharedPreferences("mg4energia_tema", Context.MODE_PRIVATE);
+        return Ce.prefs(c, "mg4energia_tema");
     }
 
     /**
@@ -288,7 +288,7 @@ final class Tema {
         int uiNight = systemNight(c);
         String uiTxt = uiNight == 1 ? "notte" : uiNight == 0 ? "giorno" : "non c'è";
         boolean sysNight = uiNight == 1;
-        if (!Utente.sbloccato(c)) {
+        if (!AvvioBloccato.pronto(c, "tema.calcolo", () -> evaluate(c.getApplicationContext(), true))) {
             // 0.2.7: prima dello sblocco le preferenze (memoria cifrata) non si leggono: solo il tema di sistema o il sole
             // dal fuso orario, senza salvare nulla; dopo lo sblocco il giro dei 20 s rifà il calcolo completo
             if (uiNight >= 0) {

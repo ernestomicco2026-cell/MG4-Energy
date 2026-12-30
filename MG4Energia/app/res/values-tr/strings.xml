@@ -405,7 +405,7 @@
     <string name="tr_title" formatted="false">Ortalama tüketim</string>
     <string name="tr_months" formatted="false">Aylar</string>
     <string name="tr_period_months">son %1$d ay</string>
-    <string name="tr_totals">Toplam: %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_totals">Toplam: %1$s km · %2$s kWh · %3$s %4$s</string>
     <string name="tr_last" formatted="false">Son yolculuklar</string>
     <string name="tr_none" formatted="false">Henüz yolculuk yok: ilki araç kapatılınca kaydedilir.</string>
     <string name="tr_live" formatted="false">Sürüyor</string>
@@ -422,4 +422,11 @@
     <string name="nv_027_2" formatted="false">MG4 MY23 ve MY24\'te daha hassas istatistikler</string>
     <string name="nv_027_3" formatted="false">Tüm MG4 uygulamaları için ortak servis modu, buradan da (Ayarlar → Sistem)</string>
     <string name="nv_027_4" formatted="false">Gündüz ve gece teması MG4 Launcher\'ı izler</string>
+    <string name="c_unit_mikwh" formatted="false">mi/kWh</string>
+    <string name="c_axis_kwh" formatted="false">ölçek kWh/100 km</string>
+    <string name="g_lang_units" formatted="false">Dil ve birimler</string>
+    <string name="s_cons_unit" formatted="false">Tüketim birimi</string>
+    <string name="s_cons_unit_sub" formatted="false">mi/kWh\'de daha yüksek sayı daha iyidir. Km ve mil araçtaki gibi kalır.</string>
+    <string name="nv_028_1" formatted="false">Yeni tüketim birimi mi/kWh (Ayarlar → Görünüm ve dil)</string>
+    <string name="nv_028_2" formatted="false">Daha güvenli başlatma: kilit açılmadan ayarlar okunmaz</string>
 </resources>

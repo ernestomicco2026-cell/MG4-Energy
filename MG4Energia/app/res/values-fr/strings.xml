@@ -405,7 +405,7 @@
     <string name="tr_title" formatted="false">Consommation moyenne</string>
     <string name="tr_months" formatted="false">Mois</string>
     <string name="tr_period_months">%1$d derniers mois</string>
-    <string name="tr_totals">Total : %1$s km · %2$s kWh · %3$s kWh/100 km</string>
+    <string name="tr_totals">Total : %1$s km · %2$s kWh · %3$s %4$s</string>
     <string name="tr_last" formatted="false">Derniers trajets</string>
     <string name="tr_none" formatted="false">Pas encore de trajet : le premier est enregistré à l\'arrêt de la voiture.</string>
     <string name="tr_live" formatted="false">En cours</string>
@@ -422,4 +422,11 @@
     <string name="nv_027_2" formatted="false">Statistiques plus précises sur les MG4 MY23 et MY24</string>
     <string name="nv_027_3" formatted="false">Mode atelier commun à toutes les applis MG4, aussi d\'ici (Réglages → Système)</string>
     <string name="nv_027_4" formatted="false">Le thème jour et nuit suit MG4 Launcher</string>
+    <string name="c_unit_mikwh" formatted="false">mi/kWh</string>
+    <string name="c_axis_kwh" formatted="false">échelle en kWh/100 km</string>
+    <string name="g_lang_units" formatted="false">Langue et unités</string>
+    <string name="s_cons_unit" formatted="false">Unité de consommation</string>
+    <string name="s_cons_unit_sub" formatted="false">En mi/kWh, un nombre plus élevé est meilleur. Km et miles restent ceux de la voiture.</string>
+    <string name="nv_028_1" formatted="false">Nouvelle unité de consommation mi/kWh (Réglages → Apparence et langue)</string>
+    <string name="nv_028_2" formatted="false">Démarrage plus sûr : rien ne lit les réglages avant le déverrouillage</string>
 </resources>

@@ -71,7 +71,7 @@ final class Verifiche {
         if (Profilo.MANCA.equals(kw) || Profilo.ASSENTE.equals(kw)) return ND + " (tensione o corrente del pacco non lette)";
         if (Profilo.MANCA.equals(soc)) return ND + " (percentuale non letta)";
         if (Profilo.MANCA.equals(status)) return ND + " (stato di ricarica non letto: la DC non si riconosce)";
-        String[] curves = new java.io.File(c.getFilesDir(), "ricariche").list((d, n) -> n.startsWith("curva-"));
+        String[] curves = Utente.sbloccato(c) ? new java.io.File(Ce.files(c, "verifica.curve"), "ricariche").list((d, n) -> n.startsWith("curva-")) : null;
         String saved = " · curve salvate " + (curves == null ? 0 : curves.length);
         if (kw.isEmpty()) {   // aggiornamento da una versione vecchia: il profilo non ha ancora la voce, vale la lettura
             Auto a = Auto.peek();
@@ -147,6 +147,7 @@ final class Verifiche {
         String src = " (colore " + (Store.launcherColor(c) != null ? "dal launcher" : "a mano") + ", cerchio "
                 + (Store.launcherWheel(c) != null ? "dal launcher" : "a mano") + ")";
         String key = ChargePackLogic.packKey(ChargePack.slug(col), w);
+        if (!Utente.sbloccato(c)) return "in attesa (utente non ancora sbloccato)";
         if (ChargePack.complete(c, col, w)) return SI + " pacchetto " + key + " presente, uguale al colore e al cerchio in uso" + src;
         boolean aero = !ChargePackLogic.AERO.equals(w) && ChargePack.complete(c, col, ChargePackLogic.AERO);
         // 0.2.6: in attesa dell'ok per la connessione dati non è un errore: «in attesa» (né ✓ né ✗); ✗ solo se il
@@ -277,7 +278,8 @@ final class Verifiche {
 
     /** Riga unica per il log. */
     static String line(Context c) {
-        return "verifica 0.2.7 · verifica.viaggi: " + ViaggiStore.verify() + " · verifica.consumi: " + consumi(c)
+        return "verifica 0.2.8 · verifica.unita: " + Unita.verifica(Store.consumoUnita(c)) + " · verifica.avvioBloccato: "
+                + AvvioBloccato.verifica() + " · verifica.viaggi: " + ViaggiStore.verify() + " · verifica.consumi: " + consumi(c)
                 + " · verifica.tema: " + Tema.verify(c) + " · verifica.salta: " + salta(c) + " · verifica.abrp: " + AbrpInvio.get(c).verifica() + " · verifica.ricariche: " + Ricariche.verifyGaps()
                 + " · verifica.statistiche: " + statistiche(c) + " · verifica.officina: " + OfficinaStato.verifica(c)
                 + " · verifica.sblocco: " + Sblocco.verifica(ultima()) + " · verifica.novita: " + Novita.verifica(c)
